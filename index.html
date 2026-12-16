@@ -409,14 +409,18 @@ details[open]>div{animation:fadeUp .35s var(--ease)}
 {
 const CH=/-dev(\/|$)/i.test(location.pathname)||/[?&]ch=dev\b/.test(location.search)?'dev':'';
 const SK=k=>CH?k.replace(/^dompetku-/,'dompetku-dev-'):k;
-const APP_VER=30;
-const WHATSNEW=[
+const APP_VER=31;
+// Catatan per versi. Tambahkan entri baru di paling atas setiap rilis, dan naikkan APP_VER.
+const WHATSNEW={
+ 31:['Pop-up "Apa yang baru" kini muncul otomatis setiap versi baru, termasuk semua perubahan dari versi yang terlewat.',
+  'Kalau Dompetku lama terbuka di background, muncul pemberitahuan "Versi baru tersedia" dengan tombol Perbarui.'],
+ 30:[
  'Gojek & Grab: notifikasi "dana ditahan" dicatat sebagai pending, batal otomatis dihapus, dan dikonfirmasi otomatis setelah 2 jam.',
  'Struk Grab/Gojek membaca kartu yang dipakai (misal VISA 9538), jadi masuk ke kartu kredit yang benar.',
  'E-statement kartu kredit sekarang juga mencocokkan transaksi: yang terlewat ditambahkan, yang salah akun dipindah.',
  'Koreksi limit kartu kredit, edit cicilan, dan anggaran gabungan beberapa kategori.',
  'Pengaturan otomatis → Aplikasi notifikasi: atur kata kunci per app dan salin URL Shortcuts siap pakai.',
- 'Animasi kartu dan layar yang lebih halus.'];
+ 'Animasi kartu dan layar yang lebih halus.']};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const gid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -780,7 +784,7 @@ function settingsForm(){const s=st();
  <label class="btn" style="text-align:center;cursor:pointer">Pilih file cadangan…<input type="file" id="impFile" accept=".json,application/json" hidden></label><button class="btn" data-act="import">Pulihkan dari teks di atas</button>
  <button class="btn" data-act="sample">Isi data contoh</button>
  <button class="btn del" data-act="reset" id="resetBtn">Hapus semua data</button>
- <p class="sm mute" style="margin:8px 0 0;text-align:center">Dompetku versi ${APP_VER}${CH?' · <b>DEV</b>':''} · <button class="lnk sm" data-act="whatsNew">Apa yang baru</button></p></div>`,
+ <p class="sm mute" style="margin:8px 0 0;text-align:center">Dompetku versi ${APP_VER}${CH?' · <b>DEV</b>':''} · <button class="lnk sm" data-act="whatsNewAll">Apa yang baru</button></p></div>`,
  onSave:n=>{n.payday=Math.min(31,Math.max(1,Math.round(n.payday)||25));const cur=S.settings.get('main')||{};const want=n.lock;delete n.lock;
   const o={...cur,...n,id:'main'};if(!want){delete o.lock;delete o.pinH;delete o.cred}
   put('settings',o);off=0;fetchRates();fetchPrices(true);
@@ -867,10 +871,19 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act],[dat
  else if(d.bud)budForm(S.budgets.get(d.bud));else if(d.fund)fundForm(S.goals.get(d.fund));else if(d.goal)goalForm(S.goals.get(d.goal));else if(d.asset)assetForm(S.assets.get(d.asset));
  else if(d.pay){const[a,b]=d.pay.split('|');const bl=S.bills.get(a);bl&&payForm(bl,b)}else if(d.unpay){const[a,b]=d.unpay.split('|');unpay(a,b)}});
 $('#fab').onclick=()=>txForm();$('#setBtn').onclick=settingsForm;
-function whatsNew(){closeForm();openForm({title:'Apa yang baru · versi '+APP_VER,noSave:true,fields:[],extra:`<ul style="padding-left:20px;line-height:1.6;margin:0">${WHATSNEW.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="sm mute" style="margin-top:12px">Catatan ini bisa dibuka lagi di Pengaturan → Apa yang baru.</p>`})}
-Object.assign(ACT,{whatsNew});
+function whatsNew(since){closeForm();const vs=Object.keys(WHATSNEW).map(Number).sort((a,b)=>b-a);let show=vs.filter(v=>v>(+since||0)&&v<=APP_VER);if(!show.length||!since)show=vs.slice(0,since?1:2);
+ openForm({title:'Apa yang baru',noSave:true,fields:[],extra:`${show.map(v=>`<h3 style="font-size:16px;margin:${v===show[0]?0:16}px 0 6px">Versi ${v}${v===APP_VER?' <span class="chip">terbaru</span>':''}</h3><ul style="padding-left:20px;line-height:1.6;margin:0">${WHATSNEW[v].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}<p class="sm mute" style="margin-top:14px">Catatan ini bisa dibuka lagi di Pengaturan → Apa yang baru.</p>`})}
+Object.assign(ACT,{whatsNew:()=>whatsNew(),whatsNewAll:()=>whatsNew(0)});
 if(CH){document.title='Dompetku Dev';const m=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(m)m.content='Dompetku Dev';document.documentElement.classList.add('ch-dev')}
-setTimeout(()=>{try{const k=SK('dompetku-seen'),seen=+localStorage.getItem(k)||0;const has=L('tx').length||L('cards').length;localStorage.setItem(k,APP_VER);if(has&&seen&&seen<APP_VER&&$('#sheet').hidden)whatsNew();else if(has&&!seen&&$('#sheet').hidden)whatsNew()}catch(e){}},1200);
+function showWhatsNewIfNeeded(){try{const k=SK('dompetku-seen'),seen=+localStorage.getItem(k)||0;if(seen>=APP_VER)return;const has=L('tx').length||L('cards').length;
+  if(!has){localStorage.setItem(k,APP_VER);return}
+  if(!$('#sheet').hidden||document.querySelector('#lock:not([hidden])')){setTimeout(showWhatsNewIfNeeded,2500);return}
+  localStorage.setItem(k,APP_VER);whatsNew(seen)}catch(e){}}
+setTimeout(showWhatsNewIfNeeded,1200);
+/* new version on the server while the app sat in the background */
+let updT=0;async function checkUpdate(){if(Date.now()-updT<5*60e3)return;updT=Date.now();try{const r=await fetch('index.html',{cache:'no-store'});const t=await r.text();const m=t.match(/const APP_VER=(\d+);/);if(m&&+m[1]>APP_VER)showUpdBar(+m[1])}catch(e){}}
+function showUpdBar(v){if($('#updBar'))return;const b=document.createElement('div');b.id='updBar';b.innerHTML=`<span>Versi ${v} tersedia</span><button>Perbarui</button>`;b.querySelector('button').onclick=async()=>{b.querySelector('button').textContent='Memuat…';try{const rg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();rg&&await rg.update()}catch(e){}location.reload()};document.body.appendChild(b)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,8000);
 
 /* ---------- sample ---------- */
 function sample(){let seed=7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;const n=new Date(),Y=n.getFullYear(),M=n.getMonth();
@@ -1727,6 +1740,6 @@ details{overflow:clip}
 @media (prefers-reduced-motion:reduce){.sh,#sheet,#toast.out{animation:none!important}}
 </style>
 
-<style>.ch-dev #scrTitle::after{content:'DEV';display:inline-block;vertical-align:middle;margin-left:10px;font:800 12px/1 -apple-system,system-ui,sans-serif;letter-spacing:.08em;background:#ff9f0a;color:#000;padding:6px 8px 5px;border-radius:8px;transform:translateY(-5px)}</style>
+<style>#updBar{position:fixed;left:50%;white-space:nowrap;width:max-content;max-width:calc(100vw - 24px);top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:120;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:999px;background:rgba(20,20,20,.88);color:#fff;font:600 14px/1.2 -apple-system,system-ui,sans-serif;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.25);animation:updIn .5s cubic-bezier(.32,.72,0,1) both}#updBar button{flex:0 0 auto;border:0;border-radius:999px;background:#fff;color:#000;font:700 14px/1 -apple-system,system-ui,sans-serif;padding:9px 14px}@keyframes updIn{from{transform:translate(-50%,-140%)}}.ch-dev #scrTitle::after{content:'DEV';display:inline-block;vertical-align:middle;margin-left:10px;font:800 12px/1 -apple-system,system-ui,sans-serif;letter-spacing:.08em;background:#ff9f0a;color:#000;padding:6px 8px 5px;border-radius:8px;transform:translateY(-5px)}</style>
 </body>
 </html>
