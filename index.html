@@ -409,9 +409,16 @@ details[open]>div{animation:fadeUp .35s var(--ease)}
 {
 const CH=/-dev(\/|$)/i.test(location.pathname)||/[?&]ch=dev\b/.test(location.search)?'dev':'';
 const SK=k=>CH?k.replace(/^dompetku-/,'dompetku-dev-'):k;
-const APP_VER=31;
+const APP_VER=32; // nomor build internal, dipakai untuk membandingkan versi
+const APP_NAME='0.1.5.2'; // nama versi yang tampil (ditentukan pemilik app)
+const VER_NAMES={31:'0.1.5.1',32:'0.1.5.2'}; // build → nama versi; build lama tampil sebagai angka
+const vName=b=>VER_NAMES[b]||String(b);
 // Catatan per versi. Tambahkan entri baru di paling atas setiap rilis, dan naikkan APP_VER.
 const WHATSNEW={
+ 32:['Struk Apple (App Store, iCloud+, langganan) dari email no_reply@email.apple.com dicatat otomatis ke kartu yang dipakai, misalnya Visa 9538.',
+  'Pembelian game di App Store masuk kategori Hobi & game, langganan Apple masuk Langganan.',
+  'Struk Apple dan email transaksi kartu kredit untuk pembelian yang sama hanya dicatat sekali.',
+  'Perlu: salin ulang kode Apps Script dan deploy versi baru, lalu tambahkan no_reply@email.apple.com di aturan Outlook.'],
  31:['Pop-up "Apa yang baru" kini muncul otomatis setiap versi baru, termasuk semua perubahan dari versi yang terlewat.',
   'Kalau Dompetku lama terbuka di background, muncul pemberitahuan "Versi baru tersedia" dengan tombol Perbarui.'],
  30:[
@@ -784,7 +791,7 @@ function settingsForm(){const s=st();
  <label class="btn" style="text-align:center;cursor:pointer">Pilih file cadangan…<input type="file" id="impFile" accept=".json,application/json" hidden></label><button class="btn" data-act="import">Pulihkan dari teks di atas</button>
  <button class="btn" data-act="sample">Isi data contoh</button>
  <button class="btn del" data-act="reset" id="resetBtn">Hapus semua data</button>
- <p class="sm mute" style="margin:8px 0 0;text-align:center">Dompetku versi ${APP_VER}${CH?' · <b>DEV</b>':''} · <button class="lnk sm" data-act="whatsNewAll">Apa yang baru</button></p></div>`,
+ <p class="sm mute" style="margin:8px 0 0;text-align:center">Dompetku versi ${esc(APP_NAME)}${CH?' · <b>DEV</b>':''} · <button class="lnk sm" data-act="whatsNewAll">Apa yang baru</button></p></div>`,
  onSave:n=>{n.payday=Math.min(31,Math.max(1,Math.round(n.payday)||25));const cur=S.settings.get('main')||{};const want=n.lock;delete n.lock;
   const o={...cur,...n,id:'main'};if(!want){delete o.lock;delete o.pinH;delete o.cred}
   put('settings',o);off=0;fetchRates();fetchPrices(true);
@@ -872,7 +879,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act],[dat
  else if(d.pay){const[a,b]=d.pay.split('|');const bl=S.bills.get(a);bl&&payForm(bl,b)}else if(d.unpay){const[a,b]=d.unpay.split('|');unpay(a,b)}});
 $('#fab').onclick=()=>txForm();$('#setBtn').onclick=settingsForm;
 function whatsNew(since){closeForm();const vs=Object.keys(WHATSNEW).map(Number).sort((a,b)=>b-a);let show=vs.filter(v=>v>(+since||0)&&v<=APP_VER);if(!show.length||!since)show=vs.slice(0,since?1:2);
- openForm({title:'Apa yang baru',noSave:true,fields:[],extra:`${show.map(v=>`<h3 style="font-size:16px;margin:${v===show[0]?0:16}px 0 6px">Versi ${v}${v===APP_VER?' <span class="chip">terbaru</span>':''}</h3><ul style="padding-left:20px;line-height:1.6;margin:0">${WHATSNEW[v].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}<p class="sm mute" style="margin-top:14px">Catatan ini bisa dibuka lagi di Pengaturan → Apa yang baru.</p>`})}
+ openForm({title:'Apa yang baru',noSave:true,fields:[],extra:`${show.map(v=>`<h3 style="font-size:16px;margin:${v===show[0]?0:16}px 0 6px">Versi ${esc(vName(v))}${v===APP_VER?' <span class="chip">terbaru</span>':''}</h3><ul style="padding-left:20px;line-height:1.6;margin:0">${WHATSNEW[v].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}<p class="sm mute" style="margin-top:14px">Catatan ini bisa dibuka lagi di Pengaturan → Apa yang baru.</p>`})}
 Object.assign(ACT,{whatsNew:()=>whatsNew(),whatsNewAll:()=>whatsNew(0)});
 if(CH){document.title='Dompetku Dev';const m=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(m)m.content='Dompetku Dev';document.documentElement.classList.add('ch-dev')}
 function showWhatsNewIfNeeded(){try{const k=SK('dompetku-seen'),seen=+localStorage.getItem(k)||0;if(seen>=APP_VER)return;const has=L('tx').length||L('cards').length;
@@ -881,7 +888,7 @@ function showWhatsNewIfNeeded(){try{const k=SK('dompetku-seen'),seen=+localStora
   localStorage.setItem(k,APP_VER);whatsNew(seen)}catch(e){}}
 setTimeout(showWhatsNewIfNeeded,1200);
 /* new version on the server while the app sat in the background */
-let updT=0;async function checkUpdate(){if(Date.now()-updT<5*60e3)return;updT=Date.now();try{const r=await fetch('index.html',{cache:'no-store'});const t=await r.text();const m=t.match(/const APP_VER=(\d+);/);if(m&&+m[1]>APP_VER)showUpdBar(+m[1])}catch(e){}}
+let updT=0;async function checkUpdate(){if(Date.now()-updT<5*60e3)return;updT=Date.now();try{const r=await fetch('index.html',{cache:'no-store'});const t=await r.text();const m=t.match(/const APP_VER=(\d+);/);if(m&&+m[1]>APP_VER){const n=t.match(/const APP_NAME='([^']+)'/);showUpdBar(n?n[1]:m[1])}}catch(e){}}
 function showUpdBar(v){if($('#updBar'))return;const b=document.createElement('div');b.id='updBar';b.innerHTML=`<span>Versi ${v} tersedia</span><button>Perbarui</button>`;b.querySelector('button').onclick=async()=>{b.querySelector('button').textContent='Memuat…';try{const rg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();rg&&await rg.update()}catch(e){}location.reload()};document.body.appendChild(b)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,8000);
 
@@ -932,6 +939,15 @@ const KW=[[/steam|playstation|psn|nintendo|xbox|epic\s*games|google\s*play|app\s
 function guessCat(mer,type,hint){const A=AUTO(),k=normKey(mer);if(k&&A.learn[k])return A.learn[k];if(type==='inc')return /gaji|salary|payroll/i.test(mer||'')?'salary':'oin';
  const h=String(hint||'').toLowerCase().trim();if(BCAT[h])return BCAT[h];for(const[re,c]of KW)if(re.test(mer||''))return c;return 'other'}
 const RULES=[
+ {name:'Struk Apple',re:/(?<![a-z])(?:total|jumlah)\s*[:\-]?\s*(IDR|Rp\.?)\s*([\d.,]+)/i,
+  f:(m,t)=>{if(!/apple/i.test(t)||!/receipt|kuitansi|tanda\s+terima|order\s+id|id\s+pesanan|document\s+no|billed\s+to|ditagih/i.test(t))return null;
+   const all=[...t.matchAll(/(?<![a-z])(?:total|jumlah)\s*[:\-]?\s*(IDR|Rp\.?)\s*([\d.,]+)/ig)];const tm=all[all.length-1]||m;
+   const l4=(t.match(/(?:billed\s+to|ditagih(?:kan)?\s+ke|dibayar\s+(?:dengan|pakai)|payment\s+method)[\s\S]{0,60}?(?:\*|•|·|\.|x){0,6}\s*(\d{4})\b/i)||[])[1]||'';
+   const d=t.match(/(\d{1,2}\s+[A-Za-z]{3,9}\.?\s+\d{4})/);
+   const item=(t.match(/(?:App\s+Store|Apple\s+Arcade|iCloud\+?|Apple\s+Music|Apple\s+TV\+?|Apple\s+One)/i)||['App Store'])[0];
+   const nm=(t.match(/(?:App\s+Store|Apple\s+Arcade|Apple\s+Music|Apple\s+TV\+?|Apple\s+One|iCloud\+?)\s*\n\s*([^\n]{2,60})/i)||[])[1];const nmOk=nm&&!/^(rp|idr|report|laporkan|\d)/i.test(nm.trim());
+   const cat=/in-?app\s+purchase|full\s+game|pembelian\s+dalam\s+app/i.test(t)?'hobby':/iCloud|Apple\s+(?:Music|TV|One|Arcade)|\((?:bulanan|tahunan|monthly|yearly|annual)\)|renews|diperpanjang/i.test(t)?'subs':/App\s+Store/i.test(t)?'hobby':'subs';
+   return{type:'exp',cat,cur:normCur(tm[1]),amt:parseAmt(tm[2]),merchant:'Apple · '+(nmOk?nm.trim():item.replace(/\s+/g,' ')),last4:l4,date:d?pDate(d[1].replace('.','')):'',conf:2}}},
  {name:'Struk Grab/Gojek',re:/(?:total\s+(?:dibayar|bayar|pembayaran|payment|paid|harga|tagihan)?|dibayar|amount\s+paid|you\s+paid|kamu\s+bayar|anda\s+membayar)\s*[:\-]?\s*(IDR|Rp\.?)\s*([\d.,]+)/i,
   f:(m,t)=>{if(!/grab|gojek|go-?jek|go\s?(?:ride|car|food|send|mart|box)|e-?receipt|perjalanan|trip|pesanan|order/i.test(t))return null;if(/top\s*up|isi\s+saldo/i.test(t))return null;
    const sv=(t.match(/\b(go\s?ride|go\s?car|go\s?food|go\s?send|go\s?mart|go\s?box|grab\s?(?:bike|car|food|express|mart|taxi)|gojek|grab)\b/i)||[])[1]||'Grab/Gojek';
@@ -952,7 +968,7 @@ function generic(t){
  if(!inc&&!exp)return null;
  const mer=(t.match(/(?:merchant(?:\/atm)?|nama\s+merchant|penerima|tujuan|\bdi|\bat|kepada|\bke)\s*[:\-]?\s*([A-Z0-9][A-Za-z0-9*&'\/ .-]{2,40})/)||[])[1];
  return{type:inc?'inc':'exp',cur:normCur(a[1]),amt:parseAmt(a[2]),last4:l4(t),merchant:(mer||'').replace(/\s+(berhasil|sukses|telah|pakai|menggunakan|via|dengan|sebesar|senilai|on|using)\b.*$/i,'').trim().replace(/[.\s]+$/,''),date:pDate(t),conf:1}}
-function findDup(amt,acct,date,type,via,key){return L('tx').find(t=>t.acct===acct&&t.type===type&&Math.abs((+t.amt||0)-amt)<=Math.max(1,amt*0.03)&&Math.abs(dd(t.date,date))<=1&&(t.auto?(t.via!==via||(key&&t.key&&t.key!==key)):true))}
+function findDup(amt,acct,date,type,via,key,mer){const ap=/apple/i.test(mer||'');return L('tx').find(t=>t.acct===acct&&t.type===type&&Math.abs((+t.amt||0)-amt)<=Math.max(1,amt*0.03)&&Math.abs(dd(t.date,date))<=((ap||/apple/i.test((t.note||'')+' '+(t.merchant||'')))?4:1)&&(t.auto?(t.via!==via||(key&&t.key&&t.key!==key)):true))}
 function reprocess(key){L('inbox').filter(i=>i.status==='queue'&&(!key||i.key===key)).forEach(i=>{S.inbox.delete(i.id);processItem({seq:i.seq,at:i.at,app:i.app,src:i.src,text:i.text})});saveLocal()}
 function trimInbox(){const l=L('inbox').sort((a,b)=>b.seq-a.seq);l.slice(400).forEach(i=>S.inbox.delete(i.id))}
 let fetching=false;
@@ -981,7 +997,8 @@ var SENDERS = [
   'danamon.co.id',                                                      // Danamon
   'noreply@jago.com',                                                   // Jago
   'no-reply@grab.com', 'grab.com',                                      // Grab
-  'no-reply@invoicing.go-jek.com', 'go-jek.com', 'gojek.com'            // Gojek
+  'no-reply@invoicing.go-jek.com', 'go-jek.com', 'gojek.com',           // Gojek
+  'no_reply@email.apple.com'                                            // Apple (App Store, iCloud, langganan)
 ];
 var SKIP_SUBJECT = /promo|diskon|voucher|penawaran|newsletter|special offer|nikmati|undian|kode otp|one[- ]time password|verifikasi/i;
 var BANK_QUERY = 'in:anywhere newer_than:3d (' + SENDERS.map(function (s) { return 'from:' + s; }).join(' OR ') + ')';
@@ -1443,8 +1460,8 @@ function processItem(it){const id='i'+it.seq;if(S.inbox.has(id))return 0;const t
  if(r.conf<2&&!(A.trust||{})[key]){o.why='Cek dulu sebelum dicatat';put('inbox',o,true);return 0}
  if(r.type==='exp'&&payer){const tr=L('tx').find(t=>t.type==='trf'&&(t.acct===acct||!t.acct)&&t.to&&isLia(S.cards.get(t.to)||{})&&Math.abs((+t.amt||0)-amt)<=1&&Math.abs(dd(t.date,date))<=3);if(tr){if(!tr.acct)put('tx',{...tr,acct},true);o.status='dup';o.txId=tr.id;o.why='Sudah tercatat sebagai pembayaran kartu';put('inbox',o,true);return 0}}
  if(r.type==='exp'){const hp=platOf({note:(it.app||'')+' '+(r.merchant||'')+' '+text.slice(0,300)});const h=hp&&holdConfirm(hp,acct,amt,date,r.merchant);if(h){o.status='dup';o.txId=h.id;o.why='Dana ditahan dikonfirmasi: '+fm(amt);put('inbox',o,true);return 0}}
- const dup=findDup(amt,acct,date,r.type,o.src,key);if(dup){o.status='dup';o.txId=dup.id;o.why='Sudah tercatat';put('inbox',o,true);return 0}
- const t={id:gid(),type:r.type,amt,cat:guessCat(r.merchant||text.slice(0,160),r.type,r.hint),acct,date,note:r.merchant||'',merchant:r.merchant||'',auto:true,via:o.src,key,inbox:id,ts:Date.now()};
+ const dup=findDup(amt,acct,date,r.type,o.src,key,r.merchant);if(dup){o.status='dup';o.txId=dup.id;o.why='Sudah tercatat';put('inbox',o,true);return 0}
+ const t={id:gid(),type:r.type,amt,cat:(r.cat&&!AUTO().learn[normKey(r.merchant)])?r.cat:guessCat(r.merchant||text.slice(0,160),r.type,r.hint),acct,date,note:r.merchant||'',merchant:r.merchant||'',auto:true,via:o.src,key,inbox:id,ts:Date.now()};
  if(est){t.oamt=r.amt;t.ocur=r.cur;t.rate=+(amt/r.amt).toPrecision(6);t.est=true}
  put('tx',t,true);o.status='done';o.txId=t.id;put('inbox',o,true);return 1}
 function ibRec(el){const i=S.inbox.get(el.dataset.id);if(!i)return;const r=i.r||{};const base=st().cur;
