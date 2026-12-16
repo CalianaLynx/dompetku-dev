@@ -409,12 +409,15 @@ details[open]>div{animation:fadeUp .35s var(--ease)}
 {
 const CH=/-dev(\/|$)/i.test(location.pathname)||/[?&]ch=dev\b/.test(location.search)?'dev':'';
 const SK=k=>CH?k.replace(/^dompetku-/,'dompetku-dev-'):k;
-const APP_VER=32; // nomor build internal, dipakai untuk membandingkan versi
-const APP_NAME='0.1.5.2'; // nama versi yang tampil (ditentukan pemilik app)
-const VER_NAMES={31:'0.1.5.1',32:'0.1.5.2'}; // build → nama versi; build lama tampil sebagai angka
+const APP_VER=33; // nomor build internal, dipakai untuk membandingkan versi
+const APP_NAME='0.1.5.3'; // nama versi yang tampil (ditentukan pemilik app)
+const VER_NAMES={31:'0.1.5.1',32:'0.1.5.2',33:'0.1.5.3'}; // build → nama versi; build lama tampil sebagai angka
 const vName=b=>VER_NAMES[b]||String(b);
 // Catatan per versi. Tambahkan entri baru di paling atas setiap rilis, dan naikkan APP_VER.
 const WHATSNEW={
+ 33:['Password PDF e-statement bisa ditampilkan lewat centang "Tampilkan password".',
+  'Cadangkan password: password PDF disimpan ke file yang dikunci PIN, lalu bisa dipulihkan di HP lain atau di Dompetku Dev.',
+  'Perbaikan: memulihkan file cadangan biasa tidak lagi menghapus password PDF yang sudah tersimpan.'],
  32:['Struk Apple (App Store, iCloud+, langganan) dari email no_reply@email.apple.com dicatat otomatis ke kartu yang dipakai, misalnya Visa 9538.',
   'Pembelian game di App Store masuk kategori Hobi & game, langganan Apple masuk Langganan.',
   'Struk Apple dan email transaksi kartu kredit untuk pembelian yang sama hanya dicatat sekali.',
@@ -676,7 +679,7 @@ let closeT;function closeForm(){F=null;const sh=$('#sheet');if(sh.hidden)return;
 async function resizeImg(file){const url=URL.createObjectURL(file);try{const img=new Image();img.src=url;await img.decode();const w=Math.min(720,img.naturalWidth),h=Math.round(img.naturalHeight*w/img.naturalWidth);const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);return cv.toDataURL('image/jpeg',.78)}finally{URL.revokeObjectURL(url)}}
 $('#shBody').addEventListener('input',e=>{if(e.target.type==='color'){const r=e.target.parentElement.querySelector('input[type=radio]');if(r)r.checked=true;const sp=e.target.parentElement.querySelector('span');if(sp)sp.style.background=e.target.value}F&&refresh(e)});
 $('#shBody').addEventListener('change',async e=>{if(!F)return;if(e.target.id==='f_photo_in'&&e.target.files[0]){try{F.photo=await resizeImg(e.target.files[0]);$('#phPrev').src=F.photo;const r=document.querySelector('#shBody input[name="f_design"][value="photo"]');if(r)r.checked=true}catch(x){toast('Foto tidak bisa dibuka')}}refresh(e)});
-$('#shForm').addEventListener('submit',e=>{e.preventDefault();if(!F)return;const cur=F;const r=F.onSave(readForm());if(typeof r==='string'){toast(r);return}if(F===cur)closeForm()});
+$('#shForm').addEventListener('submit',async e=>{e.preventDefault();if(!F)return;const cur=F;let r=F.onSave(readForm());if(r&&typeof r.then==='function'){const btn=$('#shForm button[type=submit],#shSave');btn&&(btn.disabled=true);try{r=await r}finally{btn&&(btn.disabled=false)}}if(typeof r==='string'){toast(r);return}if(F===cur)closeForm()});
 $('#shDel').onclick=()=>{const d=F&&F.onDel;closeForm();d&&d()};
 $('#shX').onclick=closeForm;$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeForm()});
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(F)closeForm();else if(CV)closeCV();else if(!$('#review').hidden)$('#review').hidden=true}});
@@ -867,7 +870,7 @@ const ACT={addTx:()=>txForm(),addCard:()=>cardForm(),addBill:()=>billForm(),addB
   try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Cadangan Dompetku'});return}}catch(e){if(e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},
  export:async()=>{const txt=JSON.stringify(dump());try{await navigator.clipboard.writeText(txt);toast('Cadangan disalin ke clipboard')}catch(e){const ta=$('#impTxt');ta.value=txt;ta.select();toast('Salin teks di kotak ini secara manual')}},
- import:()=>{let j;try{j=JSON.parse($('#impTxt').value)}catch(e){return toast('Format cadangan tidak valid')}let n=0;KINDS.forEach(k=>{const src=j[k];if(!src)return;(Array.isArray(src)?src:Object.values(src)).forEach(o=>{if(o&&o.id){put(k,o,true);n++}})});closeForm();render();toast(n+' data dipulihkan')},
+ import:()=>{let j;try{j=JSON.parse($('#impTxt').value)}catch(e){return toast('Format cadangan tidak valid')}let n=0;KINDS.forEach(k=>{const src=j[k];if(!src)return;(Array.isArray(src)?src:Object.values(src)).forEach(o=>{if(o&&o.id){if(k==='settings'&&o.id==='auto'){const cur=S.settings.get('auto')||{};if(!o.pdfPw&&cur.pdfPw)o={...o,pdfPw:cur.pdfPw}}put(k,o,true);n++}})});closeForm();render();toast(n+' data dipulihkan')},
  reset:()=>{if(Date.now()-resetArm>4000){resetArm=Date.now();$('#resetBtn').textContent='Ketuk lagi untuk menghapus semuanya';return}const s=S.settings.get('main');KINDS.forEach(k=>{if(k!=='settings')S[k]=new Map()});saveLocal();closeForm();render();toast('Semua data dihapus (pengaturan tetap)')}};
 document.addEventListener('change',async e=>{if(e.target.id!=='impFile'||!e.target.files[0])return;$('#impTxt').value=await e.target.files[0].text();ACT.import()});
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act],[data-tx],[data-card],[data-bill],[data-bud],[data-goal],[data-fund],[data-asset],[data-pay],[data-unpay],[data-cat],#bPrev,#bNext');if(!el||el.closest('#selbar'))return;const d=el.dataset;
@@ -1629,9 +1632,11 @@ async function processPdfs(){const A=AUTO();if(!A.url||!A.token)return 0;let n=0
   else put('inbox',{...cur,why:locked?'PDF terkunci: isi password di Pencatatan otomatis':'PDF tidak terbaca otomatis: isi nominalnya'},true)}
  if(q.length){saveLocal();render()}return n}
 const PW_BANKS=['BCA','DBS','HSBC','BRI / Tokopedia Card','Mandiri','Danamon','CIMB Niaga','OCBC','Lainnya'];
-function pwHTML(){const pw=AUTO().pdfPw||{};return `<h3 style="font-size:17px;margin-top:6px">Password PDF e-statement</h3><p class="sm mute" style="margin:-4px 0 0">Disimpan hanya di HP ini, tidak dikirim ke Google dan tidak ikut di file cadangan. Isi yang kamu pakai saja.</p>
+function pwHTML(){const pw=AUTO().pdfPw||{};return `<h3 style="font-size:17px;margin-top:6px">Password PDF e-statement</h3><p class="sm mute" style="margin:-4px 0 0">Disimpan hanya di HP ini, tidak dikirim ke Google dan tidak ikut di file cadangan biasa. Isi yang kamu pakai saja. Untuk pindah HP atau ke Dompetku Dev, pakai <b>Cadangkan password</b> (dikunci PIN).</p>
  <div class="two">${PW_BANKS.map((b,i)=>`<label class="fld" style="margin:0"><span class="lab">${esc(b)}</span><input id="pw_${i}" type="password" autocomplete="off" value="${esc(pw[b]||'')}" placeholder="—"></label>`).join('')}</div>
+ <label class="chk" style="margin:6px 0 2px"><input type="checkbox" id="pwShow"> Tampilkan password</label>
  <button class="btn" data-act="pdfPwSave">Simpan password</button>
+ <div class="two"><button class="btn" data-act="pwBackup">Cadangkan password…</button><label class="btn" style="text-align:center;cursor:pointer">Pulihkan password…<input type="file" id="pwFile" accept=".json,application/json" hidden></label></div>
  <label class="btn" style="text-align:center;cursor:pointer">Uji PDF e-statement…<input type="file" id="pdfTest" accept="application/pdf,.pdf" hidden></label>`}
 document.addEventListener('change',async e=>{if(e.target.id!=='pdfTest'||!e.target.files[0])return;const out=$('#autoOut');out.textContent='Membaca PDF… (PDF berupa gambar bisa butuh 10–30 detik)';document.querySelectorAll('#autoOut~button').forEach(b=>b.remove());
  try{const bytes=new Uint8Array(await e.target.files[0].arrayBuffer());const d=await pdfRead(await pdfOpen(bytes));const r=parseStmtPDF(d);
@@ -1640,7 +1645,27 @@ document.addEventListener('change',async e=>{if(e.target.id!=='pdfTest'||!e.targ
   out.innerHTML='';out.textContent=[`Pembaca: ${r.rule}`,`Tagihan: ${fm(r.amt)}`,r.min?`Minimum: ${fm(r.min)}`:'',`Jatuh tempo: ${fD(r.due,{day:'numeric',month:'long',year:'numeric'})}`,r.stmt?`Tanggal cetak: ${fD(r.stmt,{day:'numeric',month:'long',year:'numeric'})}`:'',r.limit?`Limit gabungan: ${fm(r.limit)}`:'',`Kartu: ${r.last4?'•••• '+r.last4:'?'}${c?' → '+c.name:' (belum cocok dengan kartu di Dompet)'}`].filter(Boolean).join('\n');
   const b=document.createElement('button');b.className='btn pri';b.style.marginTop='10px';b.dataset.act='pdfMake';b.textContent='Catat sebagai tagihan';out.after(b)}
  catch(err){out.textContent=err.locked?'PDF terkunci. Isi password bank-nya di atas, tekan Simpan password, lalu coba lagi.':'Gagal membaca PDF: '+(err.message||err)}e.target.value=''});
-Object.assign(ACT,{pdfPwSave:()=>{const pw={};PW_BANKS.forEach((b,i)=>{const v=($('#pw_'+i)||{}).value;if(v)pw[b]=v});setAuto({pdfPw:pw},true);
+/* PDF passwords: encrypted backup with a PIN (PBKDF2 + AES-GCM, done on the phone) */
+const pb64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function pwKey(pin,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function pwEncrypt(obj,pin){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await pwKey(pin,salt),new TextEncoder().encode(JSON.stringify(obj)));return{app:'dompetku',kind:'pdf-passwords',v:1,salt:pb64(salt),iv:pb64(iv),data:pb64(ct)}}
+async function pwDecrypt(f,pin){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(f.iv)},await pwKey(pin,ub64(f.salt)),ub64(f.data));return JSON.parse(new TextDecoder().decode(pt))}
+async function saveJsonFile(obj,name,title){const blob=new Blob([JSON.stringify(obj)],{type:'application/json'});try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title});return true}}catch(e){if(e.name==='AbortError')return false}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();return true}
+let PWF=null;
+function pwBackup(){const pw=AUTO().pdfPw||{};if(!Object.keys(pw).length){toast('Belum ada password tersimpan. Isi lalu ketuk Simpan password dulu');return}closeForm();
+ openForm({title:'Cadangkan password PDF',saveLabel:'Buat file cadangan',fields:[{k:'pin',t:'text',l:'Buat PIN cadangan (minimal 6 karakter)',ph:'Jangan pakai PIN ATM'},{k:'pin2',t:'text',l:'Ulangi PIN'}],
+  extra:`<p class="sm mute" style="margin-top:12px">File ini berisi ${Object.keys(pw).length} password yang <b>dikunci dengan PIN</b>. Tanpa PIN, isinya tidak bisa dibaca siapa pun. Simpan file-nya di iCloud Drive atau Files, dan ingat PIN-nya, karena PIN tidak bisa dipulihkan.</p>`,
+  onSave:async n=>{const pin=String(n.pin||'');if(pin.length<6)return'PIN minimal 6 karakter';if(pin!==String(n.pin2||''))return'PIN tidak sama';const f=await pwEncrypt(pw,pin);await saveJsonFile(f,'dompetku-password-pdf-'+td()+'.json','Cadangan password PDF Dompetku');toast('File cadangan password dibuat')}});
+ setTimeout(()=>['pin','pin2'].forEach(k=>{const e=$('#f_'+k);if(e){e.type='password';e.autocomplete='off'}}),60)}
+function pwRestoreAsk(f){closeForm();PWF=f;openForm({title:'Pulihkan password PDF',saveLabel:'Pulihkan',fields:[{k:'pin',t:'text',l:'PIN cadangan'}],
+  extra:'<p class="sm mute" style="margin-top:12px">Password dari file digabung dengan yang sudah ada di HP ini. Bank yang sama akan memakai password dari file.</p>',
+  onSave:async n=>{let pw;try{pw=await pwDecrypt(PWF,String(n.pin||''))}catch(e){return'PIN salah atau file rusak'}const cur=AUTO().pdfPw||{};setAuto({pdfPw:{...cur,...pw}},true);PWF=null;toast(Object.keys(pw).length+' password dipulihkan');setTimeout(()=>{try{processPdfs()}catch(e){}},400)}});
+ setTimeout(()=>{const e=$('#f_pin');if(e){e.type='password';e.autocomplete='off'}},60)}
+document.addEventListener('change',async e=>{if(e.target.id==='pwShow'){document.querySelectorAll('input[id^="pw_"]').forEach(i=>i.type=e.target.checked?'text':'password');return}
+ if(e.target.id!=='pwFile'||!e.target.files[0])return;let f;try{f=JSON.parse(await e.target.files[0].text())}catch(x){f=null}e.target.value='';
+ if(!f||f.kind!=='pdf-passwords'||!f.data){toast('Ini bukan file cadangan password Dompetku');return}pwRestoreAsk(f)});
+Object.assign(ACT,{pwBackup,pdfPwSave:()=>{const pw={};PW_BANKS.forEach((b,i)=>{const v=($('#pw_'+i)||{}).value;if(v)pw[b]=v});setAuto({pdfPw:pw},true);
   L('inbox').filter(i=>i.status==='queue'&&i.pdf&&/^PDF/.test(i.why||'')).forEach(i=>put('inbox',{...i,why:'Membaca PDF e-statement…'},true));toast('Password disimpan di HP ini');processPdfs()},
  reconUndo:el=>{const i=S.inbox.get(el.dataset.id);if(!i||!i.billId)return;const n=undoRecon(i.billId);put('inbox',{...i,recon:0,why:String(i.why||'').replace(/ · \d+ transaksi (?:yang terlewat ditambahkan dari e-statement|dipindah dari e-wallet ke kartu)/g,'')+' · koreksi dibatalkan'},true);saveLocal();closeForm();toast(n+' koreksi dari e-statement dibatalkan')},
  pdfMake:()=>{if(!LASTPDF)return;const{r}=LASTPDF;const c=LASTPDF.c&&S.cards.get(LASTPDF.c);closeForm();
