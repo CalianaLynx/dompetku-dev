@@ -409,12 +409,16 @@ details[open]>div{animation:fadeUp .35s var(--ease)}
 {
 const CH=/-dev(\/|$)/i.test(location.pathname)||/[?&]ch=dev\b/.test(location.search)?'dev':'';
 const SK=k=>CH?k.replace(/^dompetku-/,'dompetku-dev-'):k;
-const APP_VER=34; // nomor build internal, dipakai untuk membandingkan versi
-const APP_NAME='0.1.6'; // nama versi yang tampil (ditentukan pemilik app)
-const VER_NAMES={31:'0.1.5.1',32:'0.1.5.2',33:'0.1.5.3',34:'0.1.6'}; // build → nama versi; build lama tampil sebagai angka
+const APP_VER=35; // nomor build internal, dipakai untuk membandingkan versi
+const APP_NAME='0.1.6.1'; // nama versi yang tampil (ditentukan pemilik app)
+const VER_NAMES={31:'0.1.5.1',32:'0.1.5.2',33:'0.1.5.3',34:'0.1.6',35:'0.1.6.1'}; // build → nama versi; build lama tampil sebagai angka
 const vName=b=>VER_NAMES[b]||String(b);
 // Catatan per versi. Tambahkan entri baru di paling atas setiap rilis, dan naikkan APP_VER.
 const WHATSNEW={
+ 35:['Anggaran bisa dibatasi ke akun tertentu lewat pilihan "Hitung hanya dari akun", misalnya hanya BCA. Belanja pakai kartu kredit kantor tidak ikut terhitung.',
+  'Belanja yang dibayar dari akun di luar anggaran tampil terpisah sebagai "Tidak dihitung" di bawah daftar anggaran.',
+  'Sisa anggaran di Beranda dan Anggaran hanya menghitung belanja yang masuk anggaran.',
+  'Centang "Pakai pilihan akun ini untuk semua anggaran" untuk mengatur semuanya sekaligus.'],
  34:['Catat cepat: ketuk + lalu ⚡ Catat cepat, tulis bebas seperti "kopi 35rb pakai GoPay" atau "gaji 8,5jt masuk BCA". Bisa banyak baris sekaligus.',
   'Paham nominal (35rb, 1,2jt, Rp 52.000), akun (BCA, GoPay, tunai, 4 digit kartu), tanggal (kemarin, tgl 14), kategori (#makan), top up, transfer, dan bayar kartu kredit.',
   'Kirim ke Dompetku: satu Shortcut untuk mengirim catatan dari chat Claude, Siri, atau menu Share. Petunjuknya di Pengaturan → Pencatatan otomatis.'],
@@ -513,7 +517,12 @@ const bCats=b=>(Array.isArray(b.cats)&&b.cats.length?b.cats:[b.cat]).filter(Bool
 const bCover=b=>{const s=new Set();bCats(b).forEach(c=>{s.add(c);kids(c).forEach(k=>s.add(k))});return s};
 const bName=b=>b.name||bCats(b).map(c=>cat(c).n).join(' + ');
 const bSpent=(b,cm)=>[...bCover(b)].reduce((a,k)=>a+(cm[k]||0),0);
-const budTotal=p=>{const bs=L('budgets');return bs.filter(b=>{const cv=bCover(b);return !bs.some(x=>x!==b&&bCover(x).size>cv.size&&[...cv].every(c=>bCover(x).has(c)))}).reduce((a,b)=>a+bAmt(b,p),0)};
+const bAccts=b=>Array.isArray(b.accts)?b.accts.filter(id=>S.cards.has(id)):[];
+const bCounts=(b,t)=>t.type==='exp'&&bCover(b).has(t.cat)&&(()=>{const ac=bAccts(b);return !ac.length||ac.includes(t.acct)})();
+const bSpentL=(b,list)=>list.reduce((a,t)=>a+(bCounts(b,t)?+t.amt||0:0),0);
+const topBuds=()=>{const bs=L('budgets');return bs.filter(b=>{const cv=bCover(b);return !bs.some(x=>x!==b&&bCover(x).size>cv.size&&[...cv].every(c=>bCover(x).has(c)))})};
+const budTotal=p=>topBuds().reduce((a,b)=>a+bAmt(b,p),0);
+const budUsed=list=>{const tb=topBuds();return list.reduce((a,t)=>a+(tb.some(b=>bCounts(b,t))?+t.amt||0:0),0)};
 function byCat(l){const m={};l.forEach(t=>{if(t.type==='exp')m[t.cat]=(m[t.cat]||0)+(+t.amt||0)});return m}
 const spentFor=(id,cm)=>(cm[id]||0)+kids(id).reduce((a,k)=>a+(cm[k]||0),0);
 function acctVal(c){let v=isLia(c)?-(+c.start||0):(+c.start||0);const t0=td();for(const t of S.tx.values()){if(t.pending||t.date>t0)continue;const a=+t.amt||0;if(t.acct===c.id){if(t.type==='inc')v+=a;else v-=a}if(t.type==='trf'&&t.to===c.id)v+=a}return v}
@@ -544,11 +553,11 @@ function heroTrio(a){return `<div class="trio">${a.map(([l,v,c])=>`<div><small>$
 
 /* ---------- screens ---------- */
 function rHome(p,list){
- const exp=sum(list,'exp'),inc=sum(list,'inc'),bud=budTotal(p),pc=bud?Math.round(exp/bud*100):0;
+ const exp=sum(list,'exp'),inc=sum(list,'inc'),bud=budTotal(p),used=bud?budUsed(list):exp,pc=bud?Math.round(used/bud*100):0;
  const pv=prevSame(p),pe=sum(pv,'exp');let ins='';
  if(pe&&exp){const d=Math.round((exp-pe)/pe*100);ins=`<div class="ins">${d<=0?'Lebih hemat':'Lebih boros'} <b>${Math.abs(d)}%</b> dibanding periode lalu${off===0?' di hari yang sama':''} (${fm(pe,1)}).</div>`}
  $('#heroBody').innerHTML=`<div class="hero"><div class="ring" style="--p:${Math.min(100,pc)};${pc>100?'--rc:#ff7aa8':''}"><div><b>${bud?pc+'%':'—'}</b><small>${bud?'terpakai':'tanpa anggaran'}</small></div></div>
- <div><span class="lbl">Pengeluaran periode ini</span><div class="big">${fm(exp)}</div><small>${bud?(exp<=bud?'Sisa anggaran '+fm(bud-exp):'Lewat anggaran '+fm(exp-bud)):'Atur anggaran di tab Anggaran'}</small></div></div>
+ <div><span class="lbl">Pengeluaran periode ini</span><div class="big">${fm(exp)}</div><small>${bud?(used<=bud?'Sisa anggaran '+fm(bud-used):'Lewat anggaran '+fm(used-bud)):'Atur anggaran di tab Anggaran'}</small></div></div>
  ${heroTrio([['Pemasukan',fm(inc,1),'pos'],['Pengeluaran',fm(exp,1),'neg'],['Selisih',fm(inc-exp,1),inc-exp>=0?'pos':'neg']])}${ins}`;
  if(!S.tx.size&&!S.cards.size){$('#homeGrid').innerHTML=`<div class="panel" style="grid-column:1/-1"><h2>Mulai di sini</h2><p class="mute">Tambah kartu atau rekening dulu, lalu catat transaksi pertamamu. Mau lihat dulu cara kerjanya? Isi dengan data contoh, nanti bisa dihapus dari Pengaturan.</p><div class="acts"><button class="btn" data-act="sample">Isi data contoh</button><button class="btn pri" data-act="addCard">Tambah kartu</button></div></div>`;return}
  const cm={};list.forEach(t=>{if(t.type==='exp'){const k=topOf(t.cat);cm[k]=(cm[k]||0)+(+t.amt||0)}});const pm={};pv.forEach(t=>{if(t.type==='exp'){const k=topOf(t.cat);pm[k]=(pm[k]||0)+(+t.amt||0)}});
@@ -585,16 +594,17 @@ function goalRow(g){const pc=+g.target?Math.min(100,(+g.saved||0)/g.target*100):
  if(g.deadline&&+g.target>+g.saved){const mo=Math.max(1,Math.ceil(dd(g.deadline,td())/30.4));sub+=` · ${fm((g.target-g.saved)/mo,1)}/bln sampai ${fD(g.deadline,{month:'short',year:'numeric'})}`}
  return `<div class="row" style="flex-wrap:wrap"><button class="row" style="border:0;padding:0;flex:1;min-width:0" data-goal="${esc(g.id)}">${dot(g.color||'#0f8a5f',Math.round(pc)+'%')}<span class="grow1"><b>${esc(g.name)}</b><span>${esc(sub)}</span></span></button><button class="lnk" data-fund="${esc(g.id)}">+ Dana</button><span class="bar" style="flex-basis:100%"><i style="width:${pc}%;--c:${esc(g.color||'#0f8a5f')}"></i></span></div>`}
 function rBud(p,list){
- const exp=sum(list,'exp'),bud=budTotal(p),cm=byCat(list),t0=td();
+ const exp=budUsed(list),bud=budTotal(p),cm=byCat(list),t0=td();
  const left=t0>=p.s&&t0<=p.e?dd(p.e,t0)+1:0;
  $('#heroBody').innerHTML=`<span class="lbl">Sisa anggaran</span><div class="big">${fm(bud-exp)}</div><small>${fm(exp)} terpakai dari ${fm(bud)}</small>`+heroTrio([['Hari tersisa',left?left+' hari':'—'],['Aman per hari',left&&bud>exp?fm((bud-exp)/left,1):'—','pos'],['Kategori',String(S.budgets.size)]]);
  const order=catOpts('exp').map(o=>o[0]);
  const fc=b=>bCats(b)[0]||'other';const bs=L('budgets').sort((a,b)=>(bCats(b).length>1)-(bCats(a).length>1)||order.indexOf(topOf(fc(a)))-order.indexOf(topOf(fc(b)))||order.indexOf(fc(a))-order.indexOf(fc(b)));
- const rows=bs.map(b=>{const cs=bCats(b),c=cat(cs[0]||'other'),multi=cs.length>1,s=bSpent(b,cm),amt=bAmt(b,p),pc=amt?s/amt*100:0,over=s>amt,sub=!multi&&!!c.parent;const nm=bName(b);
-  return `<button class="row" data-bud="${esc(b.id)}" style="flex-wrap:wrap;${sub?'padding-left:26px':''}">${dot(c.c,multi?String(cs.length):ini(nm))}<span class="grow1"><b>${esc(nm)}${b.ovr&&b.ovr[p.s]!=null?' <span class="chip">khusus periode ini</span>':''}</b><span>${multi&&b.name?esc(cs.map(x=>cat(x).n).join(', '))+' · ':''}${fm(s)} dari ${fm(amt)}</span></span><span class="amt" style="${over?'color:var(--acc)':''}">${over?'Lewat '+fm(s-amt,1):'Sisa '+fm(amt-s,1)}</span><span class="bar" style="flex-basis:100%"><i style="width:${Math.min(100,pc)}%;background:${over?'var(--exp)':'var(--ink)'}"></i></span></button>`}).join('');
+ const rows=bs.map(b=>{const cs=bCats(b),c=cat(cs[0]||'other'),multi=cs.length>1,s=bSpentL(b,list),amt=bAmt(b,p),pc=amt?s/amt*100:0,over=s>amt,sub=!multi&&!!c.parent;const nm=bName(b);
+  return `<button class="row" data-bud="${esc(b.id)}" style="flex-wrap:wrap;${sub?'padding-left:26px':''}">${dot(c.c,multi?String(cs.length):ini(nm))}<span class="grow1"><b>${esc(nm)}${b.ovr&&b.ovr[p.s]!=null?' <span class="chip">khusus periode ini</span>':''}</b><span>${multi&&b.name?esc(cs.map(x=>cat(x).n).join(', '))+' · ':''}${bAccts(b).length?'hanya '+esc(bAccts(b).map(accName).join(', '))+' · ':''}${fm(s)} dari ${fm(amt)}</span></span><span class="amt" style="${over?'color:var(--acc)':''}">${over?'Lewat '+fm(s-amt,1):'Sisa '+fm(amt-s,1)}</span><span class="bar" style="flex-basis:100%"><i style="width:${Math.min(100,pc)}%;background:${over?'var(--exp)':'var(--ink)'}"></i></span></button>`}).join('');
  const covered=new Set();bs.forEach(b=>bCover(b).forEach(k=>covered.add(k)));
- const nob=Object.entries(cm).filter(([k])=>!covered.has(k));
- const extra=nob.length?`<p class="sm mute" style="margin:14px 0 4px">Tanpa anggaran: ${nob.map(([k,v])=>esc(cat(k).n)+' '+fm(v,1)).join(' · ')}</p>`:'';
+ const outM={},nobM={};list.forEach(t=>{if(t.type!=='exp'||bs.some(b=>bCounts(b,t)))return;const m=covered.has(t.cat)?outM:nobM;m[t.cat]=(m[t.cat]||0)+(+t.amt||0)});
+ const nob=Object.entries(nobM),outA=Object.entries(outM);
+ const extra=(nob.length?`<p class="sm mute" style="margin:14px 0 4px">Tanpa anggaran: ${nob.map(([k,v])=>esc(cat(k).n)+' '+fm(v,1)).join(' · ')}</p>`:'')+(outA.length?`<p class="sm mute" style="margin:6px 0 4px">Tidak dihitung (dibayar dari akun di luar anggaran): ${outA.map(([k,v])=>esc(cat(k).n)+' '+fm(v,1)).join(' · ')}</p>`:'');
  const g=L('goals');
  $('#budGrid').innerHTML=`<div class="panel"><h2>Anggaran kategori <span><button class="lnk" data-act="copyBud">Salin periode lalu</button> · <button class="lnk" data-act="addBud">+ Tambah</button></span></h2>${rows||emptyBox('Belum ada anggaran. Bagi pengeluaranmu per kategori atau subkategori supaya kelihatan mana yang boros.','addBud','Buat anggaran')}${extra}</div>
  <div class="panel"><h2>Target tabungan <button class="lnk" data-act="addGoal">+ Tambah</button></h2>${g.length?g.map(goalRow).join(''):emptyBox('Dana darurat, liburan, gadget baru — simpan targetnya di sini.','addGoal','Buat target')}</div>`;
@@ -750,18 +760,20 @@ function payForm(b,k){openForm({title:'Bayar '+b.name,val:{acct:b.acct||'',amt:b
  onSave:n=>{if(!(n.amt>0))return'Isi jumlahnya';const t=b.card?{id:gid(),type:'trf',amt:n.amt,cat:'ccpay',acct:n.acct,to:b.card,date:n.date||td(),note:b.name,bill:b.id,ts:Date.now()}:{id:gid(),type:'exp',amt:n.amt,cat:b.cat||'util',acct:n.acct,date:n.date||td(),note:b.name,bill:b.id,ts:Date.now()};if(b.card&&n.acct===b.card)return'Pilih rekening pembayar, bukan kartunya';put('tx',t,true);put('bills',{...b,paid:[...(b.paid||[]),k]});toast(b.name+' lunas',()=>{del('tx',t.id,true);put('bills',b)})}})}
 function unpay(id,k){const b=S.bills.get(id);if(!b)return;put('bills',{...b,paid:(b.paid||[]).filter(x=>x!==k)});toast('Ditandai belum dibayar',()=>put('bills',b))}
 function budForm(b){const p=period(off);const used=new Set();L('budgets').forEach(x=>bCats(x).forEach(c=>used.add(c)));
- const v=b?{name:b.name||'',cats:bCats(b),amt:bAmt(b,p),scope:'all'}:{name:'',cats:[(catOpts('exp').find(c=>!used.has(c[0]))||['food'])[0]],scope:'all'};
+ const lastAc=(L('budgets').find(x=>bAccts(x).length)||{}).accts||[];const v=b?{name:b.name||'',cats:bCats(b),amt:bAmt(b,p),scope:'all',accts:bAccts(b),allAc:false}:{name:'',cats:[(catOpts('exp').find(c=>!used.has(c[0]))||['food'])[0]],scope:'all',accts:lastAc.filter(id=>S.cards.has(id)),allAc:false};
  openForm({title:b?'Ubah anggaran':'Anggaran baru',val:v,focus:'amt',fields:[
  {k:'cats',t:'multi',l:'Kategori yang dihitung (boleh lebih dari satu)',o:()=>catOpts('exp')},
  {k:'name',t:'text',l:'Nama anggaran',ph:'Misal: Kebutuhan harian',show:v=>(v.cats||[]).length>1,hint:'Opsional. Kalau kosong, nama kategorinya yang ditampilkan.'},
  {k:'amt',t:'num',l:'Batas per periode'},
+ {k:'accts',t:'multi',l:'Hitung hanya dari akun (kosongkan = semua akun)',o:()=>cards().filter(c=>c.kind!=='loan').map(c=>[c.id,c.name])},
+ {k:'allAc',t:'check',l:'Pakai pilihan akun ini untuk semua anggaran'},
  {k:'scope',t:'seg',o:[['all','Setiap periode'],['once','Periode ini saja']],show:()=>!!b}],
  extra:`<p class="sm mute" style="margin-top:12px">Pilih beberapa kategori untuk menggabungkannya jadi satu anggaran, misalnya Makan & minum + Belanja + Transportasi. Kategori utama ikut menghitung semua subkategorinya. Sebaiknya satu kategori hanya ada di satu anggaran.</p>`,
  onSave:n=>{const cs=n.cats||[];if(!cs.length)return'Pilih minimal satu kategori';if(!(n.amt>0))return'Isi batasnya';
   const dup=cs.length===1?L('budgets').find(x=>x.id!==b?.id&&bCats(x).length===1&&bCats(x)[0]===cs[0]):null;
-  const o={...(dup||b||{}),id:dup?.id||b?.id||gid(),cats:cs,cat:cs[0],name:cs.length>1?n.name:''};
+  const o={...(dup||b||{}),id:dup?.id||b?.id||gid(),cats:cs,cat:cs[0],name:cs.length>1?n.name:'',accts:n.accts||[]};
   if(b&&n.scope==='once'){o.amt=o.amt??n.amt;o.ovr={...(o.ovr||{}),[p.s]:n.amt}}else{o.amt=n.amt;if(o.ovr){o.ovr={...o.ovr};delete o.ovr[p.s]}}
-  put('budgets',o);if(dup&&b)del('budgets',b.id)},
+  put('budgets',o);if(dup&&b)del('budgets',b.id);if(n.allAc)L('budgets').forEach(x=>{if(x.id!==o.id)put('budgets',{...x,accts:n.accts||[]},true)});render()},
  onDel:b&&(()=>delU('budgets',b.id,'Anggaran dihapus'))})}
 function goalForm(g){const v=g?{...g}:{color:'#0f8a5f'};
  openForm({title:g?'Ubah target':'Target baru',val:v,focus:g?null:'name',fields:[{k:'name',t:'text',l:'Nama target',ph:'Misal: Dana darurat'},{k:'target',t:'num',l:'Target'},{k:'saved',t:'num',l:'Sudah terkumpul'},{k:'deadline',t:'date',l:'Tenggat (opsional)'},{k:'color',t:'color',l:'Warna'}],
