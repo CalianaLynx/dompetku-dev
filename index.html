@@ -409,12 +409,17 @@ details[open]>div{animation:fadeUp .35s var(--ease)}
 {
 const CH=/-dev(\/|$)/i.test(location.pathname)||/[?&]ch=dev\b/.test(location.search)?'dev':'';
 const SK=k=>CH?k.replace(/^dompetku-/,'dompetku-dev-'):k;
-const APP_VER=35; // nomor build internal, dipakai untuk membandingkan versi
-const APP_NAME='0.1.6.1'; // nama versi yang tampil (ditentukan pemilik app)
-const VER_NAMES={31:'0.1.5.1',32:'0.1.5.2',33:'0.1.5.3',34:'0.1.6',35:'0.1.6.1'}; // build → nama versi; build lama tampil sebagai angka
+const APP_VER=36; // nomor build internal, dipakai untuk membandingkan versi
+const APP_NAME='0.1.7'; // nama versi yang tampil (ditentukan pemilik app)
+const VER_NAMES={31:'0.1.5.1',32:'0.1.5.2',33:'0.1.5.3',34:'0.1.6',35:'0.1.6.1',36:'0.1.7'}; // build → nama versi; build lama tampil sebagai angka
 const vName=b=>VER_NAMES[b]||String(b);
 // Catatan per versi. Tambahkan entri baru di paling atas setiap rilis, dan naikkan APP_VER.
 const WHATSNEW={
+ 36:['Lebih ringan dan mulus: efek kaca tidak lagi dihitung ulang setiap frame, dan bagian layar yang tidak berubah tidak digambar ulang.',
+  'Daftar transaksi panjang dimuat bertahap saat di-scroll, dan pencarian tidak lagi tersendat.',
+  'Geser baris transaksi ke kiri untuk menghapus (bisa diurungkan).',
+  'Geser bagian atas layar ke kiri atau kanan untuk ganti bulan.',
+  'Tips: di iPhone Pro, matikan Pengaturan → Apps → Safari → Lanjutan → Feature Flags → "Prefer Page Rendering Updates near 60fps" supaya animasi bisa 120Hz.'],
  35:['Anggaran bisa dibatasi ke akun tertentu lewat pilihan "Hitung hanya dari akun", misalnya hanya BCA. Belanja pakai kartu kredit kantor tidak ikut terhitung.',
   'Belanja yang dibayar dari akun di luar anggaran tampil terpisah sebagai "Tidak dihitung" di bawah daftar anggaran.',
   'Sisa anggaran di Beranda dan Anggaran hanya menghitung belanja yang masuk anggaran.',
@@ -583,10 +588,10 @@ function rTx(p,list){
  $('#heroBody').innerHTML=heroTrio([['Masuk',fm(inc,1),'pos'],['Keluar',fm(exp,1),'neg'],['Transaksi',String(list.length)]]);
  $('#selbar').hidden=!selMode;$('#selN').textContent=sel.size+' dipilih';$('#fab').hidden=selMode;
  const l=txView(p,list);
- if(!l.length){$('#txList').innerHTML=emptyBox(q.trim()?'Tidak ada yang cocok':'Belum ada transaksi di periode ini',q.trim()?'':'addTx','Catat transaksi');return}
- let h='',cur='';const tot={};l.forEach(t=>{if(t.type!=='trf')tot[t.date]=(tot[t.date]||0)+(t.type==='inc'?1:-1)*t.amt});
- l.forEach(t=>{if(t.date!==cur){cur=t.date;h+=`<div class="dayh"><span>${fD(t.date,{weekday:'long',day:'numeric',month:'short'})}</span><span>${tot[t.date]>0?'+':tot[t.date]<0?'−':''}${fm(Math.abs(tot[t.date]||0))}</span></div>`}h+=txRow(t)});
- $('#txList').innerHTML=h;
+ if(!l.length){TXCH.key='';$('#txList').innerHTML=emptyBox(q.trim()?'Tidak ada yang cocok':'Belum ada transaksi di periode ini',q.trim()?'':'addTx','Catat transaksi');return}
+ let cur='';const parts=[];const tot={};l.forEach(t=>{if(t.type!=='trf')tot[t.date]=(tot[t.date]||0)+(t.type==='inc'?1:-1)*t.amt});
+ l.forEach(t=>{let h='';if(t.date!==cur){cur=t.date;h+=`<div class="dayh"><span>${fD(t.date,{weekday:'long',day:'numeric',month:'short'})}</span><span>${tot[t.date]>0?'+':tot[t.date]<0?'−':''}${fm(Math.abs(tot[t.date]||0))}</span></div>`}parts.push(h+txRow(t))});
+ txPaint(parts,parts.join(''));
 }
 function txView(p,list){const qq=q.trim().toLowerCase();let l=qq?L('tx'):list;if(fT!=='all')l=l.filter(t=>t.type===fT);
  if(qq)l=l.filter(t=>{const c=cat(t.cat);return[t.note,c.n,c.pn,accName(t.acct),accName(t.to),String(t.amt),t.ocur].join(' ').toLowerCase().includes(qq)});return sortTx(l)}
@@ -661,7 +666,7 @@ function render(){settleHolds();
 }
 addEventListener('hashchange',route);
 $('#prev').onclick=()=>{off--;render();enterScreen(-1)};$('#next').onclick=()=>{off++;render();enterScreen(1)};
-$('#txQ').addEventListener('input',e=>{q=e.target.value;render()});
+let qT;$('#txQ').addEventListener('input',e=>{q=e.target.value;clearTimeout(qT);qT=setTimeout(render,140)});
 $('#txF').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;fT=b.dataset.f;$('#txF').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 function endSel(){selMode=false;sel.clear();$('#selBtn').setAttribute('aria-pressed','false');$('#selBtn').textContent='Pilih';$('#selbar').hidden=true}
 $('#selBtn').onclick=()=>{if(selMode)endSel();else{selMode=true;$('#selBtn').setAttribute('aria-pressed','true');$('#selBtn').textContent='Selesai'}render()};
@@ -1319,6 +1324,33 @@ document.addEventListener('click',e=>{const sm=e.target.closest('details>summary
  else{d.open=true;const h1=d.offsetHeight;d.animate([{height:h0+'px'},{height:h1+'px'}],{duration:SPR.dur,easing:SPR.ease});stagger(d.querySelectorAll(':scope>*:not(summary)'),{opacity:0,transform:'translateY(-8px)'},40,6,60)}},true);
 /* sheet content: stagger fields */
 new MutationObserver(()=>{const s=$('#sheet');if(!s.hidden&&!s.classList.contains('closing')&&canAnim())stagger(s.querySelectorAll('#shBody>*'),{opacity:0,transform:'translateY(18px)'},28,12,90)}).observe($('#sheet'),{attributes:true,attributeFilter:['hidden']});
+/* ---- perf 0.1.7: skip DOM rebuild when a section's HTML is unchanged ---- */
+(()=>{const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');['heroBody','homeGrid','budGrid','walGrid'].forEach(id=>{const el=document.getElementById(id);if(!el)return;
+ Object.defineProperty(el,'innerHTML',{configurable:true,get(){return d.get.call(this)},set(v){v=String(v);if(v===this.__h&&this.childElementCount)return;this.__h=v;d.set.call(this,v)}})})})();
+/* transaction list: draw 60 rows first, the rest while scrolling */
+let TXCH={key:'',parts:[],n:0},txIO=null;const TX_STEP=60;
+function txPaint(parts,key){const box=$('#txList');if(key===TXCH.key&&box.childElementCount)return;TXCH={key,parts,n:0};box.innerHTML='';txMore()}
+function txMore(){const box=$('#txList');const s=$('#txMore');if(s)s.remove();const next=TXCH.parts.slice(TXCH.n,TXCH.n+TX_STEP);TXCH.n+=next.length;box.insertAdjacentHTML('beforeend',next.join(''));
+ if(TXCH.n<TXCH.parts.length){box.insertAdjacentHTML('beforeend','<div id="txMore"></div>');if(!txIO)txIO=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))txMore()},{rootMargin:'900px 0px'});txIO.observe($('#txMore'))}}
+/* swipe a transaction row left to delete (with undo) */
+(()=>{let row=null,under=null,sx=0,sy=0,dx=0,mode='',t0=0,blockClick=false;const box=$('#txList');
+ box.addEventListener('pointerdown',e=>{if(selMode||e.pointerType==='mouse'&&e.button!==0)return;row=e.target.closest('.row[data-tx]');if(!row)return;sx=e.clientX;sy=e.clientY;dx=0;mode='';t0=performance.now()},{passive:true});
+ box.addEventListener('pointermove',e=>{if(!row)return;const mx=e.clientX-sx,my=e.clientY-sy;
+  if(!mode){if(Math.abs(mx)>10&&Math.abs(mx)>Math.abs(my)*1.3&&mx<0){mode='swipe';under=document.createElement('div');under.className='swipe-under';under.textContent='Hapus';Object.assign(under.style,{top:row.offsetTop+'px',height:row.offsetHeight+'px'});box.insertBefore(under,row);row.style.position='relative';row.style.zIndex=1;row.style.transition='none'}else if(Math.abs(my)>10){row=null;return}}
+  if(mode==='swipe'){dx=Math.min(0,mx);const w=row.offsetWidth;const r=dx<-w*.5?-w*.5+(dx+w*.5)*.35:dx;row.style.transform=`translateX(${r}px)`;under.style.opacity=Math.min(1,-dx/80);under.style.fontSize=(-dx>w*.35?17:15)+'px'}},{passive:true});
+ const end=()=>{if(!row)return;const r=row,u=under;row=null;under=null;if(mode!=='swipe')return;blockClick=true;setTimeout(()=>blockClick=false,350);const w=r.offsetWidth,vel=-dx/Math.max(1,performance.now()-t0);
+  if(-dx>w*.35||vel>.9){try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}r.animate([{transform:r.style.transform},{transform:`translateX(${-w}px)`}],{duration:200,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).onfinish=()=>{const id=r.dataset.tx;u&&u.remove();delU('tx',id,'Transaksi dihapus')}}
+  else{r.animate([{transform:r.style.transform},{transform:'none'}],{duration:SPRB.dur,easing:SPRB.ease}).onfinish=()=>{u&&u.remove();r.style.position='';r.style.zIndex=''};r.style.transform='';u&&u.animate([{opacity:u.style.opacity},{opacity:0}],{duration:200,fill:'forwards'})}};
+ box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
+ box.addEventListener('click',e=>{if(blockClick){e.stopPropagation();e.preventDefault()}},true)})();
+/* swipe the header left/right to change period */
+(()=>{const hb=$('#heroBody');let sx=0,sy=0,dx=0,on=false,mode='';
+ hb.addEventListener('pointerdown',e=>{if($('#per').hidden||e.pointerType==='mouse')return;on=true;mode='';sx=e.clientX;sy=e.clientY;dx=0},{passive:true});
+ hb.addEventListener('pointermove',e=>{if(!on)return;const mx=e.clientX-sx,my=e.clientY-sy;if(!mode){if(Math.abs(mx)>12&&Math.abs(mx)>Math.abs(my)*1.3)mode='h';else if(Math.abs(my)>12){on=false;return}}
+  if(mode==='h'){dx=mx;hb.style.transition='none';hb.style.transform=`translateX(${dx*.45}px)`;hb.style.opacity=String(1-Math.min(.5,Math.abs(dx)/600))}},{passive:true});
+ const end=()=>{if(!on)return;on=false;if(mode!=='h')return;const go=Math.abs(dx)>70?(dx<0?1:-1):0;hb.style.transform='';hb.style.opacity='';
+  if(go){try{navigator.vibrate&&navigator.vibrate(6)}catch(x){}off+=go;render();enterScreen(go)}else hb.animate([{transform:`translateX(${dx*.45}px)`},{transform:'none'}],{duration:SPRB.dur,easing:SPRB.ease})};
+ hb.addEventListener('pointerup',end);hb.addEventListener('pointercancel',end)})();
 
 $('#cvX').onclick=closeCV;$('#cvPrev').onclick=()=>cvShift(-1);$('#cvNext').onclick=()=>cvShift(1);
 Object.assign(ACT,{wt:el=>{WT=el.dataset.t;try{localStorage.setItem(SK('dompetku-wt'),WT)}catch(e){}render()},
@@ -1864,5 +1896,19 @@ details{overflow:clip}
 </style>
 
 <style>#updBar{position:fixed;left:50%;white-space:nowrap;width:max-content;max-width:calc(100vw - 24px);top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:120;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:999px;background:rgba(20,20,20,.88);color:#fff;font:600 14px/1.2 -apple-system,system-ui,sans-serif;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.25);animation:updIn .5s cubic-bezier(.32,.72,0,1) both}#updBar button{flex:0 0 auto;border:0;border-radius:999px;background:#fff;color:#000;font:700 14px/1 -apple-system,system-ui,sans-serif;padding:9px 14px}@keyframes updIn{from{transform:translate(-50%,-140%)}}.ch-dev #scrTitle::after{content:'DEV';display:inline-block;vertical-align:middle;margin-left:10px;font:800 12px/1 -apple-system,system-ui,sans-serif;letter-spacing:.08em;background:#ff9f0a;color:#000;padding:6px 8px 5px;border-radius:8px;transform:translateY(-5px)}</style>
+<style>
+/* ---- perf 0.1.7: static glass (no live blur on scrolling content) ---- */
+.panel,.iconbtn,.per button,.trio div,.ins,.tools input,.seg,.mnav button,.cvacts button,.tile,.wsum,.btn,.ring>div,.badge{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.panel,.wsum{background:light-dark(rgba(255,255,255,.80),rgba(26,32,58,.86))}
+.trio div,.ins,.iconbtn,.per button,.seg,.mnav button,.tools input{background-color:light-dark(rgba(255,255,255,.74),rgba(255,255,255,.09))}
+.tile{background:light-dark(rgba(255,255,255,.70),rgba(255,255,255,.08))}
+.btn:not(.pri):not(.del){background-color:light-dark(rgba(255,255,255,.82),rgba(255,255,255,.11))}
+.ring>div{background:light-dark(rgba(255,255,255,.86),rgba(30,36,62,.9))}
+#txList{position:relative}
+#txList .row,#heroBody{touch-action:pan-y}
+.swipe-under{position:absolute;left:0;right:0;border-radius:16px;background:var(--exp,#e5484d);color:#fff;display:flex;align-items:center;justify-content:flex-end;padding-right:22px;font:700 15px/1 -apple-system,system-ui,sans-serif;pointer-events:none;opacity:0}
+#txMore{height:1px}
+</style>
+
 </body>
 </html>
