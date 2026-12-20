@@ -415,12 +415,13 @@ details[open]>div{animation:fadeUp .35s var(--ease)}
 {
 const CH=/-dev(\/|$)/i.test(location.pathname)||/[?&]ch=dev\b/.test(location.search)?'dev':'';
 const SK=k=>CH?k.replace(/^dompetku-/,'dompetku-dev-'):k;
-const APP_VER=41; // nomor build internal, dipakai untuk membandingkan versi
-const APP_NAME='0.1.8.4'; // nama versi yang tampil (ditentukan pemilik app)
-const VER_NAMES={31:'0.1.5.1',32:'0.1.5.2',33:'0.1.5.3',34:'0.1.6',35:'0.1.6.1',36:'0.1.7',37:'0.1.8',38:'0.1.8.1',39:'0.1.8.2',40:'0.1.8.3',41:'0.1.8.4'}; // build → nama versi; build lama tampil sebagai angka
+const APP_VER=42; // nomor build internal, dipakai untuk membandingkan versi
+const APP_NAME='0.1.9'; // nama versi yang tampil (ditentukan pemilik app)
+const VER_NAMES={31:'0.1.5.1',32:'0.1.5.2',33:'0.1.5.3',34:'0.1.6',35:'0.1.6.1',36:'0.1.7',37:'0.1.8',38:'0.1.8.1',39:'0.1.8.2',40:'0.1.8.3',41:'0.1.8.4',42:'0.1.9'}; // build → nama versi; build lama tampil sebagai angka
 const vName=b=>VER_NAMES[b]||String(b);
 // Catatan per versi. Tambahkan entri baru di paling atas setiap rilis, dan naikkan APP_VER.
 const WHATSNEW={
+ 42:['Jauh lebih cepat untuk data besar. Diuji dengan 10.000 transaksi: Beranda, Dompet, pencarian, dan pembukaan app semua jadi lebih cepat.','Saldo semua akun dihitung sekali per perubahan data, bukan berulang di setiap tampilan.','Pencarian tidak lagi menyusun ulang teks semua transaksi di setiap ketikan, dan daftar transaksi hanya menyusun baris yang akan tampil.','Penyimpanan di HP lebih hemat: isi email dan notifikasi lama di riwayat otomatis diringkas.'],
  41:['Nama penerima, no. rekening tujuan, dan berita transfer sekarang dibaca juga dari email dan notifikasi bank lain (Mandiri, BNI, BRI, Jago, SeaBank, DBS, HSBC, dan lainnya), bukan hanya BCA. Aturan penerima dan kode berita jadi berlaku untuk semua bank.','Label yang dikenali antara lain Nama Penerima, Rekening Tujuan, Berita, Keterangan, Catatan, Beneficiary, Recipient, dan Remarks. Kalimat seperti "Transfer ke NAMA berhasil" juga dikenali.'],
  40:['Berita transfer myBCA sekarang dibaca seperti Catat cepat. Nama akunmu di berita (misal "tabungan istri") jadi transfer ke akun itu. Kata seperti "makan siang", "bensin", "listrik", atau tagar kategori menentukan kategorinya.','Kode berita: buat kode singkatmu sendiri, misal TAB → Tabungan Istri, KOS → Rumah · Uang kos. Cukup ketik kodenya di kolom berita saat transfer. Atur di Pengaturan → Aturan penerima transfer.','Urutan: aturan penerima dengan syarat berita → isi berita → aturan penerima biasa → panel Penerima transfer baru.','Kosakata kategori jauh lebih banyak, termasuk singkatan (mkn, bnsin, lstrk), kebutuhan rumah tangga, sekolah, cicilan, kesehatan, dan nama toko atau layanan populer. Ini juga berlaku untuk Catat cepat. Kata seperti ortu, zakat, arisan, kondangan, atau salon masuk ke kategorimu sendiri kalau namanya cocok (misal kategori "Keluarga").'],
  39:['Aturan penerima transfer: Dompetku membaca email transaksi myBCA (Internet Transaction Journal) yang memuat nama dan no. rekening penerima, lalu mengelompokkannya sesuai aturanmu, misalnya rekening istri jadi transfer ke Tabungan Istri, bukan pengeluaran.','Notifikasi dan email saling melengkapi: kalau notifikasi "Account Transfer" masuk duluan, nanti dilengkapi otomatis begitu emailnya datang, tanpa dobel.','Satu penerima bisa punya beberapa aturan berdasarkan isi berita atau rentang nominal, misalnya berita "kos" jadi Uang kos.','Penerima yang belum punya aturan muncul di panel "Penerima transfer baru" di Beranda. Atur sekali, transfer berikutnya langsung dikelompokkan. Daftar aturan ada di Pengaturan.','Perlu: aturan pengalihan email di Outlook harus mencakup bca@bca.co.id.'],
@@ -469,12 +470,12 @@ const MONTHS=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus'
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
-const td=()=>ymd(new Date());
+const TDc={v:'',t:0};const td=()=>{const n=Date.now();if(n-TDc.t>2000){TDc.v=ymd(new Date());TDc.t=n}return TDc.v};
 const dim=(y,m)=>new Date(y,m+1,0).getDate();
 const dd=(a,b)=>Math.round((pd(a)-pd(b))/864e5);
 const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
 const addM=(s,n)=>{const d=pd(s),day=d.getDate(),x=new Date(d.getFullYear(),d.getMonth()+n,1);return ymd(new Date(x.getFullYear(),x.getMonth(),Math.min(day,dim(x.getFullYear(),x.getMonth()))))};
-const fD=(s,o={day:'numeric',month:'short'})=>pd(s).toLocaleDateString('id-ID',o);
+const FDF=new Map(),FDC=new Map();const fD=(s,o)=>{const ok=o?JSON.stringify(o):'';const k=s+ok;let r=FDC.get(k);if(r!==undefined)return r;let f=FDF.get(ok);if(!f){f=new Intl.DateTimeFormat('id-ID',o||{day:'numeric',month:'short'});FDF.set(ok,f)}r=f.format(pd(s));if(FDC.size>4000)FDC.clear();FDC.set(k,r);return r};
 const st=()=>Object.assign({cur:'IDR',period:'month',payday:25},S.settings.get('main')||{});
 const ZERO=['IDR','JPY','KRW','VND','CLP','ISK','HUF','TWD','UGX','PYG'];
 const NF={};
@@ -500,11 +501,12 @@ const kids=id=>L('cats').filter(c=>c.parent===id).map(c=>c.id);
 /* ---------- storage ---------- */
 let ready=false;const LK=SK('dompetku-v1');
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LK)||'{}');KINDS.forEach(k=>S[k]=new Map(Object.entries(j[k]||{})))}catch(e){}}
-let saveT;function saveLocal(){clearTimeout(saveT);saveT=setTimeout(()=>{try{const j={};KINDS.forEach(k=>j[k]=Object.fromEntries(S[k]));localStorage.setItem(LK,JSON.stringify(j))}catch(e){toast('Penyimpanan HP penuh — hapus foto kartu atau simpan cadangan')}},50)}
-function put(k,o,quiet){S[k].set(o.id,o);saveLocal();if(!quiet)render()}
-function del(k,id,quiet){S[k].delete(id);saveLocal();if(!quiet)render()}
+let DV=0,HAY=new WeakMap(),DIRTY=false;let saveT;function saveLocal(){DV++;DIRTY=true;clearTimeout(saveT);saveT=setTimeout(()=>{DIRTY=false;try{const j={};KINDS.forEach(k=>j[k]=Object.fromEntries(S[k]));localStorage.setItem(LK,JSON.stringify(j))}catch(e){toast('Penyimpanan HP penuh — hapus foto kartu atau simpan cadangan')}},250)}
+function put(k,o,quiet){S[k].set(o.id,o);if(k==='cards'||k==='cats')HAY=new WeakMap();saveLocal();if(!quiet)render()}
+function del(k,id,quiet){S[k].delete(id);if(k==='cards'||k==='cats')HAY=new WeakMap();saveLocal();if(!quiet)render()}
 function delU(k,id,msg){const o=S[k].get(id);if(!o)return;del(k,id);toast(msg||'Dihapus',()=>put(k,o))}
-addEventListener('pagehide',()=>{clearTimeout(saveT);try{const j={};KINDS.forEach(k=>j[k]=Object.fromEntries(S[k]));localStorage.setItem(LK,JSON.stringify(j))}catch(e){}});
+function flushSave(){clearTimeout(saveT);if(!DIRTY)return;DIRTY=false;try{const j={};KINDS.forEach(k=>j[k]=Object.fromEntries(S[k]));localStorage.setItem(LK,JSON.stringify(j))}catch(e){}}
+addEventListener('pagehide',flushSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSave()});
 
 /* ---------- live rates & prices ---------- */
 let RATES={},PR={coins:{}};
@@ -541,8 +543,14 @@ const budTotal=p=>topBuds().reduce((a,b)=>a+bAmt(b,p),0);
 const budUsed=list=>{const tb=topBuds();return list.reduce((a,t)=>a+(tb.some(b=>bCounts(b,t))?+t.amt||0:0),0)};
 function byCat(l){const m={};l.forEach(t=>{if(t.type==='exp')m[t.cat]=(m[t.cat]||0)+(+t.amt||0)});return m}
 const spentFor=(id,cm)=>(cm[id]||0)+kids(id).reduce((a,k)=>a+(cm[k]||0),0);
-function acctVal(c){let v=isLia(c)?-(+c.start||0):(+c.start||0);const t0=td();for(const t of S.tx.values()){if(t.pending||t.date>t0)continue;const a=+t.amt||0;if(t.acct===c.id){if(t.type==='inc')v+=a;else v-=a}if(t.type==='trf'&&t.to===c.id)v+=a}return v}
-const pendOf=c=>L('tx').filter(t=>!t.rwait&&(t.pending||t.date>td())&&t.acct===c.id&&t.type==='exp').reduce((a,t)=>a+(+t.amt||0),0);
+/* one pass over all transactions per data change -> balances + pending per account */
+let BAL=null;
+function balIdx(){const t0=td();if(BAL&&BAL.dv===DV&&BAL.t0===t0&&BAL.m===S.tx&&BAL.n===S.tx.size)return BAL;const v=new Map(),pe=new Map();
+ for(const t of S.tx.values()){const a=+t.amt||0;if(t.pending||t.date>t0){if(!t.rwait&&t.acct&&t.type==='exp')pe.set(t.acct,(pe.get(t.acct)||0)+a);continue}
+  if(t.acct)v.set(t.acct,(v.get(t.acct)||0)+(t.type==='inc'?a:-a));if(t.type==='trf'&&t.to)v.set(t.to,(v.get(t.to)||0)+a)}
+ return BAL={dv:DV,t0,m:S.tx,n:S.tx.size,v,pe}}
+function acctVal(c){return (isLia(c)?-(+c.start||0):(+c.start||0))+(balIdx().v.get(c.id)||0)}
+const pendOf=c=>balIdx().pe.get(c.id)||0;
 function netWorth(){let acc=0,ast=0,debt=0,cost=0,val=0;cards().forEach(c=>{const v=acctVal(c);if(v<0)debt-=v;else acc+=v});L('assets').forEach(a=>{const v=assetVal(a);if(a.kind==='debt')debt+=v;else{ast+=v;if(+a.cost){cost+=+a.cost;val+=v}}});return{acc,ast,debt,total:acc+ast-debt,pl:val-cost,cost}}
 function nextDay(day){const n=new Date();let y=n.getFullYear(),m=n.getMonth();let d=new Date(y,m,Math.min(day,dim(y,m)));if(ymd(d)<td())d=new Date(y,m+1,Math.min(day,dim(y,m+1)));return ymd(d)}
 function billDue(b,y,m){if(b.freq==='once'){if(!b.on)return null;const o=pd(b.on);return o.getFullYear()===y&&o.getMonth()===m?b.on:null}if(b.freq==='yearly'&&(+b.month-1)!==m)return null;const d=ymd(new Date(y,m,Math.min(+b.day||1,dim(y,m))));if(b.since&&d<b.since)return null;if(b.end&&d>b.end)return null;return d}
@@ -574,11 +582,11 @@ function waitPanel(){const ws=L('tx').filter(t=>t.rwait).sort((a,b)=>a.date<b.da
 const recurNext=r=>recurDates(r,r.last&&r.last>=td()?addD(r.last,1):addD(td(),1),addD(td(),400))[0]||'';
 function forecast(endD){const t0=td(),out=[];if(endD<=t0)return out;
  const ms=[];{const a=pd(t0),b=pd(endD);let y=a.getFullYear(),m=a.getMonth();while(y<b.getFullYear()||(y===b.getFullYear()&&m<=b.getMonth())){ms.push([y,m]);m++;if(m>11){m=0;y++}}}
- cards().filter(c=>!isLia(c)).forEach(c=>{const now=acctVal(c);let f=now,ev=0;
-  for(const t of S.tx.values()){const a=+t.amt||0;const fut=t.date>t0&&t.date<=endD;if(!(fut||(t.pending&&t.date<=t0)))continue;if(t.acct===c.id){f+=t.type==='inc'?a:-a;ev++}if(t.type==='trf'&&t.to===c.id){f+=a;ev++}}
-  for(const r of S.recur.values()){if(r.paused)continue;recurDates(r,addD(t0,1),endD).forEach(d=>{const a=+r.amt||0;if(r.acct===c.id){f+=r.type==='inc'?a:-a;ev++}if(r.type==='trf'&&r.to===c.id){f+=a;ev++}})}
-  for(const b of S.bills.values()){if(b.paused||b.acct!==c.id)continue;ms.forEach(([Y,M])=>{const d=billDue(b,Y,M);if(!d||d<=t0||d>endD||isPaid(b,billKey(b,Y,M)))return;f-=+b.amt||0;ev++})}
-  out.push({c,now,f,ev})});return out}
+ const D=new Map(),E=new Map();const add=(id,a)=>{if(!id)return;D.set(id,(D.get(id)||0)+a);E.set(id,(E.get(id)||0)+1)};
+ for(const t of S.tx.values()){if(!((t.date>t0&&t.date<=endD)||(t.pending&&t.date<=t0)))continue;const a=+t.amt||0;add(t.acct,t.type==='inc'?a:-a);if(t.type==='trf')add(t.to,a)}
+ for(const r of S.recur.values()){if(r.paused)continue;const n=recurDates(r,addD(t0,1),endD).length;if(!n)continue;const a=(+r.amt||0)*n;add(r.acct,r.type==='inc'?a:-a);if(r.type==='trf')add(r.to,a)}
+ for(const b of S.bills.values()){if(b.paused||!b.acct)continue;ms.forEach(([Y,M])=>{const d=billDue(b,Y,M);if(!d||d<=t0||d>endD||isPaid(b,billKey(b,Y,M)))return;add(b.acct,-(+b.amt||0))})}
+ cards().filter(c=>!isLia(c)).forEach(c=>{const now=acctVal(c);out.push({c,now,f:now+(D.get(c.id)||0),ev:E.get(c.id)||0})});return out}
 const dot=(c,txt)=>`<span class="dot" style="background:${esc(c)}">${esc(txt)}</span>`;
 const ini=s=>String(s||'?').trim().slice(0,1).toUpperCase();
 function prevSame(p){if(off!==0)return txIn(period(off-1));const pp=period(-1),cut=addD(pp.s,dd(td(),p.s));return txIn(pp).filter(t=>t.date<=cut)}
@@ -638,12 +646,11 @@ function rTx(p,list){
  $('#selbar').hidden=!selMode;$('#selN').textContent=sel.size+' dipilih';$('#fab').hidden=selMode;
  const l=txView(p,list.concat(L('tx').filter(t=>t.rwait&&t.date>=p.s&&t.date<=p.e)));
  if(!l.length){TXCH.key='';$('#txList').innerHTML=emptyBox(q.trim()?'Tidak ada yang cocok':'Belum ada transaksi di periode ini',q.trim()?'':'addTx','Catat transaksi');return}
- let cur='';const parts=[];const tot={};l.forEach(t=>{if(t.type!=='trf'&&!t.rwait)tot[t.date]=(tot[t.date]||0)+(t.type==='inc'?1:-1)*t.amt});
- l.forEach(t=>{let h='';if(t.date!==cur){cur=t.date;h+=`<div class="dayh"><span>${fD(t.date,{weekday:'long',day:'numeric',month:'short'})}</span><span>${tot[t.date]>0?'+':tot[t.date]<0?'−':''}${fm(Math.abs(tot[t.date]||0))}</span></div>`}parts.push(h+txRow(t))});
- txPaint(parts,parts.join(''));
+ const tot={};for(const t of l)if(t.type!=='trf'&&!t.rwait)tot[t.date]=(tot[t.date]||0)+(t.type==='inc'?1:-1)*t.amt;
+ txPaint(l,tot,[DV,q,fT,p.s,p.e,selMode?1:0,selMode?[...sel].join(','):'',l.length].join('|'));
 }
 function txView(p,list){const qq=q.trim().toLowerCase();let l=qq?L('tx'):list;if(fT!=='all')l=l.filter(t=>t.type===fT);
- if(qq)l=l.filter(t=>{const c=cat(t.cat);return[t.note,c.n,c.pn,accName(t.acct),accName(t.to),String(t.amt),t.ocur].join(' ').toLowerCase().includes(qq)});return sortTx(l)}
+ if(qq)l=l.filter(t=>{let h=HAY.get(t);if(h===undefined){const c=cat(t.cat);h=[t.note,c.n,c.pn,accName(t.acct),accName(t.to),String(t.amt),t.ocur].join(' ').toLowerCase();HAY.set(t,h)}return h.includes(qq)});return sortTx(l)}
 function goalRow(g){const pc=+g.target?Math.min(100,(+g.saved||0)/g.target*100):0;let sub=`${fm(g.saved)} dari ${fm(g.target)}`;
  if(g.deadline&&+g.target>+g.saved){const mo=Math.max(1,Math.ceil(dd(g.deadline,td())/30.4));sub+=` · ${fm((g.target-g.saved)/mo,1)}/bln sampai ${fD(g.deadline,{month:'short',year:'numeric'})}`}
  return `<div class="row" style="flex-wrap:wrap"><button class="row" style="border:0;padding:0;flex:1;min-width:0" data-goal="${esc(g.id)}">${dot(g.color||'#0f8a5f',Math.round(pc)+'%')}<span class="grow1"><b>${esc(g.name)}</b><span>${esc(sub)}</span></span></button><button class="lnk" data-fund="${esc(g.id)}">+ Dana</button><span class="bar" style="flex-basis:100%"><i style="width:${pc}%;--c:${esc(g.color||'#0f8a5f')}"></i></span></div>`}
@@ -1150,7 +1157,7 @@ function generic(t){
  return{type:inc?'inc':'exp',cur:normCur(a[1]),amt:parseAmt(a[2]),last4:l4(t),merchant:(mer||'').replace(/\s+(berhasil|sukses|telah|pakai|menggunakan|via|dengan|sebesar|senilai|on|using)\b.*$/i,'').trim().replace(/[.\s]+$/,''),date:pDate(t),conf:1}}
 function findDup(amt,acct,date,type,via,key,mer){const ap=/apple/i.test(mer||'');return L('tx').find(t=>!t.rwait&&t.acct===acct&&t.type===type&&Math.abs((+t.amt||0)-amt)<=Math.max(1,amt*0.03)&&Math.abs(dd(t.date,date))<=((ap||/apple/i.test((t.note||'')+' '+(t.merchant||'')))?4:1)&&(t.auto?(t.via!==via||(key&&t.key&&t.key!==key)):true))}
 function reprocess(key){L('inbox').filter(i=>i.status==='queue'&&(!key||i.key===key)).forEach(i=>{S.inbox.delete(i.id);processItem({seq:i.seq,at:i.at,app:i.app,src:i.src,text:i.text})});saveLocal()}
-function trimInbox(){const l=L('inbox').sort((a,b)=>b.seq-a.seq);l.slice(400).forEach(i=>S.inbox.delete(i.id))}
+function trimInbox(){const l=L('inbox').sort((a,b)=>b.seq-a.seq);l.slice(400).forEach(i=>S.inbox.delete(i.id));l.slice(60,400).forEach(i=>{if(i.status!=='queue'&&i.text&&i.text.length>300)S.inbox.set(i.id,{...i,text:i.text.slice(0,300)})})}
 let fetching=false;
 async function fetchInbox(manual){const A=AUTO();if(!A.on||!A.url||!A.token||fetching){if(manual&&!A.url)toast('Isi alamat kotak masuk dulu');return}fetching=true;
  try{const u=A.url+(A.url.includes('?')?'&':'?')+'token='+encodeURIComponent(A.token)+'&since='+(+A.cursor||0);const r=await fetch(u,{cache:'no-store'});const j=await r.json();
@@ -1484,10 +1491,10 @@ new MutationObserver(()=>{const s=$('#sheet');if(!s.hidden&&!s.classList.contain
 (()=>{const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');['heroBody','homeGrid','budGrid','walGrid'].forEach(id=>{const el=document.getElementById(id);if(!el)return;
  Object.defineProperty(el,'innerHTML',{configurable:true,get(){return d.get.call(this)},set(v){v=String(v);if(v===this.__h&&this.childElementCount)return;this.__h=v;d.set.call(this,v)}})})})();
 /* transaction list: draw 60 rows first, the rest while scrolling */
-let TXCH={key:'',parts:[],n:0},txIO=null;const TX_STEP=60;
-function txPaint(parts,key){const box=$('#txList');if(key===TXCH.key&&box.childElementCount)return;TXCH={key,parts,n:0};box.innerHTML='';txMore()}
-function txMore(){const box=$('#txList');const s=$('#txMore');if(s)s.remove();const next=TXCH.parts.slice(TXCH.n,TXCH.n+TX_STEP);TXCH.n+=next.length;box.insertAdjacentHTML('beforeend',next.join(''));
- if(TXCH.n<TXCH.parts.length){box.insertAdjacentHTML('beforeend','<div id="txMore"></div>');if(!txIO)txIO=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))txMore()},{rootMargin:'900px 0px'});txIO.observe($('#txMore'))}}
+let TXCH={key:'',l:[],tot:{},n:0,cur:''},txIO=null;const TX_STEP=60;
+function txPaint(l,tot,key){const box=$('#txList');if(key===TXCH.key&&box.childElementCount)return;TXCH={key,l,tot,n:0,cur:''};box.innerHTML='';txMore()}
+function txMore(){const box=$('#txList');const s=$('#txMore');if(s)s.remove();const end=Math.min(TXCH.l.length,TXCH.n+TX_STEP),tot=TXCH.tot;let html='';for(let i=TXCH.n;i<end;i++){const t=TXCH.l[i];if(t.date!==TXCH.cur){TXCH.cur=t.date;html+=`<div class="dayh"><span>${fD(t.date,{weekday:'long',day:'numeric',month:'short'})}</span><span>${tot[t.date]>0?'+':tot[t.date]<0?'−':''}${fm(Math.abs(tot[t.date]||0))}</span></div>`}html+=txRow(t)}TXCH.n=end;box.insertAdjacentHTML('beforeend',html);
+ if(TXCH.n<TXCH.l.length){box.insertAdjacentHTML('beforeend','<div id="txMore"></div>');if(!txIO)txIO=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))txMore()},{rootMargin:'900px 0px'});txIO.observe($('#txMore'))}}
 /* swipe a transaction row left to delete (with undo) */
 (()=>{let row=null,under=null,sx=0,sy=0,dx=0,mode='',t0=0,blockClick=false;const box=$('#txList');
  box.addEventListener('pointerdown',e=>{if(selMode||e.pointerType==='mouse'&&e.button!==0)return;row=e.target.closest('.row[data-tx]');if(!row)return;sx=e.clientX;sy=e.clientY;dx=0;mode='';t0=performance.now()},{passive:true});
@@ -1633,7 +1640,7 @@ const NEWDRV_RE=/new\s+driver|driver\s+baru|cariin\s+driver|got\s+you\s+a\s+new|
 const NOT_DONE=/kalau|jika|once\s+the|akan\s+ditarik|only\s+be\s+charged|will\s+be|nanti/i;
 const DONE_RE=/(?:perjalanan|pesanan|order|trip|ride|makanan)\s+(?:kamu\s+|anda\s+|your\s+)?(?:udah\s+|sudah\s+|telah\s+|has\s+been\s+|is\s+)?(?:selesai|completed?|finished|tiba|sampai|delivered|diantar)|(?:udah|sudah|telah)\s+sampai|you(?:'ve|\s+have)\s+arrived|beri\s+(?:nilai|rating)|rate\s+your|kasih\s+bintang|selamat\s+menikmati|enjoy\s+your|selesai\b/i;
 const HOLD_SETTLE=2*3600e3;
-function settleHolds(){let n=0;const now=Date.now();L('tx').forEach(t=>{if(t.hold&&t.pending&&t.acct&&now-(t.heldAt||t.ts||now)>HOLD_SETTLE){put('tx',{...t,pending:false,autoSettled:true,note:t.plat||t.note},true);n++}});if(n)saveLocal();return n}
+function settleHolds(){const now=Date.now(),due=[];for(const t of S.tx.values())if(t.hold&&t.pending&&t.acct&&now-(t.heldAt||t.ts||now)>HOLD_SETTLE)due.push(t);due.forEach(t=>put('tx',{...t,pending:false,autoSettled:true,note:t.plat||t.note},true));return due.length}
 function holdsOf(pl,acct){return L('tx').filter(t=>t.hold&&t.pending&&(!pl||t.plat===pl)&&(!acct||t.acct===acct)).sort((a,b)=>(b.ts||0)-(a.ts||0))}
 function holdAdd(o,pl,amt,key,text){const A=AUTO();const acct=(A.cardFor||{})[key]||A.map[key]||'';const date=o.at?ymd(new Date(o.at)):td();o.r={type:'exp',amt,cur:'IDR',merchant:pl+' · dana ditahan'};
  if(!acct){o.status='ignored';o.why='Dana ditahan '+fm(amt)+': belum dicatat. Pilih kartu untuk '+key+' di Pengaturan otomatis';put('inbox',o,true);return 0}
