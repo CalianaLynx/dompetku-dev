@@ -415,12 +415,13 @@ details[open]>div{animation:fadeUp .35s var(--ease)}
 {
 const CH=/-dev(\/|$)/i.test(location.pathname)||/[?&]ch=dev\b/.test(location.search)?'dev':'';
 const SK=k=>CH?k.replace(/^dompetku-/,'dompetku-dev-'):k;
-const APP_VER=37; // nomor build internal, dipakai untuk membandingkan versi
-const APP_NAME='0.1.8'; // nama versi yang tampil (ditentukan pemilik app)
-const VER_NAMES={31:'0.1.5.1',32:'0.1.5.2',33:'0.1.5.3',34:'0.1.6',35:'0.1.6.1',36:'0.1.7',37:'0.1.8'}; // build → nama versi; build lama tampil sebagai angka
+const APP_VER=38; // nomor build internal, dipakai untuk membandingkan versi
+const APP_NAME='0.1.8.1'; // nama versi yang tampil (ditentukan pemilik app)
+const VER_NAMES={31:'0.1.5.1',32:'0.1.5.2',33:'0.1.5.3',34:'0.1.6',35:'0.1.6.1',36:'0.1.7',37:'0.1.8',38:'0.1.8.1'}; // build → nama versi; build lama tampil sebagai angka
 const vName=b=>VER_NAMES[b]||String(b);
 // Catatan per versi. Tambahkan entri baru di paling atas setiap rilis, dan naikkan APP_VER.
 const WHATSNEW={
+ 38:['Transaksi berulang tidak lagi tercatat dobel. Di tanggalnya, transaksi muncul sebagai "Menunggu" dulu dan belum mengurangi saldo atau anggaran.','Kalau dalam 7 hari ada transaksi asli dengan nominal mirip di rekening yang sama (dari notifikasi, email, Catat cepat, atau dicatat manual), keduanya otomatis digabung jadi satu.','Kalau tidak ada yang cocok, ketuk "Sudah dibayar" atau "Lewati" di panel Menunggu konfirmasi di Beranda.','Tiap transaksi berulang bisa diatur "Tunggu konfirmasi" (untuk transfer manual seperti kos) atau "Langsung catat" (untuk auto-debet).'],
  37:['Laju anggaran di Beranda: berapa yang aman dipakai per hari, sisa hari, dan apakah pengeluaranmu sesuai laju atau terlalu cepat.','Kalender pengeluaran: satu kotak per hari, makin gelap makin boros. Ketuk tanggalnya untuk melihat transaksi hari itu.','Transaksi berulang: gaji, kos, atau langganan dicatat otomatis di tanggalnya. Atur di tab Tagihan, atau pilih "Ulangi" saat mencatat transaksi.','Prakiraan saldo: perkiraan saldo tiap rekening di akhir periode, dari transaksi berulang, tagihan, dan transaksi terjadwal.','Di Anggaran, tiap kategori sekarang punya daftar transaksi yang memotongnya. Ketuk "transaksi" untuk membuka atau menutupnya. Tiap kategori juga menampilkan jatah aman per hari.'],
  36:['Lebih ringan dan mulus: efek kaca tidak lagi dihitung ulang setiap frame, dan bagian layar yang tidak berubah tidak digambar ulang.',
   'Daftar transaksi panjang dimuat bertahap saat di-scroll, dan pencarian tidak lagi tersendat.',
@@ -522,7 +523,7 @@ function period(o){const s=st(),n=new Date();let y=n.getFullYear(),m=n.getMonth(
   const a=new Date(y,m,Math.min(P,dim(y,m))),b=new Date(y,m+1,Math.min(P,dim(y,m+1)));b.setDate(b.getDate()-1);
   return{s:ymd(a),e:ymd(b),label:fD(ymd(a))+' – '+fD(ymd(b),{day:'numeric',month:'short',year:'numeric'})}}
  m+=o;const a=new Date(y,m,1),b=new Date(y,m+1,0);return{s:ymd(a),e:ymd(b),label:MONTHS[a.getMonth()]+' '+a.getFullYear()}}
-const txIn=p=>L('tx').filter(t=>t.date>=p.s&&t.date<=p.e&&!(t.hold&&t.pending));
+const txIn=p=>L('tx').filter(t=>t.date>=p.s&&t.date<=p.e&&!(t.hold&&t.pending)&&!t.rwait);
 const sum=(l,ty)=>l.reduce((a,t)=>a+(t.type===ty?+t.amt||0:0),0);
 const bAmt=(b,p)=>b.ovr&&b.ovr[p.s]!=null?+b.ovr[p.s]:+b.amt||0;
 const bCats=b=>(Array.isArray(b.cats)&&b.cats.length?b.cats:[b.cat]).filter(Boolean);
@@ -538,7 +539,7 @@ const budUsed=list=>{const tb=topBuds();return list.reduce((a,t)=>a+(tb.some(b=>
 function byCat(l){const m={};l.forEach(t=>{if(t.type==='exp')m[t.cat]=(m[t.cat]||0)+(+t.amt||0)});return m}
 const spentFor=(id,cm)=>(cm[id]||0)+kids(id).reduce((a,k)=>a+(cm[k]||0),0);
 function acctVal(c){let v=isLia(c)?-(+c.start||0):(+c.start||0);const t0=td();for(const t of S.tx.values()){if(t.pending||t.date>t0)continue;const a=+t.amt||0;if(t.acct===c.id){if(t.type==='inc')v+=a;else v-=a}if(t.type==='trf'&&t.to===c.id)v+=a}return v}
-const pendOf=c=>L('tx').filter(t=>(t.pending||t.date>td())&&t.acct===c.id&&t.type==='exp').reduce((a,t)=>a+(+t.amt||0),0);
+const pendOf=c=>L('tx').filter(t=>!t.rwait&&(t.pending||t.date>td())&&t.acct===c.id&&t.type==='exp').reduce((a,t)=>a+(+t.amt||0),0);
 function netWorth(){let acc=0,ast=0,debt=0,cost=0,val=0;cards().forEach(c=>{const v=acctVal(c);if(v<0)debt-=v;else acc+=v});L('assets').forEach(a=>{const v=assetVal(a);if(a.kind==='debt')debt+=v;else{ast+=v;if(+a.cost){cost+=+a.cost;val+=v}}});return{acc,ast,debt,total:acc+ast-debt,pl:val-cost,cost}}
 function nextDay(day){const n=new Date();let y=n.getFullYear(),m=n.getMonth();let d=new Date(y,m,Math.min(day,dim(y,m)));if(ymd(d)<td())d=new Date(y,m+1,Math.min(day,dim(y,m+1)));return ymd(d)}
 function billDue(b,y,m){if(b.freq==='once'){if(!b.on)return null;const o=pd(b.on);return o.getFullYear()===y&&o.getMonth()===m?b.on:null}if(b.freq==='yearly'&&(+b.month-1)!==m)return null;const d=ymd(new Date(y,m,Math.min(+b.day||1,dim(y,m))));if(b.since&&d<b.since)return null;if(b.end&&d>b.end)return null;return d}
@@ -558,9 +559,15 @@ function recurDates(r,a,b){const out=[];if(!r||!r.since||!a||!b)return out;const
  for(let i=0;i<800;i++){const D=ymd(new Date(y,m,Math.min(day,dim(y,m))));if(D>e)break;if(D>=s)out.push(D);if(r.freq==='yearly')y++;else{m++;if(m>11){m=0;y++}}}return out}
 function postRecur(){if(!S.recur||!S.recur.size)return 0;const t0=td(),floor=addD(t0,-400);let n=0;
  for(const r of [...S.recur.values()]){if(r.paused||!(+r.amt>0))continue;let from=r.last?addD(r.last,1):r.since;if(!from)continue;if(from<floor)from=floor;const ds=recurDates(r,from,t0);if(!ds.length)continue;
-  ds.forEach(d=>{const id='r_'+r.id+'_'+d;if(S.tx.has(id))return;const x={id,type:r.type,amt:+r.amt,cat:r.type==='trf'?(r.cat&&CAT[r.cat]&&CAT[r.cat].t==='trf'?r.cat:trfCat(r.to)):r.cat,acct:r.acct,date:d,note:r.note||'',recur:r.id,ts:Date.now()+n};if(r.type==='trf')x.to=r.to;S.tx.set(id,x);n++});
+  ds.forEach(d=>{const id='r_'+r.id+'_'+d;if(S.tx.has(id))return;const x={id,type:r.type,amt:+r.amt,cat:r.type==='trf'?(r.cat&&CAT[r.cat]&&CAT[r.cat].t==='trf'?r.cat:trfCat(r.to)):r.cat,acct:r.acct,date:d,note:r.note||'',recur:r.id,ts:Date.now()+n};if(r.type==='trf')x.to=r.to;if(r.mode!=='auto'){x.pending=true;x.rwait=true}S.tx.set(id,x);n++});
   S.recur.set(r.id,{...r,last:ds[ds.length-1]})}
- if(n)saveLocal();return n}
+ n+=matchRecur(true);if(n)saveLocal();return n}
+function matchRecur(quiet){const ws=L('tx').filter(t=>t.rwait);if(!ws.length)return 0;const used=new Set();let n=0;const names=[];
+ ws.sort((a,b)=>a.date<b.date?-1:1).forEach(w=>{const a=+w.amt||0;const m=L('tx').filter(t=>!t.rwait&&!t.recur&&!used.has(t.id)&&t.type===w.type&&(!w.acct||t.acct===w.acct)&&(w.type!=='trf'||!w.to||t.to===w.to)&&Math.abs((+t.amt||0)-a)<=Math.max(1,a*0.05)&&Math.abs(dd(t.date,w.date))<=7&&!(t.hold&&t.pending)).sort((x,y)=>Math.abs(dd(x.date,w.date))-Math.abs(dd(y.date,w.date)))[0];
+  if(!m)return;used.add(m.id);S.tx.delete(w.id);S.tx.set(m.id,{...m,recur:w.recur,cat:w.type!=='trf'&&w.cat?w.cat:m.cat,note:m.note||w.note});names.push(w.note||cat(w.cat).n);n++});
+ if(n&&!quiet)saveLocal();if(n)setTimeout(()=>toast(names.length===1?names[0]+' cocok dengan transaksi berulangnya — tidak dicatat dobel':n+' transaksi berulang dicocokkan dengan transfer aslinya'),300);return n}
+function waitPanel(){const ws=L('tx').filter(t=>t.rwait).sort((a,b)=>a.date<b.date?-1:1);if(!ws.length)return '';
+ return `<div class="panel"><h2>Menunggu konfirmasi <a href="#tagihan">Atur</a></h2>${ws.slice(0,6).map(t=>{const c=t.type==='trf'?CAT.trf:cat(t.cat);return `<div class="row">${dot(c.c,ini(t.note||c.n))}<button class="grow1" style="border:0;background:none;text-align:start;padding:0" data-tx="${esc(t.id)}"><b>${esc(t.note||c.n)}</b><span>${fD(t.date)} · ${t.type==='inc'?'+':t.type==='exp'?'−':''}${fm(t.amt)}${accName(t.acct)?' · '+esc(accName(t.acct)):''}</span></button><span style="text-align:end;display:flex;flex-direction:column;gap:4px;align-items:flex-end"><button class="pay" data-act="rpay" data-id="${esc(t.id)}">${t.type==='inc'?'Sudah masuk':'Sudah dibayar'}</button><button class="lnk" data-act="rskip" data-id="${esc(t.id)}">Lewati</button></span></div>`}).join('')}${ws.length>6?`<p class="sm mute">+${ws.length-6} lainnya di tab Transaksi</p>`:''}<p class="sm mute" style="margin:8px 0 0">Belum mengurangi saldo dan anggaran. Kalau transfer aslinya tercatat (±7 hari, nominal mirip, rekening sama), otomatis digabung.</p></div>`}
 const recurNext=r=>recurDates(r,r.last&&r.last>=td()?addD(r.last,1):addD(td(),1),addD(td(),400))[0]||'';
 function forecast(endD){const t0=td(),out=[];if(endD<=t0)return out;
  const ms=[];{const a=pd(t0),b=pd(endD);let y=a.getFullYear(),m=a.getMonth();while(y<b.getFullYear()||(y===b.getFullYear()&&m<=b.getMonth())){ms.push([y,m]);m++;if(m>11){m=0;y++}}}
@@ -575,8 +582,8 @@ function prevSame(p){if(off!==0)return txIn(period(off-1));const pp=period(-1),c
 
 /* ---------- rows ---------- */
 function txRow(t){const c=t.type==='trf'?(CAT[t.cat]&&CAT[t.cat].t==='trf'?CAT[t.cat]:CAT.trf):cat(t.cat);const parts=[];if(t.type==='trf')parts.push(`${accName(t.acct)||'?'} → ${accName(t.to)||'?'}`);else{parts.push(c.pn?c.pn+' › '+c.n:c.n);if(accName(t.acct))parts.push(accName(t.acct))}
- if(t.ocur)parts.push(fmC(t.oamt,t.ocur));if(t.inst)parts.push('cicilan '+t.inst);{const pl=platOf(t),ac=S.cards.get(t.acct);if(pl&&t.type==='exp'&&ac&&walletPlat(ac)!==pl)parts.push('di '+pl)}if(t.hold&&t.pending)parts.push('dana ditahan · belum dihitung');else if(t.autoSettled)parts.push('dikonfirmasi otomatis · dicek ulang saat e-statement');if(t.via==='stmt')parts.push('dari e-statement');else if(t.auto)parts.push(t.est?'otomatis · kurs perkiraan':'otomatis');
- const sign=t.type==='exp'?'−':t.type==='inc'?'+':'';const pend=t.pending?'<span class="chip soon">Pending</span>':t.date>td()?'<span class="chip">Terjadwal</span>':'';
+ if(t.ocur)parts.push(fmC(t.oamt,t.ocur));if(t.inst)parts.push('cicilan '+t.inst);{const pl=platOf(t),ac=S.cards.get(t.acct);if(pl&&t.type==='exp'&&ac&&walletPlat(ac)!==pl)parts.push('di '+pl)}if(t.rwait)parts.push('transaksi berulang · menunggu konfirmasi');else if(t.hold&&t.pending)parts.push('dana ditahan · belum dihitung');else if(t.autoSettled)parts.push('dikonfirmasi otomatis · dicek ulang saat e-statement');if(t.via==='stmt')parts.push('dari e-statement');else if(t.auto)parts.push(t.est?'otomatis · kurs perkiraan':'otomatis');
+ const sign=t.type==='exp'?'−':t.type==='inc'?'+':'';const pend=t.rwait?'<span class="chip soon">Menunggu</span>':t.pending?'<span class="chip soon">Pending</span>':t.date>td()?'<span class="chip">Terjadwal</span>':'';
  return `<button class="row${sel.has(t.id)?' on':''}" data-tx="${esc(t.id)}">${dot(c.c,sel.has(t.id)?'✓':ini(c.n))}<span class="grow1"><b>${esc(t.note||c.n)}</b><span>${esc(parts.join(' · '))}</span></span><span class="amt ${t.type==='inc'?'in-c':t.type==='trf'?'tr-c':''}">${sign}${fm(t.amt)}${pend?'<br>'+pend:''}</span></button>`}
 function sortTx(l){return l.sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.ts||0)-(a.ts||0))}
 const emptyBox=(msg,act,lab)=>`<div class="empty">${esc(msg)}${act?`<div style="margin-top:12px"><button class="btn pri" data-act="${act}">${esc(lab)}</button></div>`:''}</div>`;
@@ -620,15 +627,15 @@ function rHome(p,list){
  const rec=`<div class="panel"><h2>Transaksi terbaru <a href="#transaksi">Semua</a></h2>${list.length?sortTx(list.filter(t=>t.date<=t0)).slice(0,6).map(txRow).join(''):emptyBox('Belum ada transaksi','addTx','Catat transaksi')}</div>`;
  const y=new Date().getFullYear();
  const rv=`<div class="panel" style="background:var(--band);color:#fff;border:0"><h2 style="color:#fff">Rekap Keuangan ${y}</h2><p style="margin:0 0 12px;color:#b9c4e4">Ringkasan setahun: pemasukan, pengeluaran, kategori terbesar, dan bulan paling hemat. Bisa disimpan sebagai PDF.</p><button class="btn pri" data-act="review">Lihat rekap ${y}</button></div>`;
- $('#homeGrid').innerHTML=inboxPanel()+pace+walletHome()+catP+heat+fc+bills+nwP+rec+goals+rv;
+ $('#homeGrid').innerHTML=inboxPanel()+waitPanel()+pace+walletHome()+catP+heat+fc+bills+nwP+rec+goals+rv;
 }
 function rTx(p,list){
  const exp=sum(list,'exp'),inc=sum(list,'inc');
  $('#heroBody').innerHTML=heroTrio([['Masuk',fm(inc,1),'pos'],['Keluar',fm(exp,1),'neg'],['Transaksi',String(list.length)]]);
  $('#selbar').hidden=!selMode;$('#selN').textContent=sel.size+' dipilih';$('#fab').hidden=selMode;
- const l=txView(p,list);
+ const l=txView(p,list.concat(L('tx').filter(t=>t.rwait&&t.date>=p.s&&t.date<=p.e)));
  if(!l.length){TXCH.key='';$('#txList').innerHTML=emptyBox(q.trim()?'Tidak ada yang cocok':'Belum ada transaksi di periode ini',q.trim()?'':'addTx','Catat transaksi');return}
- let cur='';const parts=[];const tot={};l.forEach(t=>{if(t.type!=='trf')tot[t.date]=(tot[t.date]||0)+(t.type==='inc'?1:-1)*t.amt});
+ let cur='';const parts=[];const tot={};l.forEach(t=>{if(t.type!=='trf'&&!t.rwait)tot[t.date]=(tot[t.date]||0)+(t.type==='inc'?1:-1)*t.amt});
  l.forEach(t=>{let h='';if(t.date!==cur){cur=t.date;h+=`<div class="dayh"><span>${fD(t.date,{weekday:'long',day:'numeric',month:'short'})}</span><span>${tot[t.date]>0?'+':tot[t.date]<0?'−':''}${fm(Math.abs(tot[t.date]||0))}</span></div>`}parts.push(h+txRow(t))});
  txPaint(parts,parts.join(''));
 }
@@ -761,18 +768,18 @@ function txForm(t,pre){const base=st().cur;const first=cards().find(c=>c.kind!==
  {k:'to',t:'sel',l:'Ke (misal: bayar kartu kredit)',o:accts,show:v=>v.type==='trf'},
  {k:'inst',t:'sel',l:'Cicilan kartu kredit',o:[['0','Bayar penuh'],['3','3 bulan'],['6','6 bulan'],['12','12 bulan'],['18','18 bulan'],['24','24 bulan']],show:v=>!t&&v.type==='exp'&&isCredit(v.acct),hint:'Dibagi rata dan dicatat tiap bulan di kartu ini. Sisa cicilan mengurangi sisa limit.'},
  {k:'date',t:'date',l:'Tanggal'},
- {k:'rep',t:'sel',l:'Ulangi',o:[['','Tidak diulang'],['weekly','Tiap minggu'],['monthly','Tiap bulan'],['yearly','Tiap tahun']],show:v=>!t&&!(+v.inst>1)&&!(pre&&pre._srcKey),hint:'Dicatat otomatis lagi di tanggal yang sama tiap periode. Bisa diubah atau dihentikan di tab Tagihan.'},
+ {k:'rep',t:'sel',l:'Ulangi',o:[['','Tidak diulang'],['weekly','Tiap minggu'],['monthly','Tiap bulan'],['yearly','Tiap tahun']],show:v=>!t&&!(+v.inst>1)&&!(pre&&pre._srcKey),hint:'Periode berikutnya muncul sebagai "Menunggu" di tanggal yang sama dan digabung otomatis dengan transfer aslinya. Atur di tab Tagihan.'},
  {k:'note',t:'text',l:'Catatan',ph:'Misal: makan siang'},
  {k:'pending',t:'check',l:'Masih pending (belum masuk mutasi)'},
  {k:'remember',t:'check',l:(pre&&pre._payCard)?'Ingat kartu ini untuk transaksi '+(pre._src||'sumber ini')+' yang dibayar pakai kartu':'Ingat akun ini & catat otomatis berikutnya dari '+((pre&&pre._src)||'sumber ini'),show:()=>!!(pre&&pre._srcKey)}],
  after:(v,id)=>{if(id==='f_cur'&&v.cur!==base){const r=rateFor(v.cur);if(r)$('#f_rate').value=String(+r.toPrecision(6));else{fetchRates().then(()=>{const r2=rateFor(v.cur);if(r2&&$('#f_rate')&&!$('#f_rate').value)$('#f_rate').value=String(+r2.toPrecision(6))})}}},
  onSave:n=>{if(!(n.amt>0))return'Isi jumlahnya dulu';if(n.type==='trf'&&(!n.acct||!n.to||n.acct===n.to))return'Pilih dua akun yang berbeda';if(!n.date)n.date=td();
-  const x={...(t||{}),type:n.type,cat:n.type==='trf'?(n.cat&&n.cat!=='trf'&&CAT[n.cat]&&CAT[n.cat].t==='trf'?n.cat:trfCat(n.to)):n.cat,acct:n.acct,date:n.date,note:n.note,pending:n.pending};if(n.type==='trf')x.to=n.to;else delete x.to;
+  const x={...(t||{}),type:n.type,cat:n.type==='trf'?(n.cat&&n.cat!=='trf'&&CAT[n.cat]&&CAT[n.cat].t==='trf'?n.cat:trfCat(n.to)):n.cat,acct:n.acct,date:n.date,note:n.note,pending:n.pending};if(!n.pending)delete x.rwait;if(n.type==='trf')x.to=n.to;else delete x.to;
   if(n.cur&&n.cur!==base){if(!(n.rate>0))return'Isi kursnya dulu';x.oamt=n.amt;x.ocur=n.cur;x.rate=n.rate;x.amt=rnd(n.amt*n.rate)}else{x.amt=n.amt;delete x.oamt;delete x.ocur;delete x.rate}
   const N=+n.inst||0;
   if(!t&&N>1&&n.type==='exp'&&isCredit(n.acct)){const grp=gid(),per=rnd(x.amt/N),ids=[];for(let k=0;k<N;k++){const id=grp+'_'+k;ids.push(id);const a=k===N-1?rnd(x.amt-per*(N-1)):per;put('tx',{...x,id,amt:a,oamt:x.oamt?x.oamt/N:undefined,date:addM(n.date,k),inst:`${k+1}/${N}`,grp,ts:Date.now()+k},true)}
    afterTx(x,n,pre,null,ids[0]);toast(`Cicilan ${N}× ${fm(per)} dicatat`,()=>{ids.forEach(i=>del('tx',i,true));render()});return}
-  const nid=t?.id||gid();const mer=t?.merchant||pre?.merchant;if(mer)x.merchant=mer;if(t&&t.est&&x.ocur)delete x.est;let rp='';if(!t&&n.rep&&RFREQ[n.rep]){const rid=gid();const r={id:rid,type:x.type,amt:x.amt,cat:x.cat,acct:x.acct,note:x.note||'',freq:n.rep,since:x.date,last:x.date};if(x.type==='trf')r.to=x.to;put('recur',r,true);x.recur=rid;rp=' · '+RFREQ[n.rep].toLowerCase()}
+  const nid=t?.id||gid();const mer=t?.merchant||pre?.merchant;if(mer)x.merchant=mer;if(t&&t.est&&x.ocur)delete x.est;let rp='';if(!t&&n.rep&&RFREQ[n.rep]){const rid=gid();const r={id:rid,type:x.type,amt:x.amt,cat:x.cat,acct:x.acct,note:x.note||'',freq:n.rep,mode:'wait',since:x.date,last:x.date};if(x.type==='trf')r.to=x.to;put('recur',r,true);x.recur=rid;rp=' · '+RFREQ[n.rep].toLowerCase()}
   put('tx',{...x,id:nid,ts:t?.ts||Date.now()},true);afterTx(x,n,pre,t,nid);toast(t?'Transaksi diperbarui':'Tercatat: '+fm(x.amt)+rp)},
  onDel:t&&(()=>delU('tx',t.id,'Transaksi dihapus'))})}
 function cardForm(c){const v=c?{...c}:{kind:'debit',design:'grad',color:COLORS[S.cards.size%COLORS.length]};
@@ -793,10 +800,10 @@ function cardForm(c){const v=c?{...c}:{kind:'debit',design:'grad',color:COLORS[S
  onDel:c&&(()=>delU('cards',c.id,'Kartu dihapus'))})}
 
 function recurRow(r){const c=r.type==='trf'?(CAT[r.cat]&&CAT[r.cat].t==='trf'?CAT[r.cat]:CAT.trf):cat(r.cat);const nx=r.paused?'':recurNext(r);const sign=r.type==='exp'?'−':r.type==='inc'?'+':'';
- return `<button class="row" data-recur="${esc(r.id)}">${dot(c.c,ini(r.note||c.n))}<span class="grow1"><b>${esc(r.note||c.n)}</b><span>${esc(RFREQ[r.freq]||'')}${r.type==='trf'?' · '+esc((accName(r.acct)||'?')+' → '+(accName(r.to)||'?')):accName(r.acct)?' · '+esc(accName(r.acct)):''}${r.paused?' · dijeda':nx?' · berikutnya '+fD(nx):' · selesai'}</span></span><span class="amt ${r.type==='inc'?'in-c':r.type==='trf'?'tr-c':''}">${sign}${fm(r.amt)}</span></button>`}
+ return `<button class="row" data-recur="${esc(r.id)}">${dot(c.c,ini(r.note||c.n))}<span class="grow1"><b>${esc(r.note||c.n)}</b><span>${esc(RFREQ[r.freq]||'')}${r.mode==='auto'?' · langsung dicatat':''}${r.type==='trf'?' · '+esc((accName(r.acct)||'?')+' → '+(accName(r.to)||'?')):accName(r.acct)?' · '+esc(accName(r.acct)):''}${r.paused?' · dijeda':nx?' · berikutnya '+fD(nx):' · selesai'}</span></span><span class="amt ${r.type==='inc'?'in-c':r.type==='trf'?'tr-c':''}">${sign}${fm(r.amt)}</span></button>`}
 function recurPanel(){const rs=L('recur').sort((a,b)=>(a.paused?1:0)-(b.paused?1:0)||(recurNext(a)||'9')<(recurNext(b)||'9')?-1:1);
- return `<div class="panel"><h2>Transaksi berulang <button class="lnk" data-act="addRecur">+ Tambah</button></h2>${rs.length?rs.map(recurRow).join('')+'<p class="sm mute" style="margin:10px 0 0">Dicatat otomatis di tanggalnya saat Dompetku dibuka. Beda dengan tagihan: tagihan perlu kamu tandai lunas.</p>':emptyBox('Gaji, uang kos, transfer rutin, atau langganan yang auto-debet — biar tercatat sendiri tiap periode.','addRecur','Tambah transaksi berulang')}</div>`}
-function recurForm(r,pre){const first=cards().find(c=>c.kind!=='loan');const v=r?{...r}:Object.assign({type:'exp',freq:'monthly',since:td(),cat:'subs',acct:first?.id||''},pre);
+ return `<div class="panel"><h2>Transaksi berulang <button class="lnk" data-act="addRecur">+ Tambah</button></h2>${rs.length?rs.map(recurRow).join('')+'<p class="sm mute" style="margin:10px 0 0">Di tanggalnya muncul sebagai "Menunggu" di Beranda, lalu digabung otomatis dengan transfer aslinya supaya tidak dobel. Yang diatur "Langsung catat" langsung masuk tanpa konfirmasi.</p>':emptyBox('Gaji, uang kos, transfer rutin, atau langganan yang auto-debet — biar tercatat sendiri tiap periode.','addRecur','Tambah transaksi berulang')}</div>`}
+function recurForm(r,pre){const first=cards().find(c=>c.kind!=='loan');const v=r?{mode:'wait',...r}:Object.assign({type:'exp',freq:'monthly',mode:'wait',since:td(),cat:'subs',acct:first?.id||''},pre);
  openForm({title:r?'Ubah transaksi berulang':'Transaksi berulang baru',val:v,focus:r?null:'amt',fields:[
  {k:'type',t:'seg',o:[['exp','Keluar'],['inc','Masuk'],['trf','Transfer']]},
  {k:'amt',t:'num',l:'Jumlah',ph:'0'},
@@ -804,6 +811,7 @@ function recurForm(r,pre){const first=cards().find(c=>c.kind!=='loan');const v=r
  {k:'acct',t:'sel',l:v=>v.type==='inc'?'Masuk ke':v.type==='trf'?'Dari':'Bayar pakai',o:accts},
  {k:'to',t:'sel',l:'Ke',o:accts,show:v=>v.type==='trf'},
  {k:'freq',t:'seg',l:'Ulangi',o:[['weekly','Mingguan'],['monthly','Bulanan'],['yearly','Tahunan']]},
+ {k:'mode',t:'seg',l:'Saat tanggalnya tiba',o:[['wait','Tunggu konfirmasi'],['auto','Langsung catat']],hint:'Tunggu konfirmasi: muncul sebagai "Menunggu" dulu dan digabung otomatis dengan transfer aslinya (nominal mirip, dalam 7 hari). Langsung catat: langsung mengurangi saldo, cocok untuk auto-debet.'},
  {k:'since',t:'date',l:'Tanggal pertama',hint:'Diulang di tanggal yang sama setiap periode (akhir bulan menyesuaikan). Kalau tanggalnya sudah lewat, transaksi sampai hari ini langsung dicatat.'},
  {k:'note',t:'text',l:'Nama / catatan',ph:'Misal: Gaji, Kos, Spotify'},
  {k:'end',t:'date',l:'Berakhir pada (opsional)'},
@@ -812,7 +820,7 @@ function recurForm(r,pre){const first=cards().find(c=>c.kind!=='loan');const v=r
  onSave:n=>{if(!(n.amt>0))return'Isi jumlahnya dulu';if(!n.since)return'Isi tanggal pertamanya';if(n.type==='trf'&&(!n.acct||!n.to||n.acct===n.to))return'Pilih dua akun yang berbeda';if(n.end&&n.end<n.since)return'Tanggal berakhir sebelum tanggal pertama';
   const x={...(r||{}),...n,amt:+n.amt,id:r?.id||gid()};if(x.type!=='trf')delete x.to;if(r&&r.since!==n.since&&(!r.last||n.since>r.last))delete x.last;put('recur',x);toast(r?'Transaksi berulang diperbarui':'Transaksi berulang dibuat')},
  onDel:r&&(()=>delU('recur',r.id,'Transaksi berulang dihapus'))})}
-function dayView(k){const l=sortTx(L('tx').filter(t=>t.date===k&&!(t.hold&&t.pending)));const e=sum(l,'exp'),i=sum(l,'inc');
+function dayView(k){const l=sortTx(L('tx').filter(t=>t.date===k&&!(t.hold&&t.pending)));const lr=l.filter(t=>!t.rwait),e=sum(lr,'exp'),i=sum(lr,'inc');
  openForm({title:fD(k,{weekday:'long',day:'numeric',month:'long'}),noSave:true,fields:[],extra:`<p class="sm mute" style="margin-top:0">Keluar <b>${fm(e)}</b>${i?` · Masuk <b>${fm(i)}</b>`:''} · ${l.length} transaksi</p>${l.length?l.map(txRow).join(''):emptyBox('Tidak ada transaksi di tanggal ini')}<button class="btn pri wide" style="margin-top:12px" data-act="addTxDay" data-day2="${esc(k)}">+ Catat di tanggal ini</button>`})}
 function billForm(b,pre){const v=b?{...b}:Object.assign({freq:'monthly',day:new Date().getDate(),month:String(new Date().getMonth()+1),cat:'util'},pre);
  openForm({title:b?'Ubah tagihan':'Tagihan baru',val:v,focus:b?null:'name',fields:[
@@ -954,7 +962,7 @@ const dump=()=>{const j={};KINDS.forEach(k=>j[k]=Object.fromEntries(S[k]));if(j.
 const ACT={addTx:()=>txForm(),addCard:()=>cardForm(),addBill:()=>billForm(),addBud:()=>budForm(),addGoal:()=>goalForm(),addAsset:()=>assetForm(),addCat:()=>catForm(),cats:catsSheet,
  review:()=>{closeForm();openReview(new Date().getFullYear())},ics:icsExport,prices:()=>{fetchPrices(true);fetchRates();toast('Memperbarui harga…')},
  cardTx:el=>{const c=S.cards.get(el.dataset.id);closeForm();if(!c)return;q=c.name;$('#txQ').value=c.name;location.hash='transaksi'},
- addRecur:()=>recurForm(),addTxDay:el=>{const k=el.dataset.day2;closeForm();setTimeout(()=>txForm(null,{date:k}),60)},
+ addRecur:()=>recurForm(),rpay:el=>{const t=S.tx.get(el.dataset.id);if(!t)return;const o={...t};const x={...t};delete x.rwait;delete x.pending;put('tx',x);toast((t.note||'Transaksi')+' dicatat',()=>put('tx',o))},rskip:el=>delU('tx',el.dataset.id,'Dilewati untuk periode ini'),addTxDay:el=>{const k=el.dataset.day2;closeForm();setTimeout(()=>txForm(null,{date:k}),60)},
  copyBud:()=>{const p=period(off),pp=period(off-1);let n=0;L('budgets').forEach(b=>{const a=bAmt(b,pp);if(a!==bAmt(b,p)){put('budgets',{...b,ovr:{...(b.ovr||{}),[p.s]:a}},true);n++}});render();toast(n?n+' anggaran disalin dari periode lalu':'Anggaran sudah sama dengan periode lalu')},
  sample:()=>{closeForm();sample();toast('Data contoh dimuat')},
  file:async()=>{const name='dompetku-cadangan-'+td()+'.json';const blob=new Blob([JSON.stringify(dump())],{type:'application/json'});
@@ -1063,7 +1071,7 @@ function generic(t){
  if(!inc&&!exp)return null;
  const mer=(t.match(/(?:merchant(?:\/atm)?|nama\s+merchant|penerima|tujuan|\bdi|\bat|kepada|\bke)\s*[:\-]?\s*([A-Z0-9][A-Za-z0-9*&'\/ .-]{2,40})/)||[])[1];
  return{type:inc?'inc':'exp',cur:normCur(a[1]),amt:parseAmt(a[2]),last4:l4(t),merchant:(mer||'').replace(/\s+(berhasil|sukses|telah|pakai|menggunakan|via|dengan|sebesar|senilai|on|using)\b.*$/i,'').trim().replace(/[.\s]+$/,''),date:pDate(t),conf:1}}
-function findDup(amt,acct,date,type,via,key,mer){const ap=/apple/i.test(mer||'');return L('tx').find(t=>t.acct===acct&&t.type===type&&Math.abs((+t.amt||0)-amt)<=Math.max(1,amt*0.03)&&Math.abs(dd(t.date,date))<=((ap||/apple/i.test((t.note||'')+' '+(t.merchant||'')))?4:1)&&(t.auto?(t.via!==via||(key&&t.key&&t.key!==key)):true))}
+function findDup(amt,acct,date,type,via,key,mer){const ap=/apple/i.test(mer||'');return L('tx').find(t=>!t.rwait&&t.acct===acct&&t.type===type&&Math.abs((+t.amt||0)-amt)<=Math.max(1,amt*0.03)&&Math.abs(dd(t.date,date))<=((ap||/apple/i.test((t.note||'')+' '+(t.merchant||'')))?4:1)&&(t.auto?(t.via!==via||(key&&t.key&&t.key!==key)):true))}
 function reprocess(key){L('inbox').filter(i=>i.status==='queue'&&(!key||i.key===key)).forEach(i=>{S.inbox.delete(i.id);processItem({seq:i.seq,at:i.at,app:i.app,src:i.src,text:i.text})});saveLocal()}
 function trimInbox(){const l=L('inbox').sort((a,b)=>b.seq-a.seq);l.slice(400).forEach(i=>S.inbox.delete(i.id))}
 let fetching=false;
