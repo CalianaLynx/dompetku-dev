@@ -1,0 +1,78 @@
+# Dompetku — panduan untuk Claude
+
+Dompetku adalah web app pencatat keuangan pribadi (terinspirasi app iOS "Worthful"), dipasang di Home Screen iPhone (iOS 27.3) dan di-host di GitHub Pages. Pemilik: CalianaLynx. Dipakai sendiri + 5 tester.
+
+## Bahasa
+- Selalu balas pemilik dalam **bahasa Indonesia santai**.
+- Teks di dalam app (label, toast, "Apa yang baru") juga bahasa Indonesia.
+
+## Repo & kanal rilis
+| Kanal | Repo | URL | Isi |
+|---|---|---|---|
+| Dev | `CalianaLynx/dompetku-dev` | https://calianalynx.github.io/dompetku-dev/ | Versi uji pemilik |
+| Stabil | `CalianaLynx/dompetku` | https://calianalynx.github.io/dompetku/ | Untuk 5 tester **dan data asli pemilik** — hati-hati |
+
+- `index.html` dan `sw.js` **identik** di kedua repo. Kanal dibedakan otomatis: `CH='dev'` kalau path berisi `-dev` (atau `?ch=dev`).
+- Yang beda di repo dev: `manifest.webmanifest` ("Dompetku Dev", id `dompetku-dev`) dan ikon dengan pita oranye "DEV". **Jangan timpa file-file itu** di repo dev dengan versi stabil, dan sebaliknya.
+- `SK(k)` menambah prefix dev pada kunci storage (`dompetku-v1` → `dompetku-dev-v1`), jadi data dev dan stabil terpisah.
+
+## Aturan kerja (WAJIB)
+1. **Nama versi**: sebelum menaikkan versi, **tanya pemilik nama versinya** kecuali dia sudah menyebutkannya. Skema: `0.1.9`, `0.1.9.1`, dst. Nama versi lama jangan diubah.
+2. **Normalnya hanya kerjakan repo dev** (`dompetku-dev`). Salin `index.html` + `sw.js` ke repo stabil **hanya kalau pemilik bilang mau rilis ke tester**.
+3. **Panduan lengkap & catatan versi** (`docs/`, atau dokumen panduan) hanya diperbarui saat rilis ke tester, bukan tiap update.
+4. "Apa yang baru" di dalam app (`WHATSNEW`) **diperbarui di setiap versi**.
+5. Jangan pernah commit token, URL Apps Script milik pemilik, password PDF, atau data transaksi asli.
+
+## Checklist setiap versi baru
+Semua di `index.html` kecuali disebut lain:
+- [ ] `APP_VER` naik 1 (build internal, angka bulat, dipakai untuk perbandingan update).
+- [ ] `APP_NAME` = nama versi dari pemilik.
+- [ ] `VER_NAMES` ditambah `{build:'nama'}`.
+- [ ] `WHATSNEW` ditambah entri `build:[...]` (kalimat pendek, bahasa Indonesia, dari sudut pandang pengguna).
+- [ ] `sw.js`: naikkan cache `const V=P+'vNN'` agar sama dengan `APP_VER`.
+- [ ] `node --check` lolos untuk isi `<script>` (lihat Tes).
+- [ ] Commit di branch baru → PR ke `main` repo dev. Judul PR: `Dompetku <versi>: <ringkasan>`.
+
+## Arsitektur
+- **Satu file**: `index.html` berisi HTML, CSS, dan JS. JS ada dalam satu blok `<script>{ … }</script>`, jadi fungsi **tidak global** — tes harus lewat UI (Playwright), bukan memanggil fungsi langsung.
+- File lain: `sw.js` (service worker, network-first, cache `dompetku:<scope>:vNN`, hanya menghapus cache miliknya sendiri), `manifest.webmanifest`, `icon-180/192/512.png`.
+- **Data**: `S[k]` adalah `Map` per jenis; `KINDS=['tx','cards','bills','budgets','goals','assets','cats','settings','inbox','recur','payees','rcodes']`. Disimpan ke `localStorage` (batas ±5 MB dalam UTF-16 ≈ 2,5 juta karakter ≈ ±13.000 transaksi). Rencana jangka panjang: pindah ke IndexedDB.
+- **Mutasi data**: pakai `put(k,o,quiet)` / `del(k,id,quiet)` / `delU` (dengan undo). Kalau mengubah `S.tx` langsung, **wajib panggil `saveLocal()`** — ini menaikkan `DV` (versi data) yang dipakai cache.
+- **Cache performa (0.1.9)** — jangan dirusak:
+  - `td()` di-cache 2 detik; `fD()` memakai `Intl.DateTimeFormat` + cache.
+  - `balIdx()`: satu kali pindai semua transaksi per `DV` → saldo (`acctVal`) dan pending (`pendOf`) semua akun. Jangan menulis loop baru yang memindai semua transaksi per akun.
+  - Pencarian memakai `HAY` (WeakMap) — dikosongkan saat `cards`/`cats` berubah.
+  - Daftar transaksi: `txPaint(l,tot,key)` + `txMore()` menyusun 60 baris per langkah (IntersectionObserver).
+  - Render memo: setter `innerHTML` di `#heroBody`, `#homeGrid`, `#budGrid`, `#walGrid` tidak menulis ulang DOM jika HTML sama (`#billGrid` sengaja tidak).
+  - `saveLocal()` debounce 250 ms; `flushSave()` saat `pagehide`/app disembunyikan, hanya kalau `DIRTY`.
+- **Render**: `render()` hanya menggambar layar aktif (`rHome`, `rTx`, `rBud`, `rWal`, `rBill`). Diawali `postRecur()` (transaksi berulang + `matchRecur`) dan `settleHolds()`.
+- **Animasi**: kurva pegas `SPR`/`SPRB`, FLIP saat buka kartu, `moving()` mematikan blur saat animasi. Blur (`backdrop-filter`) hanya di nav bar, sheet, toast, selection bar, nav pill, update bar.
+- **Update app**: `checkUpdate()` membandingkan `APP_VER` dari `index.html` terbaru (no-store), menampilkan bar "Versi X tersedia · Perbarui".
+
+## Pencatatan otomatis
+- Sumber: notifikasi iPhone (via Shortcuts) dan email bank (via Google Apps Script yang dibuat tiap pengguna sendiri; template ada di fungsi `appsScript(token)`, dengan daftar `SENDERS`).
+- Token harus sama di 3 tempat: Apps Script `TOKEN`, Shortcuts, Dompetku. Apps Script di-deploy dengan akses "Anyone", dilindungi token.
+- Alur: `processItem` → `parseText` (`RULES`, lalu `generic`) → pilih akun (`last4`, `srcTail`, `A.map[key]`) → deteksi duplikat (`findDup`, ±1 hari; Apple ±4 hari) → simpan.
+- **Penerima transfer** (0.1.8.2–0.1.8.4): `RULES` "myBCA Transaction Journal" + `payeeScan()` umum untuk bank lain. Prioritas pengelompokan: aturan penerima dengan syarat berita → `remarkRule()` (kode berita `rcodes`, nama akun, kata kunci `Q_CATS`) → aturan penerima biasa (`payees`) → panel "Penerima transfer baru". Notifikasi dan email saling melengkapi tanpa dobel (`paired`).
+- Catat cepat: `quickParse`, `qCat`/`qCatOf`, `Q_CATS` (target `n:nama|nama>fallback` = cocokkan ke kategori buatan pengguna).
+- Lainnya yang sudah ada: hold/dana ditahan (auto-settle 2 jam), rekonsiliasi e-statement, struk Apple, cicilan, koreksi limit kartu, transaksi berulang ("Menunggu" + `matchRecur` ±7 hari ±5%), prakiraan saldo, kalender pengeluaran, anggaran per akun & per subkategori.
+
+## Keamanan & privasi
+- Password PDF hanya disimpan di HP; cadangan biasa (`dump()`) membuang `pdfPw`; cadangan password dienkripsi PIN (PBKDF2 + AES-GCM), PIN tidak bisa dipulihkan.
+- Jangan pernah mengirim URL Apps Script bersama token di teks mana pun. URL dari "Salin URL" berisi token.
+- Tiap tester membuat Google Sheet + Apps Script sendiri.
+
+## Tes
+- Cek sintaks:
+  ```bash
+  python3 -c "import re;s=open('index.html').read();open('/tmp/app.js','w').write(max(re.findall(r'<script>([\s\S]*?)</script>',s),key=len))" && node --check /tmp/app.js
+  ```
+- Tes UI dengan Playwright (Chromium) di `python3 -m http.server`: isi `localStorage['dompetku-v1']` lewat `add_init_script`, set `localStorage['dompetku-seen']='999'` agar popup "Apa yang baru" tidak menghalangi klik, blokir request ke luar `localhost`.
+- Untuk menunggu app siap, polling `page.evaluate(...)` — `wait_for_function` sempat macet di lingkungan headless.
+- Setelah perubahan besar, cek: Grab/Gojek, hold, struk Apple, Catat cepat, anggaran per akun, password PDF, buka/tutup kartu, geser untuk hapus, transaksi berulang, aturan penerima & berita.
+- Performa: uji dengan ±10.000 transaksi dan CPU throttle 4× (CDP `Emulation.setCPUThrottlingRate`); target render tiap layar < 20 ms.
+
+## Gaya kode
+- Ikuti gaya yang ada: padat, satu file, tanpa framework, tanpa build step, tanpa dependensi baru.
+- Teks yang berasal dari pengguna atau bank selalu lewat `esc()` sebelum masuk HTML.
+- Fitur baru harus jalan offline dan tidak mengirim data ke server pihak ketiga.
