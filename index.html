@@ -99,6 +99,12 @@ main{max-width:1100px;margin:0 auto;padding:16px}
 .trend{display:flex;align-items:flex-end;gap:2px;height:120px;padding-top:6px}
 .trend i{flex:1;background:var(--bar);border-radius:3px 3px 0 0;min-height:2px}
 .trend i.t{background:var(--acc)}
+.pace{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.pace small{display:block;color:var(--mute);font-size:12px}.pace b{display:block;font-size:26px;font-variant-numeric:tabular-nums;line-height:1.2;margin:2px 0}.pace .neg{color:var(--acc)}
+.pbar{position:relative;height:10px;border-radius:6px;background:var(--soft);margin-top:12px}.pbar i{display:block;height:100%;border-radius:6px;transition:width .5s var(--spring)}.pbar s{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--mute);border-radius:1px}
+.hst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.hst div{background:var(--soft);border-radius:12px;padding:8px 10px;min-width:0}.hst small{display:block;font-size:11px;color:var(--mute)}.hst b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}.hst .pos{color:var(--grow)}.hst .neg{color:var(--acc)}
+.heat{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.heat>b{font-size:11px;color:var(--mute);text-align:center;font-weight:600}.heat .hd{aspect-ratio:1;min-height:0;border:0;border-radius:9px;padding:0;font:inherit;font-size:12px;font-weight:600;color:var(--ink);background:var(--soft);cursor:pointer}
+.heat .l1{background:color-mix(in srgb,var(--exp) 22%,var(--soft))}.heat .l2{background:color-mix(in srgb,var(--exp) 45%,var(--soft))}.heat .l3{background:color-mix(in srgb,var(--exp) 70%,var(--soft));color:#fff}.heat .l4{background:var(--exp);color:#fff}.heat .td{box-shadow:0 0 0 2px var(--ink)}.heat .fu{opacity:.35}
+.budi{border-bottom:1px solid var(--line)}.budi>.row{border-bottom:0}.budtx>summary{font-size:13px;color:var(--mute);padding:0 0 10px 46px;cursor:pointer;min-height:28px}.budtx>div{background:var(--soft);border-radius:14px;padding:2px 10px;margin:0 0 12px}.budtx .row:last-child{border-bottom:0}
 .tl{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute);margin-top:6px}
 .nw{font:800 30px 'Red Hat Display';margin:2px 0 8px}
 .grp{font:700 15px 'Red Hat Display';color:var(--mute);margin:18px 2px 10px;display:flex;justify-content:space-between}
@@ -409,12 +415,13 @@ details[open]>div{animation:fadeUp .35s var(--ease)}
 {
 const CH=/-dev(\/|$)/i.test(location.pathname)||/[?&]ch=dev\b/.test(location.search)?'dev':'';
 const SK=k=>CH?k.replace(/^dompetku-/,'dompetku-dev-'):k;
-const APP_VER=36; // nomor build internal, dipakai untuk membandingkan versi
-const APP_NAME='0.1.7'; // nama versi yang tampil (ditentukan pemilik app)
-const VER_NAMES={31:'0.1.5.1',32:'0.1.5.2',33:'0.1.5.3',34:'0.1.6',35:'0.1.6.1',36:'0.1.7'}; // build → nama versi; build lama tampil sebagai angka
+const APP_VER=37; // nomor build internal, dipakai untuk membandingkan versi
+const APP_NAME='0.1.8'; // nama versi yang tampil (ditentukan pemilik app)
+const VER_NAMES={31:'0.1.5.1',32:'0.1.5.2',33:'0.1.5.3',34:'0.1.6',35:'0.1.6.1',36:'0.1.7',37:'0.1.8'}; // build → nama versi; build lama tampil sebagai angka
 const vName=b=>VER_NAMES[b]||String(b);
 // Catatan per versi. Tambahkan entri baru di paling atas setiap rilis, dan naikkan APP_VER.
 const WHATSNEW={
+ 37:['Laju anggaran di Beranda: berapa yang aman dipakai per hari, sisa hari, dan apakah pengeluaranmu sesuai laju atau terlalu cepat.','Kalender pengeluaran: satu kotak per hari, makin gelap makin boros. Ketuk tanggalnya untuk melihat transaksi hari itu.','Transaksi berulang: gaji, kos, atau langganan dicatat otomatis di tanggalnya. Atur di tab Tagihan, atau pilih "Ulangi" saat mencatat transaksi.','Prakiraan saldo: perkiraan saldo tiap rekening di akhir periode, dari transaksi berulang, tagihan, dan transaksi terjadwal.','Di Anggaran, tiap kategori sekarang punya daftar transaksi yang memotongnya. Ketuk "transaksi" untuk membuka atau menutupnya. Tiap kategori juga menampilkan jatah aman per hari.'],
  36:['Lebih ringan dan mulus: efek kaca tidak lagi dihitung ulang setiap frame, dan bagian layar yang tidak berubah tidak digambar ulang.',
   'Daftar transaksi panjang dimuat bertahap saat di-scroll, dan pencarian tidak lagi tersendat.',
   'Geser baris transaksi ke kiri untuk menghapus (bisa diurungkan).',
@@ -446,7 +453,7 @@ const WHATSNEW={
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const gid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const KINDS=['tx','cards','bills','budgets','goals','assets','cats','settings','inbox'];
+const KINDS=['tx','cards','bills','budgets','goals','assets','cats','settings','inbox','recur'];
 let S={};KINDS.forEach(k=>S[k]=new Map());
 const CATS={exp:[['food','Makan & minum','#e0115f'],['shop','Belanja','#7b3fe4'],['trans','Transportasi','#1d7fe0'],['util','Tagihan & utilitas','#0a9aa5'],['fun','Hiburan','#f08a00'],['health','Kesehatan','#e8473c'],['edu','Pendidikan','#3f51b5'],['home','Rumah','#8a6b3d'],['subs','Langganan','#b0338f'],['inst','Cicilan','#4a5a80'],['hobby','Hobi & game','#5c3fd6'],['other','Lainnya','#7a8399']],trf:[['trf','Transfer antar akun','#5b6684'],['ccpay','Pembayaran kartu kredit','#0b1f4b'],['topup','Top up e-wallet','#0f8a5f'],['flazz','Top up Flazz / uang elektronik','#1d7fe0']],inc:[['salary','Gaji','#0f8a5f'],['bonus','Bonus','#2fb37a'],['invest','Hasil investasi','#1d7fe0'],['oin','Lainnya','#7a8399']]};
 const CAT={};CATS.exp.forEach(c=>CAT[c[0]]={n:c[1],c:c[2],t:'exp',parent:''});CATS.inc.forEach(c=>CAT[c[0]]={n:c[1],c:c[2],t:'inc',parent:''});CATS.trf.forEach(c=>CAT[c[0]]={n:c[1],c:c[2],t:'trf',parent:''});CAT.trf={n:'Transfer',c:'#5b6684',t:'trf',parent:''};
@@ -543,6 +550,25 @@ function upcoming(days){const out=[],n=new Date(),t=td();
   for(const b of S.bills.values()){if(b.paused)continue;const d=billDue(b,Y,M);if(!d)continue;const k=billKey(b,Y,M);if(isPaid(b,k))continue;const df=dd(d,t);if(df<=days)out.push({b,d,df,k})}}
  return out.sort((a,b)=>a.d<b.d?-1:1)}
 function status(df){return df<0?`<span class="chip late">Telat ${-df} hari</span>`:df===0?'<span class="chip late">Hari ini</span>':df<=3?`<span class="chip soon">${df} hari lagi</span>`:`<span class="chip">${df} hari lagi</span>`}
+/* recurring & forecast */
+const RFREQ={weekly:'Tiap minggu',monthly:'Tiap bulan',yearly:'Tiap tahun'};
+function recurDates(r,a,b){const out=[];if(!r||!r.since||!a||!b)return out;const s=a>r.since?a:r.since,e=r.end&&r.end<b?r.end:b;if(s>e)return out;
+ if(r.freq==='weekly'){let d=r.since;if(d<s)d=addD(d,Math.ceil(dd(s,d)/7)*7);for(let i=0;d<=e&&i<800;i++,d=addD(d,7))out.push(d);return out}
+ const sd=pd(r.since),day=sd.getDate(),st0=pd(s);let y,m;if(r.freq==='yearly'){y=st0.getFullYear()-1;m=sd.getMonth()}else{y=st0.getFullYear();m=st0.getMonth()-1;if(m<0){m=11;y--}}
+ for(let i=0;i<800;i++){const D=ymd(new Date(y,m,Math.min(day,dim(y,m))));if(D>e)break;if(D>=s)out.push(D);if(r.freq==='yearly')y++;else{m++;if(m>11){m=0;y++}}}return out}
+function postRecur(){if(!S.recur||!S.recur.size)return 0;const t0=td(),floor=addD(t0,-400);let n=0;
+ for(const r of [...S.recur.values()]){if(r.paused||!(+r.amt>0))continue;let from=r.last?addD(r.last,1):r.since;if(!from)continue;if(from<floor)from=floor;const ds=recurDates(r,from,t0);if(!ds.length)continue;
+  ds.forEach(d=>{const id='r_'+r.id+'_'+d;if(S.tx.has(id))return;const x={id,type:r.type,amt:+r.amt,cat:r.type==='trf'?(r.cat&&CAT[r.cat]&&CAT[r.cat].t==='trf'?r.cat:trfCat(r.to)):r.cat,acct:r.acct,date:d,note:r.note||'',recur:r.id,ts:Date.now()+n};if(r.type==='trf')x.to=r.to;S.tx.set(id,x);n++});
+  S.recur.set(r.id,{...r,last:ds[ds.length-1]})}
+ if(n)saveLocal();return n}
+const recurNext=r=>recurDates(r,r.last&&r.last>=td()?addD(r.last,1):addD(td(),1),addD(td(),400))[0]||'';
+function forecast(endD){const t0=td(),out=[];if(endD<=t0)return out;
+ const ms=[];{const a=pd(t0),b=pd(endD);let y=a.getFullYear(),m=a.getMonth();while(y<b.getFullYear()||(y===b.getFullYear()&&m<=b.getMonth())){ms.push([y,m]);m++;if(m>11){m=0;y++}}}
+ cards().filter(c=>!isLia(c)).forEach(c=>{const now=acctVal(c);let f=now,ev=0;
+  for(const t of S.tx.values()){const a=+t.amt||0;const fut=t.date>t0&&t.date<=endD;if(!(fut||(t.pending&&t.date<=t0)))continue;if(t.acct===c.id){f+=t.type==='inc'?a:-a;ev++}if(t.type==='trf'&&t.to===c.id){f+=a;ev++}}
+  for(const r of S.recur.values()){if(r.paused)continue;recurDates(r,addD(t0,1),endD).forEach(d=>{const a=+r.amt||0;if(r.acct===c.id){f+=r.type==='inc'?a:-a;ev++}if(r.type==='trf'&&r.to===c.id){f+=a;ev++}})}
+  for(const b of S.bills.values()){if(b.paused||b.acct!==c.id)continue;ms.forEach(([Y,M])=>{const d=billDue(b,Y,M);if(!d||d<=t0||d>endD||isPaid(b,billKey(b,Y,M)))return;f-=+b.amt||0;ev++})}
+  out.push({c,now,f,ev})});return out}
 const dot=(c,txt)=>`<span class="dot" style="background:${esc(c)}">${esc(txt)}</span>`;
 const ini=s=>String(s||'?').trim().slice(0,1).toUpperCase();
 function prevSame(p){if(off!==0)return txIn(period(off-1));const pp=period(-1),cut=addD(pp.s,dd(td(),p.s));return txIn(pp).filter(t=>t.date<=cut)}
@@ -569,8 +595,21 @@ function rHome(p,list){
  const ent=Object.entries(cm).sort((a,b)=>b[1]-a[1]),mx=ent[0]?.[1]||1;
  const catP=`<div class="panel"><h2>Per kategori <a href="#anggaran">Anggaran</a></h2>${ent.length?ent.slice(0,8).map(([k,v])=>{const c=cat(k);const pr=pm[k];const ch=pr?Math.round((v-pr)/pr*100):null;return `<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(c.n)} ${ch!==null&&Math.abs(ch)>=5?`<span class="chip ${ch>0?'late':'ok'}">${ch>0?'▲':'▼'}${Math.abs(ch)}%</span>`:''}</span><span class="num" style="font-weight:700;white-space:nowrap">${fm(v)} <span class="mute sm">${exp?Math.round(v/exp*100):0}%</span></span></div><div class="bar"><i style="width:${v/mx*100}%;background:var(--exp)"></i></div></div>`}).join('')+'<p class="sm mute" style="margin:4px 0 0">▲▼ dibanding periode lalu</p>':emptyBox('Belum ada pengeluaran di periode ini')}</div>`;
  const days=dd(p.e,p.s)+1,vals=[];for(let i=0;i<days;i++){const k=addD(p.s,i);vals.push([k,list.reduce((a,t)=>a+(t.type==='exp'&&t.date===k?+t.amt:0),0)])}
- const vm=Math.max(1,...vals.map(v=>v[1])),t0=td(),el=Math.max(1,Math.min(days,dd(t0<p.e?t0:p.e,p.s)+1));
- const trend=`<div class="panel"><h2>Pengeluaran harian</h2><div class="trend">${vals.map(([k,v])=>`<i class="${k===t0?'t':''}" style="height:${v/vm*100}%" title="${fD(k)}: ${fm(v)}"></i>`).join('')}</div><div class="tl"><span>${fD(p.s)}</span><span>Rata-rata ${fm(exp/el,1)}/hari</span><span>${fD(p.e)}</span></div></div>`;
+ const vm=Math.max(1,...vals.map(v=>v[1])),t0=td(),el=Math.max(1,Math.min(days,dd(t0<p.e?t0:p.e,p.s)+1)),cur=t0>=p.s&&t0<=p.e;
+ const tdv=cur?(vals.find(v=>v[0]===t0)||[0,0])[1]:0;let vs='—',vc='';if(pe&&exp){const d=Math.round((exp-pe)/pe*100);vs=(d>0?'▲':'▼')+Math.abs(d)+'%';vc=d>0?'neg':'pos'}
+ const lead=(pd(p.s).getDay()+6)%7;
+ const heat=`<div class="panel"><h2>Kalender pengeluaran <a href="#transaksi">Transaksi</a></h2><div class="hst"><div><small>${cur?'Hari ini':'Hari tertinggi'}</small><b>${fm(cur?tdv:vm===1&&!exp?0:vm,1)}</b></div><div><small>Rata-rata/hari</small><b>${fm(exp/el,1)}</b></div><div><small>vs periode lalu</small><b class="${vc}">${vs}</b></div></div>
+ <div class="heat">${'Sen Sel Rab Kam Jum Sab Min'.split(' ').map(d=>`<b>${d}</b>`).join('')}${'<i></i>'.repeat(lead)}${vals.map(([k,v])=>{const lv=v?Math.max(1,Math.min(4,Math.ceil(v/vm*4))):0;return `<button class="hd l${lv}${k===t0?' td':''}${k>t0?' fu':''}" data-day="${k}" aria-label="${fD(k)}: ${fm(v)}">${pd(k).getDate()}</button>`}).join('')}</div>
+ <p class="sm mute" style="margin:10px 0 0">Makin gelap makin boros · ketuk tanggal untuk lihat transaksinya</p></div>`;
+ let pace='';if(bud&&cur){const left=days-el+1,lim=bud*el/days,rem=bud-used,per=Math.max(0,rem)/left,ok=used<=lim;
+  pace=`<div class="panel"><h2>Laju anggaran <a href="#anggaran">Detail</a></h2><div class="pace"><div><small>Aman dipakai per hari</small><b class="${rem>0?'':'neg'}">${fm(per)}</b><span class="sm mute">${rem>0?'sisa '+fm(rem,1)+' untuk '+left+' hari':'Anggaran periode ini sudah habis'}</span></div><span class="chip ${ok?'ok':'late'}">${ok?'Sesuai laju':'Terlalu cepat'}</span></div>
+  <div class="pbar"><i style="width:${Math.min(100,used/bud*100)}%;background:${ok?'var(--ink)':'var(--exp)'}"></i><s style="left:${Math.min(100,el/days*100)}%"></s></div>
+  <p class="sm mute" style="margin:8px 0 0">${ok?`${fm(lim-used,1)} di bawah batas wajar sampai hari ini.`:`${fm(used-lim,1)} di atas batas wajar sampai hari ini. Hemat sedikit beberapa hari ke depan.`} Garis = hari ke-${el} dari ${days}.</p></div>`}
+ let fc='';if(off===0){const F=forecast(p.e).filter(x=>x.ev||x.now);const moving=F.filter(x=>x.ev);
+  if(F.length){const tn=F.reduce((a,x)=>a+x.now,0),tf=F.reduce((a,x)=>a+x.f,0);
+   fc=`<div class="panel"><h2>Prakiraan saldo <a href="#tagihan">Atur</a></h2><div class="pace"><div><small>Perkiraan pada ${fD(p.e)}</small><b class="${tf<0?'neg':''}">${fm(tf)}</b><span class="sm mute">sekarang ${fm(tn,1)} · ${tf>=tn?'+':'−'}${fm(Math.abs(tf-tn),1)}</span></div></div>
+   ${moving.length?moving.sort((a,b)=>(a.f-a.now)-(b.f-b.now)).slice(0,5).map(x=>`<button class="row" data-card="${esc(x.c.id)}">${dot(x.c.color||'#0b1f4b',ini(x.c.name))}<span class="grow1"><b>${esc(x.c.name)}</b><span>sekarang ${fm(x.now,1)}</span></span><span class="amt ${x.f<0?'':x.f>=x.now?'in-c':''}" style="${x.f<0?'color:var(--acc)':''}">${fm(x.f)}<br><span class="sm mute">${x.f>=x.now?'+':'−'}${fm(Math.abs(x.f-x.now),1)}</span></span></button>`).join(''):''}
+   <p class="sm mute" style="margin:8px 0 0">${moving.length?'Dari transaksi berulang, tagihan yang belum dibayar, transaksi pending dan terjadwal. Pembayaran kartu kredit ikut dihitung kalau dicatat sebagai tagihan atau transaksi berulang.':'Belum ada transaksi berulang atau tagihan yang akan memotong saldo sebelum akhir periode.'}</p>${S.recur.size?'':'<button class="btn wide" style="margin-top:10px" data-act="addRecur">+ Transaksi berulang (gaji, kos, langganan)</button>'}</div>`}}
  const up=upcoming(30);const ccDue=cards().filter(c=>c.kind==='credit'&&+c.due&&acctVal(c)<0).map(c=>({c,d:nextDay(+c.due)}));
  const items=[...up.map(u=>({d:u.d,h:`<button class="row" data-bill="${esc(u.b.id)}">${dot(cat(u.b.cat).c,ini(u.b.name))}<span class="grow1"><b>${esc(u.b.name)}</b><span>${fD(u.d)}</span></span><span style="text-align:end"><span class="amt">${fm(u.b.amt)}</span><br>${status(u.df)}</span></button>`})),
   ...ccDue.map(x=>({d:x.d,h:`<button class="row" data-card="${esc(x.c.id)}">${dot(x.c.color||'#0b1f4b',ini(x.c.name))}<span class="grow1"><b>Tagihan ${esc(x.c.name)}</b><span>${fD(x.d)} · kartu kredit</span></span><span style="text-align:end"><span class="amt">${fm(-acctVal(x.c))}</span><br>${status(dd(x.d,t0))}</span></button>`}))].sort((a,b)=>a.d<b.d?-1:1);
@@ -581,7 +620,7 @@ function rHome(p,list){
  const rec=`<div class="panel"><h2>Transaksi terbaru <a href="#transaksi">Semua</a></h2>${list.length?sortTx(list.filter(t=>t.date<=t0)).slice(0,6).map(txRow).join(''):emptyBox('Belum ada transaksi','addTx','Catat transaksi')}</div>`;
  const y=new Date().getFullYear();
  const rv=`<div class="panel" style="background:var(--band);color:#fff;border:0"><h2 style="color:#fff">Rekap Keuangan ${y}</h2><p style="margin:0 0 12px;color:#b9c4e4">Ringkasan setahun: pemasukan, pengeluaran, kategori terbesar, dan bulan paling hemat. Bisa disimpan sebagai PDF.</p><button class="btn pri" data-act="review">Lihat rekap ${y}</button></div>`;
- $('#homeGrid').innerHTML=inboxPanel()+walletHome()+catP+trend+bills+nwP+rec+goals+rv;
+ $('#homeGrid').innerHTML=inboxPanel()+pace+walletHome()+catP+heat+fc+bills+nwP+rec+goals+rv;
 }
 function rTx(p,list){
  const exp=sum(list,'exp'),inc=sum(list,'inc');
@@ -598,14 +637,19 @@ function txView(p,list){const qq=q.trim().toLowerCase();let l=qq?L('tx'):list;if
 function goalRow(g){const pc=+g.target?Math.min(100,(+g.saved||0)/g.target*100):0;let sub=`${fm(g.saved)} dari ${fm(g.target)}`;
  if(g.deadline&&+g.target>+g.saved){const mo=Math.max(1,Math.ceil(dd(g.deadline,td())/30.4));sub+=` · ${fm((g.target-g.saved)/mo,1)}/bln sampai ${fD(g.deadline,{month:'short',year:'numeric'})}`}
  return `<div class="row" style="flex-wrap:wrap"><button class="row" style="border:0;padding:0;flex:1;min-width:0" data-goal="${esc(g.id)}">${dot(g.color||'#0f8a5f',Math.round(pc)+'%')}<span class="grow1"><b>${esc(g.name)}</b><span>${esc(sub)}</span></span></button><button class="lnk" data-fund="${esc(g.id)}">+ Dana</button><span class="bar" style="flex-basis:100%"><i style="width:${pc}%;--c:${esc(g.color||'#0f8a5f')}"></i></span></div>`}
+const BOPEN=new Set();
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.bo){d.open?BOPEN.add(d.dataset.bo):BOPEN.delete(d.dataset.bo)}},true);
 function rBud(p,list){
  const exp=budUsed(list),bud=budTotal(p),cm=byCat(list),t0=td();
  const left=t0>=p.s&&t0<=p.e?dd(p.e,t0)+1:0;
  $('#heroBody').innerHTML=`<span class="lbl">Sisa anggaran</span><div class="big">${fm(bud-exp)}</div><small>${fm(exp)} terpakai dari ${fm(bud)}</small>`+heroTrio([['Hari tersisa',left?left+' hari':'—'],['Aman per hari',left&&bud>exp?fm((bud-exp)/left,1):'—','pos'],['Kategori',String(S.budgets.size)]]);
  const order=catOpts('exp').map(o=>o[0]);
  const fc=b=>bCats(b)[0]||'other';const bs=L('budgets').sort((a,b)=>(bCats(b).length>1)-(bCats(a).length>1)||order.indexOf(topOf(fc(a)))-order.indexOf(topOf(fc(b)))||order.indexOf(fc(a))-order.indexOf(fc(b)));
+ const days=dd(p.e,p.s)+1,el=left?days-left+1:0;
  const rows=bs.map(b=>{const cs=bCats(b),c=cat(cs[0]||'other'),multi=cs.length>1,s=bSpentL(b,list),amt=bAmt(b,p),pc=amt?s/amt*100:0,over=s>amt,sub=!multi&&!!c.parent;const nm=bName(b);
-  return `<button class="row" data-bud="${esc(b.id)}" style="flex-wrap:wrap;${sub?'padding-left:26px':''}">${dot(c.c,multi?String(cs.length):ini(nm))}<span class="grow1"><b>${esc(nm)}${b.ovr&&b.ovr[p.s]!=null?' <span class="chip">khusus periode ini</span>':''}</b><span>${multi&&b.name?esc(cs.map(x=>cat(x).n).join(', '))+' · ':''}${bAccts(b).length?'hanya '+esc(bAccts(b).map(accName).join(', '))+' · ':''}${fm(s)} dari ${fm(amt)}</span></span><span class="amt" style="${over?'color:var(--acc)':''}">${over?'Lewat '+fm(s-amt,1):'Sisa '+fm(amt-s,1)}</span><span class="bar" style="flex-basis:100%"><i style="width:${Math.min(100,pc)}%;background:${over?'var(--exp)':'var(--ink)'}"></i></span></button>`}).join('');
+  const fast=!over&&left&&amt&&s>amt*el/days*1.1;const tl=sortTx(list.filter(t=>bCounts(b,t)));
+  const btn=`<button class="row" data-bud="${esc(b.id)}" style="flex-wrap:wrap;${sub?'padding-left:26px':''}${tl.length?';border-bottom:0':''}">${dot(c.c,multi?String(cs.length):ini(nm))}<span class="grow1"><b>${esc(nm)}${b.ovr&&b.ovr[p.s]!=null?' <span class="chip">khusus periode ini</span>':''}${fast?' <span class="chip late">Terlalu cepat</span>':''}</b><span>${multi&&b.name?esc(cs.map(x=>cat(x).n).join(', '))+' · ':''}${bAccts(b).length?'hanya '+esc(bAccts(b).map(accName).join(', '))+' · ':''}${fm(s)} dari ${fm(amt)}</span></span><span class="amt" style="${over?'color:var(--acc)':''}">${over?'Lewat '+fm(s-amt,1):'Sisa '+fm(amt-s,1)}${left&&!over&&amt?`<br><span class="sm mute" style="font-weight:500">aman ${fm((amt-s)/left,1)}/hari</span>`:''}</span><span class="bar" style="flex-basis:100%"><i style="width:${Math.min(100,pc)}%;background:${over?'var(--exp)':'var(--ink)'}"></i></span></button>`;
+  return `<div class="budi">${btn}${tl.length?`<details class="budtx" data-bo="${esc(b.id)}"${BOPEN.has(b.id)?' open':''}><summary style="${sub?'padding-left:72px':''}">${tl.length} transaksi</summary><div>${tl.slice(0,150).map(txRow).join('')}${tl.length>150?`<p class="sm mute">+${tl.length-150} transaksi lainnya ada di tab Transaksi</p>`:''}</div></details>`:''}</div>`}).join('');
  const covered=new Set();bs.forEach(b=>bCover(b).forEach(k=>covered.add(k)));
  const outM={},nobM={};list.forEach(t=>{if(t.type!=='exp'||bs.some(b=>bCounts(b,t)))return;const m=covered.has(t.cat)?outM:nobM;m[t.cat]=(m[t.cat]||0)+(+t.amt||0)});
  const nob=Object.entries(nobM),outA=Object.entries(outM);
@@ -650,14 +694,14 @@ function rBill(){
  const mini=(b,lab)=>`<button class="row" data-bill="${esc(b.id)}">${dot('#7a8399',ini(b.name))}<span class="grow1"><b>${esc(b.name)}</b><span>${fm(b.amt)}</span></span><span class="chip">${lab}</span></button>`;
  $('#billGrid').innerHTML=`<div class="panel"><div class="mnav"><button id="bPrev" aria-label="Bulan sebelumnya">‹</button><h2 style="margin:0">${MONTHS[M]} ${Y}</h2><button id="bNext" aria-label="Bulan berikutnya">›</button></div><div class="cal">${cal}</div>
  ${S.bills.size?`<button class="btn wide" style="margin-top:14px" data-act="ics">Pasang pengingat di Kalender iPhone</button>`:''}</div>
- <div class="panel"><h2>Bulan ini <button class="lnk" data-act="addBill">+ Tambah</button></h2>${rows||emptyBox('Belum ada tagihan. Masukkan listrik, internet, langganan, cicilan, KPR — biar nggak ada yang telat.','addBill','Tambah tagihan')}${pz.length?`<p class="sm mute" style="margin:14px 0 4px">Dijeda</p>${pz.map(b=>mini(b,'Dijeda')).join('')}`:''}${en.length?`<p class="sm mute" style="margin:14px 0 4px">Selesai / dibatalkan</p>${en.map(b=>mini(b,'Berakhir')).join('')}`:''}</div>`;
+ <div class="panel"><h2>Bulan ini <button class="lnk" data-act="addBill">+ Tambah</button></h2>${rows||emptyBox('Belum ada tagihan. Masukkan listrik, internet, langganan, cicilan, KPR — biar nggak ada yang telat.','addBill','Tambah tagihan')}${pz.length?`<p class="sm mute" style="margin:14px 0 4px">Dijeda</p>${pz.map(b=>mini(b,'Dijeda')).join('')}`:''}${en.length?`<p class="sm mute" style="margin:14px 0 4px">Selesai / dibatalkan</p>${en.map(b=>mini(b,'Berakhir')).join('')}`:''}</div>${recurPanel()}`;
 }
 
 /* ---------- nav / render ---------- */
 const NAV=[['home','Beranda','<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'],['transaksi','Transaksi','<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>'],['anggaran','Anggaran','<path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>'],['dompet','Dompet','<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/>'],['tagihan','Tagihan','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>']];
 $('#nav').insertAdjacentHTML('beforeend',NAV.map(([k,l,i])=>`<a href="#${k}" data-k="${k}"><svg viewBox="0 0 24 24">${i}</svg>${l}</a>`).join(''));
 function route(){const h=location.hash.slice(1);const was=scr;scr=NAV.some(n=>n[0]===h)?h:'home';if(scr!=='transaksi')endSel();render();window.scrollTo(0,0);const ia=NAV.findIndex(n=>n[0]===was),ib=NAV.findIndex(n=>n[0]===scr);requestAnimationFrame(()=>enterScreen(was&&ia>-1&&ia!==ib?(ib>ia?1:-1):0))}
-function render(){settleHolds();
+function render(){postRecur();settleHolds();
  document.querySelectorAll('[data-scr]').forEach(s=>s.hidden=s.dataset.scr!==scr);
  document.querySelectorAll('#nav a').forEach(a=>a.setAttribute('aria-current',a.dataset.k===scr?'page':'false'));
  $('#scrTitle').textContent=NAV.find(n=>n[0]===scr)[1];$('#fab').hidden=selMode&&scr==='transaksi';
@@ -717,6 +761,7 @@ function txForm(t,pre){const base=st().cur;const first=cards().find(c=>c.kind!==
  {k:'to',t:'sel',l:'Ke (misal: bayar kartu kredit)',o:accts,show:v=>v.type==='trf'},
  {k:'inst',t:'sel',l:'Cicilan kartu kredit',o:[['0','Bayar penuh'],['3','3 bulan'],['6','6 bulan'],['12','12 bulan'],['18','18 bulan'],['24','24 bulan']],show:v=>!t&&v.type==='exp'&&isCredit(v.acct),hint:'Dibagi rata dan dicatat tiap bulan di kartu ini. Sisa cicilan mengurangi sisa limit.'},
  {k:'date',t:'date',l:'Tanggal'},
+ {k:'rep',t:'sel',l:'Ulangi',o:[['','Tidak diulang'],['weekly','Tiap minggu'],['monthly','Tiap bulan'],['yearly','Tiap tahun']],show:v=>!t&&!(+v.inst>1)&&!(pre&&pre._srcKey),hint:'Dicatat otomatis lagi di tanggal yang sama tiap periode. Bisa diubah atau dihentikan di tab Tagihan.'},
  {k:'note',t:'text',l:'Catatan',ph:'Misal: makan siang'},
  {k:'pending',t:'check',l:'Masih pending (belum masuk mutasi)'},
  {k:'remember',t:'check',l:(pre&&pre._payCard)?'Ingat kartu ini untuk transaksi '+(pre._src||'sumber ini')+' yang dibayar pakai kartu':'Ingat akun ini & catat otomatis berikutnya dari '+((pre&&pre._src)||'sumber ini'),show:()=>!!(pre&&pre._srcKey)}],
@@ -727,7 +772,8 @@ function txForm(t,pre){const base=st().cur;const first=cards().find(c=>c.kind!==
   const N=+n.inst||0;
   if(!t&&N>1&&n.type==='exp'&&isCredit(n.acct)){const grp=gid(),per=rnd(x.amt/N),ids=[];for(let k=0;k<N;k++){const id=grp+'_'+k;ids.push(id);const a=k===N-1?rnd(x.amt-per*(N-1)):per;put('tx',{...x,id,amt:a,oamt:x.oamt?x.oamt/N:undefined,date:addM(n.date,k),inst:`${k+1}/${N}`,grp,ts:Date.now()+k},true)}
    afterTx(x,n,pre,null,ids[0]);toast(`Cicilan ${N}× ${fm(per)} dicatat`,()=>{ids.forEach(i=>del('tx',i,true));render()});return}
-  const nid=t?.id||gid();const mer=t?.merchant||pre?.merchant;if(mer)x.merchant=mer;if(t&&t.est&&x.ocur)delete x.est;put('tx',{...x,id:nid,ts:t?.ts||Date.now()},true);afterTx(x,n,pre,t,nid);toast(t?'Transaksi diperbarui':'Tercatat: '+fm(x.amt))},
+  const nid=t?.id||gid();const mer=t?.merchant||pre?.merchant;if(mer)x.merchant=mer;if(t&&t.est&&x.ocur)delete x.est;let rp='';if(!t&&n.rep&&RFREQ[n.rep]){const rid=gid();const r={id:rid,type:x.type,amt:x.amt,cat:x.cat,acct:x.acct,note:x.note||'',freq:n.rep,since:x.date,last:x.date};if(x.type==='trf')r.to=x.to;put('recur',r,true);x.recur=rid;rp=' · '+RFREQ[n.rep].toLowerCase()}
+  put('tx',{...x,id:nid,ts:t?.ts||Date.now()},true);afterTx(x,n,pre,t,nid);toast(t?'Transaksi diperbarui':'Tercatat: '+fm(x.amt)+rp)},
  onDel:t&&(()=>delU('tx',t.id,'Transaksi dihapus'))})}
 function cardForm(c){const v=c?{...c}:{kind:'debit',design:'grad',color:COLORS[S.cards.size%COLORS.length]};
  openForm({title:c?'Ubah kartu / akun':'Kartu / akun baru',val:v,focus:c?null:'name',fields:[
@@ -745,6 +791,29 @@ function cardForm(c){const v=c?{...c}:{kind:'debit',design:'grad',color:COLORS[S
  extra:c?`<p class="sm mute" style="margin-top:14px">Saldo dihitung dari angka di atas ditambah semua transaksi yang memakai akun ini.</p><button class="btn wide" data-act="cardTx" data-id="${esc(c.id)}">Lihat transaksi kartu ini</button>`:'',
  onSave:n=>{if(n.kind!=='credit'||n.lgroup===(c&&c.id))n.lgroup='';if(n.lgroup&&c&&cards().some(x=>x.id!==c.id&&x.lgroup===c.id)){cards().filter(x=>x.lgroup===c.id).forEach(x=>put('cards',{...x,lgroup:n.lgroup},true))}if(!n.name)return'Kasih nama dulu';if(n.design==='photo'&&!n.photo)return'Pilih fotonya dulu';if(n.design!=='photo')n.photo='';if(!c||(+c.start||0)!==(+n.start||0)||!c.startAt)n.startAt=(c&&c.startAt&&(+c.start||0)===(+n.start||0))?c.startAt:td();put('cards',{...(c||{}),...n,id:c?.id||gid(),order:c?.order??S.cards.size})},
  onDel:c&&(()=>delU('cards',c.id,'Kartu dihapus'))})}
+
+function recurRow(r){const c=r.type==='trf'?(CAT[r.cat]&&CAT[r.cat].t==='trf'?CAT[r.cat]:CAT.trf):cat(r.cat);const nx=r.paused?'':recurNext(r);const sign=r.type==='exp'?'−':r.type==='inc'?'+':'';
+ return `<button class="row" data-recur="${esc(r.id)}">${dot(c.c,ini(r.note||c.n))}<span class="grow1"><b>${esc(r.note||c.n)}</b><span>${esc(RFREQ[r.freq]||'')}${r.type==='trf'?' · '+esc((accName(r.acct)||'?')+' → '+(accName(r.to)||'?')):accName(r.acct)?' · '+esc(accName(r.acct)):''}${r.paused?' · dijeda':nx?' · berikutnya '+fD(nx):' · selesai'}</span></span><span class="amt ${r.type==='inc'?'in-c':r.type==='trf'?'tr-c':''}">${sign}${fm(r.amt)}</span></button>`}
+function recurPanel(){const rs=L('recur').sort((a,b)=>(a.paused?1:0)-(b.paused?1:0)||(recurNext(a)||'9')<(recurNext(b)||'9')?-1:1);
+ return `<div class="panel"><h2>Transaksi berulang <button class="lnk" data-act="addRecur">+ Tambah</button></h2>${rs.length?rs.map(recurRow).join('')+'<p class="sm mute" style="margin:10px 0 0">Dicatat otomatis di tanggalnya saat Dompetku dibuka. Beda dengan tagihan: tagihan perlu kamu tandai lunas.</p>':emptyBox('Gaji, uang kos, transfer rutin, atau langganan yang auto-debet — biar tercatat sendiri tiap periode.','addRecur','Tambah transaksi berulang')}</div>`}
+function recurForm(r,pre){const first=cards().find(c=>c.kind!=='loan');const v=r?{...r}:Object.assign({type:'exp',freq:'monthly',since:td(),cat:'subs',acct:first?.id||''},pre);
+ openForm({title:r?'Ubah transaksi berulang':'Transaksi berulang baru',val:v,focus:r?null:'amt',fields:[
+ {k:'type',t:'seg',o:[['exp','Keluar'],['inc','Masuk'],['trf','Transfer']]},
+ {k:'amt',t:'num',l:'Jumlah',ph:'0'},
+ {k:'cat',t:'sel',l:'Kategori',o:v=>v.type==='trf'?CATS.trf.map(c=>[c[0],c[1]]):catOpts(v.type==='inc'?'inc':'exp')},
+ {k:'acct',t:'sel',l:v=>v.type==='inc'?'Masuk ke':v.type==='trf'?'Dari':'Bayar pakai',o:accts},
+ {k:'to',t:'sel',l:'Ke',o:accts,show:v=>v.type==='trf'},
+ {k:'freq',t:'seg',l:'Ulangi',o:[['weekly','Mingguan'],['monthly','Bulanan'],['yearly','Tahunan']]},
+ {k:'since',t:'date',l:'Tanggal pertama',hint:'Diulang di tanggal yang sama setiap periode (akhir bulan menyesuaikan). Kalau tanggalnya sudah lewat, transaksi sampai hari ini langsung dicatat.'},
+ {k:'note',t:'text',l:'Nama / catatan',ph:'Misal: Gaji, Kos, Spotify'},
+ {k:'end',t:'date',l:'Berakhir pada (opsional)'},
+ {k:'paused',t:'check',l:'Jeda sementara'}],
+ extra:r?`<p class="sm mute" style="margin-top:14px">Menghapus atau mengubah ini tidak mengubah transaksi yang sudah tercatat.</p>`:'',
+ onSave:n=>{if(!(n.amt>0))return'Isi jumlahnya dulu';if(!n.since)return'Isi tanggal pertamanya';if(n.type==='trf'&&(!n.acct||!n.to||n.acct===n.to))return'Pilih dua akun yang berbeda';if(n.end&&n.end<n.since)return'Tanggal berakhir sebelum tanggal pertama';
+  const x={...(r||{}),...n,amt:+n.amt,id:r?.id||gid()};if(x.type!=='trf')delete x.to;if(r&&r.since!==n.since&&(!r.last||n.since>r.last))delete x.last;put('recur',x);toast(r?'Transaksi berulang diperbarui':'Transaksi berulang dibuat')},
+ onDel:r&&(()=>delU('recur',r.id,'Transaksi berulang dihapus'))})}
+function dayView(k){const l=sortTx(L('tx').filter(t=>t.date===k&&!(t.hold&&t.pending)));const e=sum(l,'exp'),i=sum(l,'inc');
+ openForm({title:fD(k,{weekday:'long',day:'numeric',month:'long'}),noSave:true,fields:[],extra:`<p class="sm mute" style="margin-top:0">Keluar <b>${fm(e)}</b>${i?` · Masuk <b>${fm(i)}</b>`:''} · ${l.length} transaksi</p>${l.length?l.map(txRow).join(''):emptyBox('Tidak ada transaksi di tanggal ini')}<button class="btn pri wide" style="margin-top:12px" data-act="addTxDay" data-day2="${esc(k)}">+ Catat di tanggal ini</button>`})}
 function billForm(b,pre){const v=b?{...b}:Object.assign({freq:'monthly',day:new Date().getDate(),month:String(new Date().getMonth()+1),cat:'util'},pre);
  openForm({title:b?'Ubah tagihan':'Tagihan baru',val:v,focus:b?null:'name',fields:[
  {k:'name',t:'text',l:'Nama tagihan',ph:'Listrik, Netflix, cicilan motor, KPR'},
@@ -885,6 +954,7 @@ const dump=()=>{const j={};KINDS.forEach(k=>j[k]=Object.fromEntries(S[k]));if(j.
 const ACT={addTx:()=>txForm(),addCard:()=>cardForm(),addBill:()=>billForm(),addBud:()=>budForm(),addGoal:()=>goalForm(),addAsset:()=>assetForm(),addCat:()=>catForm(),cats:catsSheet,
  review:()=>{closeForm();openReview(new Date().getFullYear())},ics:icsExport,prices:()=>{fetchPrices(true);fetchRates();toast('Memperbarui harga…')},
  cardTx:el=>{const c=S.cards.get(el.dataset.id);closeForm();if(!c)return;q=c.name;$('#txQ').value=c.name;location.hash='transaksi'},
+ addRecur:()=>recurForm(),addTxDay:el=>{const k=el.dataset.day2;closeForm();setTimeout(()=>txForm(null,{date:k}),60)},
  copyBud:()=>{const p=period(off),pp=period(off-1);let n=0;L('budgets').forEach(b=>{const a=bAmt(b,pp);if(a!==bAmt(b,p)){put('budgets',{...b,ovr:{...(b.ovr||{}),[p.s]:a}},true);n++}});render();toast(n?n+' anggaran disalin dari periode lalu':'Anggaran sudah sama dengan periode lalu')},
  sample:()=>{closeForm();sample();toast('Data contoh dimuat')},
  file:async()=>{const name='dompetku-cadangan-'+td()+'.json';const blob=new Blob([JSON.stringify(dump())],{type:'application/json'});
@@ -894,12 +964,13 @@ const ACT={addTx:()=>txForm(),addCard:()=>cardForm(),addBill:()=>billForm(),addB
  import:()=>{let j;try{j=JSON.parse($('#impTxt').value)}catch(e){return toast('Format cadangan tidak valid')}let n=0;KINDS.forEach(k=>{const src=j[k];if(!src)return;(Array.isArray(src)?src:Object.values(src)).forEach(o=>{if(o&&o.id){if(k==='settings'&&o.id==='auto'){const cur=S.settings.get('auto')||{};if(!o.pdfPw&&cur.pdfPw)o={...o,pdfPw:cur.pdfPw}}put(k,o,true);n++}})});closeForm();render();toast(n+' data dipulihkan')},
  reset:()=>{if(Date.now()-resetArm>4000){resetArm=Date.now();$('#resetBtn').textContent='Ketuk lagi untuk menghapus semuanya';return}const s=S.settings.get('main');KINDS.forEach(k=>{if(k!=='settings')S[k]=new Map()});saveLocal();closeForm();render();toast('Semua data dihapus (pengaturan tetap)')}};
 document.addEventListener('change',async e=>{if(e.target.id!=='impFile'||!e.target.files[0])return;$('#impTxt').value=await e.target.files[0].text();ACT.import()});
-document.addEventListener('click',e=>{const el=e.target.closest('[data-act],[data-tx],[data-card],[data-bill],[data-bud],[data-goal],[data-fund],[data-asset],[data-pay],[data-unpay],[data-cat],#bPrev,#bNext');if(!el||el.closest('#selbar'))return;const d=el.dataset;
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act],[data-tx],[data-card],[data-bill],[data-bud],[data-goal],[data-fund],[data-asset],[data-pay],[data-unpay],[data-cat],[data-recur],[data-day],#bPrev,#bNext');if(!el||el.closest('#selbar'))return;const d=el.dataset;
  if(el.id==='bPrev'){bOff--;render()}else if(el.id==='bNext'){bOff++;render()}
  else if(d.act)ACT[d.act]?.(el);
  else if(d.tx){if(selMode){sel.has(d.tx)?sel.delete(d.tx):sel.add(d.tx);render()}else txForm(S.tx.get(d.tx))}
  else if(d.card){if(el.closest('#cv'))cardForm(S.cards.get(d.card));else openCV(d.card)}else if(d.bill)billForm(S.bills.get(d.bill));else if(d.cat)catForm(S.cats.get(d.cat));
  else if(d.bud)budForm(S.budgets.get(d.bud));else if(d.fund)fundForm(S.goals.get(d.fund));else if(d.goal)goalForm(S.goals.get(d.goal));else if(d.asset)assetForm(S.assets.get(d.asset));
+ else if(d.recur)recurForm(S.recur.get(d.recur));else if(d.day)dayView(d.day);
  else if(d.pay){const[a,b]=d.pay.split('|');const bl=S.bills.get(a);bl&&payForm(bl,b)}else if(d.unpay){const[a,b]=d.unpay.split('|');unpay(a,b)}});
 $('#fab').onclick=()=>txForm();$('#setBtn').onclick=settingsForm;
 function whatsNew(since){closeForm();const vs=Object.keys(WHATSNEW).map(Number).sort((a,b)=>b-a);let show=vs.filter(v=>v>(+since||0)&&v<=APP_VER);if(!show.length||!since)show=vs.slice(0,since?1:2);
