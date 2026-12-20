@@ -429,12 +429,13 @@ details[open]>div{animation:fadeUp .35s var(--ease)}
 {
 const CH=/-dev(\/|$)/i.test(location.pathname)||/[?&]ch=dev\b/.test(location.search)?'dev':'';
 const SK=k=>CH?k.replace(/^dompetku-/,'dompetku-dev-'):k;
-const APP_VER=42; // nomor build internal, dipakai untuk membandingkan versi
-const APP_NAME='0.1.9'; // nama versi yang tampil (ditentukan pemilik app)
-const VER_NAMES={31:'0.1.5.1',32:'0.1.5.2',33:'0.1.5.3',34:'0.1.6',35:'0.1.6.1',36:'0.1.7',37:'0.1.8',38:'0.1.8.1',39:'0.1.8.2',40:'0.1.8.3',41:'0.1.8.4',42:'0.1.9'}; // build → nama versi; build lama tampil sebagai angka
+const APP_VER=43; // nomor build internal, dipakai untuk membandingkan versi
+const APP_NAME='0.1.9.1'; // nama versi yang tampil (ditentukan pemilik app)
+const VER_NAMES={31:'0.1.5.1',32:'0.1.5.2',33:'0.1.5.3',34:'0.1.6',35:'0.1.6.1',36:'0.1.7',37:'0.1.8',38:'0.1.8.1',39:'0.1.8.2',40:'0.1.8.3',41:'0.1.8.4',42:'0.1.9',43:'0.1.9.1'}; // build → nama versi; build lama tampil sebagai angka
 const vName=b=>VER_NAMES[b]||String(b);
 // Catatan per versi. Tambahkan entri baru di paling atas setiap rilis, dan naikkan APP_VER.
 const WHATSNEW={
+ 43:['Tagihan sekarang berwarna-warni: tiap tagihan punya warna sendiri, otomatis dari nama (Netflix, Spotify, PLN, Telkomsel, …) atau dari logonya.','Pasang logo tagihan: screenshot ikon app-nya di Home Screen, lalu pilih di Ubah tagihan → Ikon / logo. Warnanya ikut diambil dari logo.','Kalender tagihan menampilkan ikon tiap tagihan (+N kalau lebih dari satu). Ketuk tanggalnya untuk loncat ke tagihan itu.'],
  42:['Jauh lebih cepat untuk data besar. Diuji dengan 10.000 transaksi: Beranda, Dompet, pencarian, dan pembukaan app semua jadi lebih cepat.','Saldo semua akun dihitung sekali per perubahan data, bukan berulang di setiap tampilan.','Pencarian tidak lagi menyusun ulang teks semua transaksi di setiap ketikan, dan daftar transaksi hanya menyusun baris yang akan tampil.','Penyimpanan di HP lebih hemat: isi email dan notifikasi lama di riwayat otomatis diringkas.'],
  41:['Nama penerima, no. rekening tujuan, dan berita transfer sekarang dibaca juga dari email dan notifikasi bank lain (Mandiri, BNI, BRI, Jago, SeaBank, DBS, HSBC, dan lainnya), bukan hanya BCA. Aturan penerima dan kode berita jadi berlaku untuk semua bank.','Label yang dikenali antara lain Nama Penerima, Rekening Tujuan, Berita, Keterangan, Catatan, Beneficiary, Recipient, dan Remarks. Kalimat seperti "Transfer ke NAMA berhasil" juga dikenali.'],
  40:['Berita transfer myBCA sekarang dibaca seperti Catat cepat. Nama akunmu di berita (misal "tabungan istri") jadi transfer ke akun itu. Kata seperti "makan siang", "bensin", "listrik", atau tagar kategori menentukan kategorinya.','Kode berita: buat kode singkatmu sendiri, misal TAB → Tabungan Istri, KOS → Rumah · Uang kos. Cukup ketik kodenya di kolom berita saat transfer. Atur di Pengaturan → Aturan penerima transfer.','Urutan: aturan penerima dengan syarat berita → isi berita → aturan penerima biasa → panel Penerima transfer baru.','Kosakata kategori jauh lebih banyak, termasuk singkatan (mkn, bnsin, lstrk), kebutuhan rumah tangga, sekolah, cicilan, kesehatan, dan nama toko atau layanan populer. Ini juga berlaku untuk Catat cepat. Kata seperti ortu, zakat, arisan, kondangan, atau salon masuk ke kategorimu sendiri kalau namanya cocok (misal kategori "Keluarga").'],
