@@ -1,6 +1,6 @@
 const SCOPE=new URL(self.registration.scope).pathname;
 const P='dompetku:'+SCOPE+':';
-const V=P+'v45';
+const V=P+'v46';
 const LEGACY=/^dompetku-v\d+$/;
 const CORE=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
