@@ -36,7 +36,7 @@ Semua di `index.html` kecuali disebut lain:
 ## Arsitektur
 - **Satu file**: `index.html` berisi HTML, CSS, dan JS. JS ada dalam satu blok `<script>{ … }</script>`, jadi fungsi **tidak global** — tes harus lewat UI (Playwright), bukan memanggil fungsi langsung.
 - File lain: `sw.js` (service worker, network-first, cache `dompetku:<scope>:vNN`, hanya menghapus cache miliknya sendiri), `manifest.webmanifest`, `icon-180/192/512.png`.
-- **Data**: `S[k]` adalah `Map` per jenis; `KINDS=['tx','cards','bills','budgets','goals','assets','cats','settings','inbox','recur','payees','rcodes']`. Disimpan ke `localStorage` (batas ±5 MB dalam UTF-16 ≈ 2,5 juta karakter ≈ ±13.000 transaksi). Rencana jangka panjang: pindah ke IndexedDB.
+- **Data**: `S[k]` adalah `Map` per jenis; `KINDS=['tx','cards','bills','budgets','goals','assets','cats','settings','inbox','recur','payees','rcodes','pockets','events']`. Disimpan ke `localStorage` (batas ±5 MB dalam UTF-16 ≈ 2,5 juta karakter ≈ ±13.000 transaksi). Rencana jangka panjang: pindah ke IndexedDB.
 - **Mutasi data**: pakai `put(k,o,quiet)` / `del(k,id,quiet)` / `delU` (dengan undo). Kalau mengubah `S.tx` langsung, **wajib panggil `saveLocal()`** — ini menaikkan `DV` (versi data) yang dipakai cache.
 - **Cache performa (0.1.9)** — jangan dirusak:
   - `td()` di-cache 2 detik; `fD()` memakai `Intl.DateTimeFormat` + cache.
@@ -45,6 +45,9 @@ Semua di `index.html` kecuali disebut lain:
   - Daftar transaksi: `txPaint(l,tot,key)` + `txMore()` menyusun 60 baris per langkah (IntersectionObserver).
   - Render memo: setter `innerHTML` di `#heroBody`, `#homeGrid`, `#budGrid`, `#walGrid` tidak menulis ulang DOM jika HTML sama (`#billGrid` sengaja tidak).
   - `saveLocal()` debounce 250 ms; `flushSave()` saat `pagehide`/app disembunyikan, hanya kalau `DIRTY`.
+- **Akun arsip (0.3.4)**: `cards()` hanya akun aktif (pilihan & pencocokan); pakai `cardsAll()` untuk total/kekayaan bersih. `optsOf()` menambah akun arsip yang sudah dipakai suatu data ke daftar pilihannya.
+- **Tagihan per bulan (0.3.4)**: `b.mon[key]={amt,on,skip}`, pause sementara `pzFrom/pzTo`. Baca lewat `billRaw/billDue/billAmt/billsIn`, jangan langsung `b.amt`.
+- **Budget acara (0.3.4)**: `S.events`, transaksi menunjuk lewat `t.ev` (`evA` = masuk otomatis karena tanggal). **Uang pinjaman**: transfer `cat:'borrow'`/`'payback'` dengan `who`, dihitung `owes()`.
 - **Render**: `render()` hanya menggambar layar aktif (`rHome`, `rTx`, `rBud`, `rWal`, `rBill`). Diawali `postRecur()` (transaksi berulang + `matchRecur`) dan `settleHolds()`.
 - **Animasi**: kurva pegas `SPR`/`SPRB`, FLIP saat buka kartu, `moving()` mematikan blur saat animasi. Blur (`backdrop-filter`) hanya di nav bar, sheet, toast, selection bar, nav pill, update bar.
 - **Update app**: `checkUpdate()` membandingkan `APP_VER` dari `index.html` terbaru (no-store), menampilkan bar "Versi X tersedia · Perbarui".
