@@ -58,7 +58,7 @@ Semua di `index.html` kecuali disebut lain:
 - Lainnya yang sudah ada: hold/dana ditahan (auto-settle 2 jam), rekonsiliasi e-statement, struk Apple, cicilan, koreksi limit kartu, transaksi berulang ("Menunggu" + `matchRecur` ±7 hari ±5%), prakiraan saldo, kalender pengeluaran, anggaran per akun & per subkategori.
 
 ## Keamanan & privasi
-- Password PDF hanya disimpan di HP; cadangan biasa (`dump()`) membuang `pdfPw`; cadangan password dienkripsi PIN (PBKDF2 + AES-GCM), PIN tidak bisa dipulihkan.
+- Password PDF hanya disimpan di HP; file cadangan (sejak 0.3.2) berisi semua data dan setting. `dump()` membuang yang rahasia (URL inbox, token, `pdfPw`, kunci app); `secrets()` + `seal()` menaruhnya di `j.sec`, dienkripsi PIN (PBKDF2 + AES-GCM). PIN tidak bisa dipulihkan. Setting auto-log ada di `j.auto`, bukan `j.settings.auto`, supaya versi lama tidak menghapus URL-nya sendiri. File cadangan lama tetap harus bisa dipulihkan.
 - Jangan pernah mengirim URL Apps Script bersama token di teks mana pun. URL dari "Salin URL" berisi token.
 - Tiap tester membuat Google Sheet + Apps Script sendiri.
 
