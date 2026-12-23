@@ -1,6 +1,6 @@
 const SCOPE=new URL(self.registration.scope).pathname;
 const P='dompetku:'+SCOPE+':';
-const V=P+'v52';
+const V=P+'v53';
 const FONT=P+'font';
 const LEGACY=/^dompetku-v\d+$/;
 const CORE=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
