@@ -1532,12 +1532,8 @@ function totForm(c,st){const[a,b]=st?[st.a,st.b]:totRange(c.id,'m');let upto=st?
  if(st)$('#sheet .sh').scrollTop=st.top}
 ACT.cvTot=()=>{const c=S.cards.get(CV);c&&totForm(c)};
 /* ---------- motion v3 ---------- */
-const SPR=((k=230,c=28)=>{let x=0,v=0,t=0;const dt=1/120,p=[0];while(t<1.4){const f=-k*(x-1)-c*v;v+=f*dt;x+=v*dt;t+=dt;p.push(x);if(t>.3&&Math.abs(x-1)<4e-4&&Math.abs(v)<.01)break}
- const st=Math.max(1,Math.ceil(p.length/64)),s=p.filter((_,i)=>i%st===0).map(n=>+n.toFixed(4));s.push(1);
- const ok=window.CSS&&CSS.supports&&CSS.supports('animation-timing-function','linear(0, 1)');return{dur:Math.round(t*1000),ease:ok?'linear('+s.join(',')+')':'cubic-bezier(.32,.72,0,1)'}})();
-const SPRB=((k=260,c=22)=>{let x=0,v=0,t=0;const dt=1/120,p=[0];while(t<1.6){const f=-k*(x-1)-c*v;v+=f*dt;x+=v*dt;t+=dt;p.push(x);if(t>.3&&Math.abs(x-1)<4e-4&&Math.abs(v)<.01)break}
- const st=Math.max(1,Math.ceil(p.length/64)),s=p.filter((_,i)=>i%st===0).map(n=>+n.toFixed(4));s.push(1);
- const ok=window.CSS&&CSS.supports&&CSS.supports('animation-timing-function','linear(0, 1)');return{dur:Math.round(t*1000),ease:ok?'linear('+s.join(',')+')':'cubic-bezier(.34,1.3,.5,1)'}})();
+/* spring curves as cubic-bezier: Safari runs these off the main thread, linear() it does not (as of 27.3) */
+const SPR={dur:548,ease:'cubic-bezier(.3,.6,.088,1)'},SPRB={dur:360,ease:'cubic-bezier(.3,.4,.2,1.2)'};
 const canAnim=()=>!RM()&&!!document.body.animate;
 let movT;function moving(ms){document.documentElement.classList.add('moving');clearTimeout(movT);movT=setTimeout(()=>document.documentElement.classList.remove('moving'),ms||SPR.dur+450)}
 function mv(el,from,o={}){if(!el||!canAnim())return null;const sp=o.bouncy?SPRB:SPR;return el.animate([from,{opacity:1,transform:'none'}],{duration:o.dur||sp.dur,easing:o.ease||sp.ease,delay:o.delay||0,fill:'backwards'})}
@@ -1558,7 +1554,8 @@ let cvBusy=false;
 function stackCardEl(id){return [...document.querySelectorAll('.cc[data-card]')].find(e=>e.dataset.card===id&&e.offsetParent&&!e.closest('#cv'))}
 function makeGhost(from,rect){const g=from.cloneNode(true);g.removeAttribute('data-card');g.classList.add('ghost');
  Object.assign(g.style,{position:'fixed',left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px',margin:'0',zIndex:95,pointerEvents:'none',transformOrigin:'0 0',viewTransitionName:'none',visibility:'visible',transition:'none'});document.body.appendChild(g);return g}
-const appEl=()=>{const a=document.querySelector('.app');return a&&!a.contains($('#cv'))?a:null};
+/* the page behind a card: header and content move around the screen centre. Not .app itself, a transform there would carry the fixed bottom menu away */
+const appEl=()=>({animate:(k,o)=>document.querySelectorAll('.app .band,.app main').forEach(e=>{const r=e.getBoundingClientRect();e.style.transformOrigin=`${innerWidth/2-r.left}px ${innerHeight/2-r.top}px`;e.animate(k,o)})});
 function openCV(id){if(!S.cards.get(id)||cvBusy)return;cvOff=0;const src=stackCardEl(id);
  CV=id;renderCV();const v=$('#cv');v.getAnimations({subtree:true}).forEach(a=>a.cancel());v.hidden=false;v.scrollTop=0;document.body.style.overflow='hidden';
  if(!canAnim()||!src)return;const tgt=v.querySelector('.cvcard .cc');if(!tgt)return;cvBusy=true;moving(SPR.dur+700);
@@ -1566,7 +1563,7 @@ function openCV(id){if(!S.cards.get(id)||cvBusy)return;cvOff=0;const src=stackCa
  const s=r0.width/r1.width;
  g.animate([{transform:`translate(${r0.left-r1.left}px,${r0.top-r1.top}px) scale(${s})`},{transform:'none'}],{duration:SPR.dur,easing:SPR.ease,fill:'forwards'}).onfinish=()=>{src.style.visibility='';g.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-out',fill:'forwards'}).onfinish=()=>{g.remove();cvBusy=false}};setTimeout(()=>{tgt.style.visibility=''},SPR.dur*.6);
  v.animate([{opacity:0},{opacity:1}],{duration:300,easing:'cubic-bezier(.4,0,.2,1)'});
- const a=appEl();a&&a.animate([{transform:'none',opacity:1},{transform:'scale(.94)',opacity:.5}],{duration:420,easing:'cubic-bezier(.32,.72,0,1)'});
+ appEl().animate([{transform:'none',opacity:1},{transform:'scale(.94)',opacity:.5}],{duration:420,easing:'cubic-bezier(.32,.72,0,1)'});
  stagger(v.querySelectorAll('.cvin>*:not(.cvcard)'),{opacity:0,transform:'translateY(46px)'},55,8,110);
  stagger(v.querySelectorAll('.cvbar .pill,#cvActs>*'),{opacity:0,transform:'scale(.85)'},40,6,160);
  growBars(v,280);countUp(v,'cv|'+id)}
@@ -1576,12 +1573,13 @@ function closeCV(){if(!CV||cvBusy)return;const v=$('#cv'),id=CV;
  if(!canAnim()){done();return}cvBusy=true;moving(1300);
  const E1='cubic-bezier(.32,.72,0,1)',D1=440;
  v.querySelectorAll('.cvin>*:not(.cvcard),.cvbar .pill,#cvActs>*').forEach((el,i)=>el.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(30px)'}],{duration:200,delay:Math.min(i,6)*15,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}));
- const a=appEl();a&&a.animate([{transform:'scale(.94)',opacity:.5},{transform:'none',opacity:1}],{duration:D1,easing:E1});
- if(!tgt||!src||!tgt.getBoundingClientRect().width){v.animate([{opacity:1},{opacity:0}],{duration:280,fill:'forwards'}).onfinish=done;return}
+ const back=()=>appEl().animate([{transform:'scale(.94)',opacity:.5},{transform:'none',opacity:1}],{duration:D1,easing:E1});
+ if(!tgt||!src||!tgt.getBoundingClientRect().width){back();v.animate([{opacity:1},{opacity:0}],{duration:280,fill:'forwards'}).onfinish=done;return}
  const r1=tgt.getBoundingClientRect(),r0=src.getBoundingClientRect(),s=r1.width/r0.width;
  // cards in front of this one in the stack
  const front=[];let n=src.nextElementSibling;while(n){if(n.classList.contains('cc'))front.push(n);n=n.nextElementSibling}
  const GAP=front.length?14:0,off=front.length?front[0].getBoundingClientRect().top-r0.top:0,LIFT=front.length?Math.max(40,r0.height-off-GAP+6):0;
+ back(); // only after measuring, or the card lands off target
  const gA=makeGhost(tgt,r0),gB=makeGhost(src,r0);gB.style.opacity='0';tgt.style.visibility='hidden';src.style.visibility='hidden';
  const fly=[{transform:`translate(${r1.left-r0.left}px,${r1.top-r0.top}px) scale(${s})`},{transform:`translateY(${-LIFT}px)`}];
  gA.animate(fly,{duration:D1,easing:E1,fill:'forwards'});gA.animate([{opacity:1},{opacity:0}],{duration:D1*.55,delay:D1*.2,easing:'ease-in-out',fill:'forwards'});
@@ -1592,7 +1590,7 @@ function closeCV(){if(!CV||cvBusy)return;const v=$('#cv'),id=CV;
  setTimeout(()=>{ // tuck in: the real card slides down behind the cards in front
   src.style.visibility='';gA.remove();gB.remove();
   src.animate([{transform:`translateY(${-LIFT}px)`},{transform:'none'}],{duration:SPRB.dur,easing:SPRB.ease});
-  front.forEach((f,k)=>{lean[k].cancel();f.animate([{transform:`translateY(${GAP+k*3}px) scale(1.012)`},{transform:'none'}],{duration:SPRB.dur,easing:SPRB.ease,delay:40+k*25})});
+  front.forEach((f,k)=>{lean[k].cancel();f.animate([{transform:`translateY(${GAP+k*3}px) scale(1.012)`},{transform:'none'}],{duration:SPRB.dur,easing:SPRB.ease,delay:40+k*25,fill:'backwards'})});
   done()},D1)}
 function cvShift(dir){cvOff+=dir;renderCV();if(!canAnim())return;moving();stagger($('#cv').querySelectorAll('.cvin>*:not(.cvcard)'),{opacity:0,transform:`translateX(${dir*40}px)`},35,8);growBars($('#cv'),100);mv($('#cvMon'),{opacity:0,transform:`translateX(${dir*14}px)`})}
 /* edge-swipe back on card detail */
@@ -1600,7 +1598,7 @@ function cvShift(dir){cvOff+=dir;renderCV();if(!canAnim())return;moving();stagge
  v.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||e.clientX>28||cvBusy)return;on=true;sx=e.clientX;sy=e.clientY;dx=0;t0=performance.now()},{passive:true});
  v.addEventListener('pointermove',e=>{if(!on)return;dx=Math.max(0,e.clientX-sx);if(Math.abs(e.clientY-sy)>60&&dx<20){on=false;v.style.transform='';return}v.style.transform=`translateX(${dx}px)`;v.style.boxShadow='-20px 0 40px rgba(0,0,0,.15)'},{passive:true});
  const end=()=>{if(!on)return;on=false;const vel=dx/Math.max(1,performance.now()-t0);v.style.boxShadow='';
-  if(dx>innerWidth*.33||vel>.6){v.animate([{transform:`translateX(${dx}px)`},{transform:'translateX(100%)'}],{duration:260,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).onfinish=()=>{v.getAnimations({subtree:true}).forEach(a=>a.cancel());v.hidden=true;v.style.transform='';CV=null;document.body.style.overflow='';$('#cvBody').innerHTML='';const a=appEl();a&&mv(a,{opacity:.6,transform:'scale(.96)'})}}
+  if(dx>innerWidth*.33||vel>.6){v.animate([{transform:`translateX(${dx}px)`},{transform:'translateX(100%)'}],{duration:260,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).onfinish=()=>{v.getAnimations({subtree:true}).forEach(a=>a.cancel());v.hidden=true;v.style.transform='';CV=null;document.body.style.overflow='';$('#cvBody').innerHTML='';mv(appEl(),{opacity:.6,transform:'scale(.96)'})}}
   else{v.animate([{transform:`translateX(${dx}px)`},{transform:'none'}],{duration:SPR.dur,easing:SPR.ease});v.style.transform=''}};
  v.addEventListener('pointerup',end);v.addEventListener('pointercancel',end)})();
 /* sheet: drag down to dismiss */
@@ -2646,8 +2644,6 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 :root{--ios:cubic-bezier(.32,.72,0,1);--ios-out:cubic-bezier(.4,0,.2,1)}
 .ghost{will-change:transform,opacity;box-shadow:0 24px 50px rgba(0,0,0,.28)!important;backface-visibility:hidden}
 html.moving .panel,html.moving .tile,html.moving .trio>div,html.moving .wsum,html.moving .cvbar .pill,html.moving .cvacts button,html.moving nav.tabs,html.moving .seg{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html.moving .panel,html.moving .tile,html.moving .wsum{background-color:light-dark(rgba(255,255,255,.82),rgba(40,40,40,.82))}
-html.moving .cc::before{display:none}
 #cv,.app{backface-visibility:hidden}
 #cvActs button{white-space:nowrap;font-size:15px;padding-left:10px;padding-right:10px;flex:1 1 auto;min-width:0}#cvActs [data-act=cvEdit]{flex:0 0 auto;padding-left:16px;padding-right:16px}#cvActs .sq{flex:0 0 52px;padding:0}
 #cv.open{animation:none}
