@@ -422,12 +422,13 @@ const CH=/-dev(\/|$)/i.test(location.pathname)||/[?&]ch=dev\b/.test(location.sea
 const SK=k=>CH?k.replace(/^dompetku-/,'dompetku-dev-'):k;
 const LOC='en-ID';
 
-const APP_VER=70; // nomor build internal, dipakai untuk membandingkan versi
-const APP_NAME='0.4.3'; // nama versi yang tampil (ditentukan pemilik app)
-const VER_NAMES={31:'0.1.5.1',32:'0.1.5.2',33:'0.1.5.3',34:'0.1.6',35:'0.1.6.1',36:'0.1.7',37:'0.1.8',38:'0.1.8.1',39:'0.1.8.2',40:'0.1.8.3',41:'0.1.8.4',42:'0.1.9',43:'0.1.9.2',44:'0.2',45:'0.2.1',46:'0.2.2',47:'0.2.3',48:'0.2.3.1',49:'0.2.3.2',50:'0.2.4',51:'0.2.5',52:'0.2.6',53:'0.2.7',54:'0.2.7.1',55:'0.2.8',56:'0.2.8.1',57:'0.3',58:'0.3.1',59:'0.3.2',60:'0.3.4',61:'0.3.5',62:'0.3.5.1',63:'0.3.6',64:'0.3.7',65:'0.3.7.1',66:'0.4',67:'0.4.1',68:'0.4.2',69:'0.4.2.1',70:'0.4.3'}; // build → nama versi; build lama tampil sebagai angka
+const APP_VER=71; // nomor build internal, dipakai untuk membandingkan versi
+const APP_NAME='0.4.4'; // nama versi yang tampil (ditentukan pemilik app)
+const VER_NAMES={31:'0.1.5.1',32:'0.1.5.2',33:'0.1.5.3',34:'0.1.6',35:'0.1.6.1',36:'0.1.7',37:'0.1.8',38:'0.1.8.1',39:'0.1.8.2',40:'0.1.8.3',41:'0.1.8.4',42:'0.1.9',43:'0.1.9.2',44:'0.2',45:'0.2.1',46:'0.2.2',47:'0.2.3',48:'0.2.3.1',49:'0.2.3.2',50:'0.2.4',51:'0.2.5',52:'0.2.6',53:'0.2.7',54:'0.2.7.1',55:'0.2.8',56:'0.2.8.1',57:'0.3',58:'0.3.1',59:'0.3.2',60:'0.3.4',61:'0.3.5',62:'0.3.5.1',63:'0.3.6',64:'0.3.7',65:'0.3.7.1',66:'0.4',67:'0.4.1',68:'0.4.2',69:'0.4.2.1',70:'0.4.3',71:'0.4.4'}; // build → nama versi; build lama tampil sebagai angka
 const vName=b=>VER_NAMES[b]||String(b);
 // Catatan per versi. Tambahkan entri baru di paling atas setiap rilis, dan naikkan APP_VER.
-const WHATSNEW={"70":["New: a backup reminder on Home. Your data is only on this phone, so Nata tells you when the last backup file is too old. Change how often in Settings.", "Bills can now repeat every 2 weeks, every 3 months or every 6 months.", "Adjust balance can now correct an account without logging spending or income.", "Automatic logging shows when each app last sent something, has a connection test, and tells you on Home if it stops syncing.", "Shorter setup for automatic logging: one automation in Shortcuts for all your apps. Automations you already made keep working."],
+const WHATSNEW={"71":["New: automatic backup to your own Google Drive, once a day when you open Nata and something changed. The whole file is locked with a PIN. Turn it on in Settings.", "Drive backup needs the new Apps Script code. The steps are on the same screen, and your inbox address stays the same.", "Locked backups from Drive can be restored with Choose backup file. Saving a backup file yourself still works."],
+"70":["New: a backup reminder on Home. Your data is only on this phone, so Nata tells you when the last backup file is too old. Change how often in Settings.", "Bills can now repeat every 2 weeks, every 3 months or every 6 months.", "Adjust balance can now correct an account without logging spending or income.", "Automatic logging shows when each app last sent something, has a connection test, and tells you on Home if it stops syncing.", "Shorter setup for automatic logging: one automation in Shortcuts for all your apps. Automations you already made keep working."],
 "69":["Fixed: after you pay a card bill, new spending now moves to the next due date even if the statement day is off or the amounts differ by a few rupiah.", "The card shows each bill with its own due date. If one is still listed after you paid it, tap that it is already paid.", "Statement day is explained better: it is the last day on the bill, not the day the email arrives. It is filled in from the e-statement when the date is printed there."],
 "68":["New: Match the bank on a credit card. Enter what the bank says you owe, and the available limit if you like. Nata corrects the card without adding spending.", "Once you have paid a card bill, spending after it moves to the next due date. Add the card's statement day in Edit for an exact split.", "An installment or purchase that was already in the card's opening balance can be marked that way, so it counts as spending but not as debt twice.", "The balance field of a credit card is now called Opening balance, because that is what it is."],
 "67":["Credit card bills on Home now show in the Bills tab too, on their due date. They count toward that month's total.", "Until the bank's bill comes in, the amount is marked as an estimate: it is what the card owes so far.", "Fixed: a card no longer appears twice under Upcoming bills once its statement is in. Spending after the statement moves to the next due date."],
@@ -753,7 +754,7 @@ function rHome(p,list){
  const rec=`<div class="panel"><h2>Recent transactions <a href="#transaksi">All</a></h2>${list.length?sortTx(list.filter(t=>t.date<=t0)).slice(0,5).map(txRow).join(''):emptyBox('No transactions yet','addTx','Log transaction')}</div>`;
  const y=new Date().getFullYear();
  const rv=`<div class="panel" style="background:var(--band);color:#fff;border:0"><h2 style="color:#fff">Money Recap ${y}</h2><p style="margin:0 0 12px;color:#b9c4e4">A year in review: income, expenses, top categories and your thriftiest month. Can be saved as PDF.</p><button class="btn pri" data-act="review">See recap ${y}</button> <button class="btn" data-act="report">Export report</button></div>`;
- $('#homeGrid').innerHTML=smpPanel()+syncPanel()+inboxPanel()+payeesPanel()+waitPanel()+bkPanel()+rec+bills+pkPanel(list)+evPanel(true)+debtPanel()+owePanel()+catP+fc+goals+heat+nwP+rv;
+ $('#homeGrid').innerHTML=smpPanel()+syncPanel()+inboxPanel()+payeesPanel()+waitPanel()+gdPanel()+bkPanel()+rec+bills+pkPanel(list)+evPanel(true)+debtPanel()+owePanel()+catP+fc+goals+heat+nwP+rv;
 }
 function rTx(p,list){
  const exp=sum(list,'exp'),inc=sum(list,'inc');
@@ -1100,7 +1101,7 @@ function settingsForm(){const s=st();
  {k:'lock',t:'check',l:'Lock app with Face ID + PIN',show:()=>!DEMO}],
  extra:`<div class="xtra">${DEMO?'<button class="btn pri" data-act="sampleOff">Back to my data</button>':'<button class="btn pri" data-act="autoSet">Automatic logging (notifications & email)</button>'}<button class="btn" data-act="cats">Manage categories & subcategories</button><button class="btn" data-act="payees">Payee rules & transfer codes</button><button class="btn" data-act="report">Export report (PDF or Excel)</button><button class="btn" data-act="review">Annual Money Recap</button>
  ${DEMO?'<p class="sm mute" style="margin:6px 0 0">You are viewing sample data. Changes here are not saved. Backup, restore and automatic logging are available in your own data.</p>':`<p class="sm mute" style="margin:6px 0 0">Data is stored on this phone only. Back up regularly in case you change phones or the app gets deleted. The backup file also holds your settings, rules, automatic logging and PDF passwords.${BK.at?` <b>Last backup file: ${bkAgo()}.</b>`:''}</p>
- <button class="btn" data-act="file">Save backup file</button><button class="btn" data-act="export">Copy backup (JSON)</button>
+ <button class="btn pri" data-act="drive">Google Drive backup${GD.on?GD.why?' · needs attention':' · on':''}</button><button class="btn" data-act="file">Save backup file</button><button class="btn" data-act="export">Copy backup (JSON)</button>
  <textarea id="impTxt" rows="3" placeholder="Paste a JSON backup here to restore" aria-label="Backup data"></textarea>
  <label class="btn" style="text-align:center;cursor:pointer">Choose backup file…<input type="file" id="impFile" accept=".json,application/json" hidden></label><button class="btn" data-act="import">Restore from text above</button>
  <button class="btn" data-act="sample">View sample data</button><p class="sm mute" style="margin:0">Opens separately. Your own data is not changed.</p>
@@ -1175,7 +1176,7 @@ function bulk(kind){const ids=[...sel];if(kind==='all'){const p=period(off);txVi
 $('#selbar').addEventListener('click',e=>{const b=e.target.closest('[data-bulk]');if(b)bulk(b.dataset.bulk)});
 
 /* ---------- actions ---------- */
-let resetArm=0;const DEMO_OFF=new Set(['autoSet','file','fileNoPin','export','import','impNoPin','reset','sample','ics']);
+let resetArm=0;const DEMO_OFF=new Set(['autoSet','drive','file','fileNoPin','export','import','impNoPin','reset','sample','ics']);
 /* backup file: everything readable except the private parts (inbox address, token, PDF passwords, app lock), which go in j.sec, encrypted with a PIN.
    Automatic logging sits in j.auto, not in j.settings, so versions before 0.3.2 can't wipe their own inbox address when they restore this file */
 const dump=()=>{const j={app:'dompetku',kind:'backup',v:2,ver:APP_NAME,at:new Date().toISOString()};KINDS.forEach(k=>j[k]=Object.fromEntries(S[k]));const{main,auto,...rest}=j.settings;j.settings=rest;
@@ -1196,9 +1197,57 @@ function backupForm(){const o=secrets(),smp=F&&F.title==='Remove sample data';if
  closeForm();openForm({title:'Save backup file',saveLabel:'Create backup file',back:smp?smpForm:null,fields:[{k:'pin',t:'text',l:'Create a backup PIN (at least 8 characters)',ph:'Letters and numbers are safest'},{k:'pin2',t:'text',l:'Repeat PIN'}],
   extra:`<p class="sm mute" style="margin-top:12px">The file holds all your data, settings and rules. The PIN locks the private parts: <b>${esc(secList(o))}</b>. Don't use your ATM PIN, and remember this one, because it can't be recovered.</p><p class="sm mute">Transactions and accounts in the file are not locked, so keep it somewhere private, such as Files or iCloud Drive.</p><button type="button" class="btn wide" data-act="fileNoPin">Save without the private parts</button>`,
   onSave:async n=>{const pin=String(n.pin||'');if(pin.length<8)return'PIN needs at least 8 characters';if(pin!==String(n.pin2||''))return'PINs don\'t match';const j=dump();j.sec=await seal(o,pin);if(!await saveBackup(j))return'Backup not saved';toast('Backup file created')}});hidePins()}
+/* ---------- backup to Google Drive, through the user's own Apps Script ----------
+   GD={on,at,day,sum,why,since} sits outside the data, so it never travels in a backup. The key made from the PIN stays in IndexedDB and can't be exported.
+   The app can only add backups. There is no way to read them back with the token, because the token also sits in Shortcuts */
+let GD=lsJ('dompetku-drive'),gdBusy=false,gdTry=0;const setGD=p=>{GD={...GD,...p};lsJ('dompetku-drive',GD)};
+const gdStore=(mode,f)=>new Promise((ok,no)=>{const r=indexedDB.open(SK('dompetku-key'),1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onerror=()=>no(r.error);r.onsuccess=()=>{const db=r.result;try{const t=db.transaction('k',mode),q=f(t.objectStore('k'));t.oncomplete=()=>{db.close();ok(q.result)};t.onerror=t.onabort=()=>{db.close();no(t.error)}}catch(e){db.close();no(e)}}});
+const GDT={old:'Your Apps Script doesn\'t have Drive backup yet. Replace the code, then choose New version under Manage deployments.',get token(){return SYT.token},net:'Nata can\'t reach your Apps Script. Check the internet connection and the inbox address.',key:'The backup PIN is no longer on this phone. Create a new one.',drive:'Google Drive refused the file. Check that your Drive isn\'t full.',limit:'Too many backups in the last 24 hours. Try again tomorrow.',backup:'The backup is too large to send.'};
+const gdCall=async(url,o)=>{let j;try{j=await(await fetch(url,o)).json()}catch(e){throw'net'}if(!j||!j.ok)throw j&&GDT[j.error]?j.error:'net';return j};
+/* an old Apps Script would log a backup as an empty notification, so ask first. The high "since" keeps its answer empty */
+const gdCheck=async()=>{const A=AUTO();if(!A.url||!A.token)throw'net';const j=await gdCall(A.url+(A.url.includes('?')?'&':'?')+'token='+encodeURIComponent(A.token)+'&check=1&since=999999999',{cache:'no-store'});if(!j.bk)throw'old'};
+/* same data, same text, whatever order the fields were saved in */
+const gdSort=(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort((a,b)=>a[0]<b[0]?-1:1)):v;
+const gdKey=async pin=>{const salt=crypto.getRandomValues(new Uint8Array(16)),it=600000,k=await pwKey(pin,salt,it);await gdStore('readwrite',s=>s.put({k,salt:pb64(salt),it},'key'))};
+async function gdSend(auto){while(gdBusy&&!auto)await new Promise(f=>setTimeout(f,200));if(DEMO||gdBusy||!GD.on)return'';gdBusy=true;
+ try{const j=dump(),at=j.at,{lastSync,seen,...au}=j.auto||{},body={j,s:secrets()};
+  const sum=pb64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify({...body,j:{...j,at:0,auto:au}},gdSort))));
+  if(auto&&sum===GD.sum&&!GD.why){setGD({day:td()});return''}
+  await gdCheck();let k;try{k=await gdStore('readonly',s=>s.get('key'))}catch(e){}if(!k||!k.k)throw'key';
+  const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k.k,new TextEncoder().encode(JSON.stringify(body)));
+  const A=AUTO(),data=JSON.stringify({app:'dompetku',kind:'backup-locked',v:1,ver:APP_NAME,at,it:k.it,salt:k.salt,iv:pb64(iv),data:pb64(ct)});
+  const r=await gdCall(A.url,{method:'POST',body:JSON.stringify({token:A.token,nata:'backup',app:TESTAPP,ch:CH,data})});if(!r.file)throw'old';
+  const t=Date.parse(at);setGD({at:t,day:td(),sum,why:'',since:0});setBK({at:Math.max(BK.at||0,t),snooze:0});return''}
+ catch(e){const w=GDT[e]?e:'net';if(w!=='net'||navigator.onLine!==false)setGD({why:w,since:GD.why?GD.since:Date.now()});return w}finally{gdBusy=false;if(!F)render()}}
+/* once a day, when Nata is open and something changed. After a failure it waits 10 minutes */
+function gdAuto(){if(DEMO||!GD.on||GD.day===td()||!S.tx.size||navigator.onLine===false||Date.now()-gdTry<6e5)return;gdTry=Date.now();gdSend(true)}
+function gdPanel(){if(DEMO||!GD.on||!GD.why||(GD.why==='net'&&Date.now()-Math.max(GD.at||0,GD.since||0)<3*864e5))return'';
+ return `<div class="panel" id="gdP" style="grid-column:1/-1"><h2>Drive backup has stopped</h2><p class="mute" style="margin-top:0">${GDT[GD.why]}${GD.at?' Last backup '+whenT(GD.at)+'.':''}</p><button class="btn pri wide" data-act="drive">Check Drive backup</button></div>`}
+const GUIDE_GS=`<ol class="sm" style="padding-left:20px;line-height:1.6;margin:8px 0">
+ <li>Tap <b>Copy Apps Script code</b> below. The rest is easier on a laptop. If you send the code there, send it only to yourself, because it contains your token.</li>
+ <li>Open your inbox Google Sheet → <b>Extensions → Apps Script</b>. If you added your own bank addresses to SENDERS, note them first.</li>
+ <li>Delete the old code, paste the new one, then <b>Save</b>.</li>
+ <li><b>Deploy → Manage deployments</b> → pencil icon → Version: <b>New version</b> → <b>Deploy</b>. If Google asks for access, allow it.</li></ol>
+ <p class="sm mute" style="margin:0 0 8px">Don't choose New deployment, because that makes a new address. This way the address and your Shortcuts stay the same.</p><button type="button" class="btn wide" data-act="copyGs">Copy Apps Script code</button>`;
+const GD_PINS=[{k:'pin',t:'text',l:'Create a backup PIN (at least 8 characters)',ph:'Letters and numbers are safest'},{k:'pin2',t:'text',l:'Repeat PIN'}];
+const gdPin=n=>{const p=String(n.pin||'');return p.length<8?'PIN needs at least 8 characters':p!==String(n.pin2||'')?'PINs don\'t match':''};
+function driveForm(){const A=AUTO(),P=t=>`<p class="sm mute" style="margin:0">${t}</p>`,ready=A.url&&A.token;closeForm();
+ const upd=o=>`<details class="panel" style="padding:10px 14px"${o?' open':''}><summary><b>Update your Apps Script (one time)</b></summary>${GUIDE_GS}</details>`;
+ if(!ready)return openForm({title:'Google Drive backup',noSave:true,fields:[],extra:`<div class="xtra">${P('Nata sends backups to your Drive through your own Apps Script, the same one used for automatic logging. Set up the inbox address first. The code you copy there already includes Drive backup.')}<button class="btn pri" data-act="autoGuide">Set up the inbox address</button></div>`});
+ const pinTxt='The PIN locks the whole file, including transactions. Don\'t use your ATM PIN, and remember this one: without it nobody can open the backup, not even you.';
+ if(!GD.on)openForm({title:'Google Drive backup',saveLabel:'Turn on and back up now',fields:GD_PINS,extra:`<div class="xtra" style="margin-top:12px">${P(pinTxt)}${P('Once a day, when you open Nata and something changed, a locked copy goes to the folder <b>Nata Backup</b> in your Google Drive. Copies older than 30 days are removed, but the 10 newest always stay.')}${upd(true)}</div>`,
+  onSave:async n=>{const e=gdPin(n);if(e)return e;try{await gdCheck()}catch(x){return GDT[x]||GDT.net}
+   try{await gdKey(String(n.pin))}catch(x){return'This phone couldn\'t store the key. Try again'}setGD({on:true,sum:'',why:'',since:0});const w=await gdSend();if(w){setGD({on:false,why:''});return GDT[w]}toast('Backed up to Google Drive')}});
+ else openForm({title:'Google Drive backup',noSave:true,fields:[],extra:`<div class="xtra"><p id="gdOut" class="sm" role="status" style="margin:0">${gdLine()}</p><button class="btn pri" data-act="driveNow">Back up now</button><button class="btn" data-act="drivePin">Change PIN</button>${P('<b>To restore:</b> Settings → Choose backup file, then pick a file from the folder <b>Nata Backup</b>. If Google Drive isn\'t shown in Files, install the Google Drive app and turn it on there, or download the file from drive.google.com.')}${upd(GD.why==='old')}<button class="btn del" data-act="driveOff">Turn off Drive backup</button></div>`});
+ hidePins()}
+const gdLine=()=>GD.why?`<span style="color:var(--exp)">✕ ${GDT[GD.why]}</span>${GD.at?' Last backup '+whenT(GD.at)+'.':''}`:`✓ On. Last backup ${GD.at?whenT(GD.at):'not made yet'}.`;
+function drivePin(){closeForm();openForm({title:'Change backup PIN',saveLabel:'Save and back up now',back:driveForm,fields:GD_PINS,extra:'<p class="sm mute" style="margin-top:12px">New backups use the new PIN. Files already in Drive still open with the old one.</p>',
+ onSave:async n=>{const e=gdPin(n);if(e)return e;try{await gdKey(String(n.pin))}catch(x){return'This phone couldn\'t store the key. Try again'}const w=await gdSend();toast(w?'PIN changed, but the backup failed':'PIN changed and backed up')}});hidePins()}
 /* restore merges: records from the file win, anything that exists only on this phone stays */
 function importText(txt){let j;try{j=JSON.parse(txt)}catch(e){return toast('Invalid backup format')}
  if(j&&j.kind==='pdf-passwords'&&j.data)return pwRestoreAsk(j);
+ if(j&&j.kind==='backup-locked'&&j.data){closeForm();openForm({title:'Restore backup',saveLabel:'Restore everything',fields:[{k:'pin',t:'text',l:'Backup PIN'}],extra:`<p class="sm mute" style="margin-top:12px">Locked backup from Google Drive${Date.parse(j.at)?', made '+whenT(Date.parse(j.at)):''}. Use the PIN you had when it was made.</p>`,
+  onSave:async n=>{let o;try{o=await unseal(j,String(n.pin||''));if(!o.j||!KINDS.some(k=>o.j[k]))throw 0}catch(e){return'Wrong PIN or damaged file'}importData({...o.j,locked:1},o.s||null)}});return hidePins()}
  if(!j||typeof j!=='object'||!KINDS.some(k=>j[k]&&typeof j[k]==='object'))return toast('This isn\'t a Nata backup file');
  if(!j.sec)return importData(j,null);
  closeForm();openForm({title:'Restore backup',saveLabel:'Restore everything',fields:[{k:'pin',t:'text',l:'Backup PIN'}],
@@ -1217,7 +1266,7 @@ function importData(j,sec){let n=0,oldA=null,fm0=null;KINDS.forEach(k=>{const sr
  off=0;render();restoredSheet(n,j,sec,newLk);fetchRates();fetchInbox();setTimeout(()=>{try{processPdfs()}catch(e){}},400)}
 function restoredSheet(n,j,sec,newLk){const A=AUTO(),c=k=>Object.keys(j[k]||{}).length,ap=(A.apps||[]).length,pw=Object.keys(A.pdfPw||{}).length,ru=c('payees');
  const ok=[nOf(n,'record')+(c('tx')?', including '+nOf(c('tx'),'transaction'):''),['Settings',ru?nOf(ru,'payee rule'):'',c('rcodes')?nOf(c('rcodes'),'transfer code'):''].filter(Boolean).join(', '),ap?nOf(ap,'notification app')+' with keywords':'',A.url?'Inbox address and token':'',pw?nOf(pw,'PDF password'):'',newLk?'App lock, with your old PIN':''].filter(Boolean);
- const todo=[j.sec&&!sec?'The private parts were skipped. Restore the file again with its PIN, or enter the inbox address and PDF passwords yourself.':'',ap||A.url?'New phone: check Shortcuts → Automation. Add any missing notification automation again. Open the app under Automatic logging to copy its URL.':'',A.url?'Email reading keeps running in your Google account, so there is nothing to set up for it.':'',newLk?'If Face ID doesn\'t open the app, use your PIN, then turn the lock off and on in Settings.':''].filter(Boolean);
+ const todo=[j.sec&&!sec?'The private parts were skipped. Restore the file again with its PIN, or enter the inbox address and PDF passwords yourself.':'',ap||A.url?'New phone: check Shortcuts → Automation. Add any missing notification automation again. Open the app under Automatic logging to copy its URL.':'',A.url?'Email reading keeps running in your Google account, so there is nothing to set up for it.':'',j.locked&&!GD.on?'Google Drive backup is off on this phone. Turn it on again in Settings with a PIN.':'',newLk?'If Face ID doesn\'t open the app, use your PIN, then turn the lock off and on in Settings.':''].filter(Boolean);
  const li=l=>`<ul style="padding-left:20px;line-height:1.6;margin:0">${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
  closeForm();openForm({title:'Backup restored',noSave:true,fields:[],extra:`<h3 style="font-size:16px;margin:0 0 6px">On this phone now</h3>${li(ok)}${todo.length?`<h3 style="font-size:16px;margin:16px 0 6px">Good to know</h3>${li(todo)}`:''}`})}
 const ACT={addTx:()=>txForm(),addCard:()=>cardForm(),addBill:()=>billForm(),addBud:()=>budForm(),addGoal:()=>goalForm(),addAsset:()=>assetForm(),addCat:()=>catForm(),cats:catsSheet,
@@ -1229,7 +1278,8 @@ const ACT={addTx:()=>txForm(),addCard:()=>cardForm(),addBill:()=>billForm(),addB
  payeeFromTx:el=>{const t=S.tx.get(el.dataset.id);if(!t||!t.payee)return;closeForm();setTimeout(()=>payeeForm(null,{name:t.payee.name||'',acc:t.payee.acc||'',act:t.type==='trf'?'trf':'exp',to:t.to||'',cat:t.type==='exp'?t.cat:'other',pkn:t.remarks||'',again:true},t.id),60)},rpay:el=>{const t=S.tx.get(el.dataset.id);if(!t)return;const o={...t};const x={...t};delete x.rwait;delete x.pending;put('tx',x);toast((t.note||'Transactions')+' logged',()=>put('tx',o))},rskip:el=>delU('tx',el.dataset.id,'Skipped for this period'),addTxDay:el=>{const k=el.dataset.day2;closeForm();setTimeout(()=>txForm(null,{date:k}),60)},
  copyBud:()=>{const p=period(off),pp=period(off-1);let n=0;L('budgets').forEach(b=>{const a=bAmt(b,pp);if(a!==bAmt(b,p)){put('budgets',{...b,ovr:{...(b.ovr||{}),[p.s]:a}},true);n++}});render();toast(n?n+' budgets copied from last period':'Budgets already match last period')},
  sample:()=>sampleGo(true),sampleOff:()=>sampleGo(false),sampleDel:()=>{closeForm();setTimeout(smpForm,60)},
- file:backupForm,bkLater:()=>{const o=BK.snooze||0;setBK({snooze:Date.now()+3*864e5});render();toast('Reminder in 3 days',()=>{setBK({snooze:o});render()})},
+ file:backupForm,drive:driveForm,drivePin,driveOff:()=>{setGD({on:false,why:''});gdStore('readwrite',s=>s.delete('key')).catch(()=>{});closeForm();render();toast('Drive backup turned off. Files in Drive stay there')},
+ driveNow:async()=>{const o=$('#gdOut');if(!o||/^Backing/.test(o.textContent))return;o.textContent='Backing up…';await gdSend();const x=$('#gdOut');if(x)x.innerHTML=gdLine()},bkLater:()=>{const o=BK.snooze||0;setBK({snooze:Date.now()+3*864e5});render();toast('Reminder in 3 days',()=>{setBK({snooze:o});render()})},
  fileNoPin:async()=>{if(await saveBackup(dump())){closeForm();toast('Backup saved without the private parts')}},
  export:async()=>{const txt=JSON.stringify(dump());try{await navigator.clipboard.writeText(txt);toast(secList(secrets())?'Copied, without the private parts. Use Save backup file for everything':'Backup copied to clipboard')}catch(e){const ta=$('#impTxt');ta.value=txt;ta.select();toast('Copy the text in this box manually')}},
  import:()=>importText($('#impTxt').value),impNoPin:()=>F&&F.noPin&&F.noPin(),
@@ -1500,6 +1550,8 @@ var SENDERS = [
 ];
 var SKIP_SUBJECT = /promo|diskon|voucher|penawaran|newsletter|special offer|nikmati|undian|kode otp|one[- ]time password|verifikasi/i;
 var BANK_QUERY = 'in:anywhere newer_than:3d (' + SENDERS.map(function (s) { return 'from:' + s; }).join(' OR ') + ')';
+var BACKUP_FOLDER = 'Nata Backup'; // backup harian dari Nata, seluruh isinya terkunci PIN
+var BACKUP_DAYS = 30, BACKUP_KEEP = 10; // hapus yang lebih dari 30 hari, tapi 10 terbaru selalu disimpan
 var PDF_FOLDER = 'Dompetku PDF'; // PDF e-statement disimpan sementara di Drive (dihapus otomatis setelah 30 hari)
 
 function sheet_() { var ss = SpreadsheetApp.getActiveSpreadsheet(); return ss.getSheetByName('Inbox') || ss.insertSheet('Inbox'); }
@@ -1517,14 +1569,42 @@ function doPost(e) {
   var p = e.parameter || {}, d = {}, raw = (e.postData && e.postData.contents) || '';
   try { d = JSON.parse(raw) || {}; } catch (x) { d = {}; if (raw && !p.text && !p.body) d.text = String(raw); }
   if ((d.token || p.token) !== TOKEN) return out_({ ok: false, error: 'token' });
+  if (d.nata === 'backup') return backup_(d);
   var text = d.text || p.text || [d.title || p.title, d.subtitle, d.body || p.body].filter(function (v) { return v; }).join('\n');
   return out_({ ok: true, seq: add_(d.src || p.src || 'notif', d.app || p.app || '', text, d.at) });
+}
+
+// Folder backup dicatat lewat ID, jadi folder lain dengan nama yang sama tidak ikut terpakai
+function bkFolder_() {
+  var pr = PropertiesService.getScriptProperties(), id = pr.getProperty('BACKUP_ID');
+  if (id) { try { var f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (x) {} }
+  var n = DriveApp.createFolder(BACKUP_FOLDER); pr.setProperty('BACKUP_ID', n.getId()); return n;
+}
+// Menyimpan backup terkunci dari Nata. Script ini sengaja tidak punya cara untuk mengirim isi backup kembali.
+function backup_(d) {
+  var s = String(d.data || ''), j = null;
+  try { j = JSON.parse(s); } catch (x) {}
+  if (!j || j.kind !== 'backup-locked' || !j.data || s.length > 20000000) return out_({ ok: false, error: 'backup' });
+  var lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    var pre = d.ch === 'dev' ? 'nata-dev-backup-' : 'nata-backup-', now = new Date(), dir = bkFolder_(), all = [], it = dir.getFiles();
+    while (it.hasNext()) { var f = it.next(); if (f.getName().indexOf(pre) === 0) all.push({ f: f, t: f.getDateCreated().getTime() }); }
+    if (all.filter(function (x) { return now.getTime() - x.t < 864e5; }).length >= 20) return out_({ ok: false, error: 'limit' });
+    var name = pre + Utilities.formatDate(now, Session.getScriptTimeZone(), 'yyyy-MM-dd-HHmmss') + '.json';
+    dir.createFile(name, s, 'application/json');
+    try {
+      all.sort(function (a, b) { return b.t - a.t; }).slice(BACKUP_KEEP - 1).forEach(function (x) { if (now.getTime() - x.t > BACKUP_DAYS * 864e5) x.f.setTrashed(true); });
+    } catch (x) {}
+    return out_({ ok: true, file: name });
+  } catch (x) { return out_({ ok: false, error: 'drive' }); }
+  finally { lock.releaseLock(); }
 }
 
 // Dipanggil app Dompetku: ambil kiriman baru, atau ambil satu PDF e-statement
 function doGet(e) {
   var p = e.parameter || {};
   if (p.token !== TOKEN) return out_({ ok: false, error: 'token' });
+  if (p.check) return out_({ ok: true, bk: 1, items: [], last: Number(p.since) || 0 });
   if (p.pdf) {
     try {
       var f = DriveApp.getFileById(p.pdf), ok = false, par = f.getParents();
@@ -1693,7 +1773,7 @@ function autoSheet(){const A=AUTO();if(!A.token){const tk=b64(crypto.getRandomVa
  <p class="sm mute" style="margin:0">${A.lastSync?'Last synced '+whenT(A.lastSync):'Never synced'} · token <b>${esc(A.token)}</b></p>
  <button class="btn${A.url?'':' pri'}" data-act="autoGuide">Set up step by step</button>
  <div class="two"><button class="btn" data-act="autoNow">Fetch now</button><button class="btn" data-act="connTest">Test connection</button></div><p id="connOut" class="sm" role="status" style="margin:0"${SY.why&&A.on&&A.url?'>'+SYT[SY.why]:'>'}</p>
- <div class="two"><button class="btn" data-act="copyTok">Copy token</button><button class="btn" data-act="copyGs">Copy Apps Script code</button></div>
+ <div class="two"><button class="btn" data-act="copyTok">Copy token</button><button class="btn" data-act="copyGs">Copy Apps Script code</button></div><p class="sm mute" style="margin:-4px 0 0">The code also covers <button class="lnk sm" data-act="drive">Google Drive backup</button>.</p>
  ${appsHTML()}
  ${catatHTML()}
  ${keys.length?`<h3 style="font-size:17px;margin-top:6px">Source → account</h3><p class="sm mute" style="margin:-4px 0 0">Used when a notification or email doesn't show the card's last 4 digits (e.g. myBCA).</p>${keys.map(k=>`<label class="fld"><span class="lab">${esc(k)}</span><select data-mapkey="${esc(k)}">${[...accts(),...archOpt(A.map[k])].map(([v,l])=>`<option value="${esc(v)}" ${A.map[k]===v?'selected':''}>${esc(l)}</option>`).join('')}</select></label>${APP_SRC.test(k)?`<label class="fld" style="margin-left:14px"><span class="lab">${esc(k)}: when paid by card</span><select data-cardkey="${esc(k)}"><option value="">Ask first</option>${cards().filter(c=>c.kind==='credit'||c.kind==='debit'||c.kind==='paylater').map(c=>`<option value="${esc(c.id)}" ${(A.cardFor||{})[k]===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>`:''}`).join('')}`:''}
@@ -1708,7 +1788,7 @@ Object.assign(ACT,{autoSet:()=>{closeForm();autoSheet()},autoNow:()=>{const v=re
  ibRec,ibIgn:el=>{const i=S.inbox.get(el.dataset.id);if(i){put('inbox',{...i,status:'ignored',why:'Ignored'});toast('Ignored',()=>put('inbox',i))}},
  ibForce:el=>{const i=S.inbox.get(el.dataset.id);if(!i)return;closeForm();put('inbox',{...i,status:'queue',why:'Logged manually'},true);ibRec(el)}});
 document.addEventListener('change',e=>{const ck=e.target.dataset&&e.target.dataset.cardkey;if(ck){const A=AUTO();const cf={...(A.cardFor||{})};if(e.target.value)cf[ck]=e.target.value;else delete cf[ck];setAuto({cardFor:cf},true);reprocess(ck);render();toast(e.target.value?'Transactions '+ck+' paid by card → '+accName(e.target.value):'Transactions '+ck+' card payments will be asked first');return}const k=e.target.dataset&&e.target.dataset.mapkey;if(!k)return;const A=AUTO();const map={...A.map};if(e.target.value)map[k]=e.target.value;else delete map[k];setAuto({map,trust:{...(A.trust||{}),[k]:!!e.target.value}},true);reprocess(k);render();toast('Source '+k+' routed to '+(accName(e.target.value)||'no account'))});
-function startAuto(){fetchInbox();setInterval(()=>{if(!document.hidden)fetchInbox()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)fetchInbox()})}
+function startAuto(){fetchInbox();setTimeout(gdAuto,4000);setInterval(()=>{if(!document.hidden){fetchInbox();gdAuto()}},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)fetchInbox()})}
 
 /* ---------- wallet stack & card detail ---------- */
 let WT='credit',HIDE=false;try{WT=localStorage.getItem(SK('dompetku-wt'))||'credit';HIDE=localStorage.getItem(SK('dompetku-hide'))==='1'}catch(e){}
@@ -2459,7 +2539,7 @@ document.addEventListener('change',async e=>{if(e.target.id!=='pdfTest'||!e.targ
   const b=document.createElement('button');b.className='btn pri';b.style.marginTop='10px';b.dataset.act='pdfMake';b.textContent='Log as a bill';const w=document.createElement('label');w.className='fld';w.id='pdfDueW';w.innerHTML='<span class="lab">Due date</span><input type="date" id="pdfDue">';w.querySelector('input').value=r.due||'';out.after(w);w.after(b)}
  catch(err){out.textContent=err.locked?'PDF is locked. Enter the bank password above, tap Save password, then try again.':'Failed to read PDF: '+(err.message||err)}e.target.value=''});
 /* PDF passwords: encrypted backup with a PIN (PBKDF2 + AES-GCM, done on the phone) */
-const pb64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const pb64=u=>{u=new Uint8Array(u);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)},ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function pwKey(pin,salt,iterations=250000){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function pwEncrypt(obj,pin){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await pwKey(pin,salt),new TextEncoder().encode(JSON.stringify(obj)));return{app:'dompetku',kind:'pdf-passwords',v:1,salt:pb64(salt),iv:pb64(iv),data:pb64(ct)}}
 async function pwDecrypt(f,pin){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(f.iv)},await pwKey(pin,ub64(f.salt)),ub64(f.data));return JSON.parse(new TextDecoder().decode(pt))}
