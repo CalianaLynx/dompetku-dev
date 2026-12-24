@@ -422,12 +422,13 @@ const CH=/-dev(\/|$)/i.test(location.pathname)||/[?&]ch=dev\b/.test(location.sea
 const SK=k=>CH?k.replace(/^dompetku-/,'dompetku-dev-'):k;
 const LOC='en-ID';
 
-const APP_VER=67; // nomor build internal, dipakai untuk membandingkan versi
-const APP_NAME='0.4.1'; // nama versi yang tampil (ditentukan pemilik app)
-const VER_NAMES={31:'0.1.5.1',32:'0.1.5.2',33:'0.1.5.3',34:'0.1.6',35:'0.1.6.1',36:'0.1.7',37:'0.1.8',38:'0.1.8.1',39:'0.1.8.2',40:'0.1.8.3',41:'0.1.8.4',42:'0.1.9',43:'0.1.9.2',44:'0.2',45:'0.2.1',46:'0.2.2',47:'0.2.3',48:'0.2.3.1',49:'0.2.3.2',50:'0.2.4',51:'0.2.5',52:'0.2.6',53:'0.2.7',54:'0.2.7.1',55:'0.2.8',56:'0.2.8.1',57:'0.3',58:'0.3.1',59:'0.3.2',60:'0.3.4',61:'0.3.5',62:'0.3.5.1',63:'0.3.6',64:'0.3.7',65:'0.3.7.1',66:'0.4',67:'0.4.1'}; // build → nama versi; build lama tampil sebagai angka
+const APP_VER=68; // nomor build internal, dipakai untuk membandingkan versi
+const APP_NAME='0.4.2'; // nama versi yang tampil (ditentukan pemilik app)
+const VER_NAMES={31:'0.1.5.1',32:'0.1.5.2',33:'0.1.5.3',34:'0.1.6',35:'0.1.6.1',36:'0.1.7',37:'0.1.8',38:'0.1.8.1',39:'0.1.8.2',40:'0.1.8.3',41:'0.1.8.4',42:'0.1.9',43:'0.1.9.2',44:'0.2',45:'0.2.1',46:'0.2.2',47:'0.2.3',48:'0.2.3.1',49:'0.2.3.2',50:'0.2.4',51:'0.2.5',52:'0.2.6',53:'0.2.7',54:'0.2.7.1',55:'0.2.8',56:'0.2.8.1',57:'0.3',58:'0.3.1',59:'0.3.2',60:'0.3.4',61:'0.3.5',62:'0.3.5.1',63:'0.3.6',64:'0.3.7',65:'0.3.7.1',66:'0.4',67:'0.4.1',68:'0.4.2'}; // build → nama versi; build lama tampil sebagai angka
 const vName=b=>VER_NAMES[b]||String(b);
 // Catatan per versi. Tambahkan entri baru di paling atas setiap rilis, dan naikkan APP_VER.
-const WHATSNEW={"67":["Credit card bills on Home now show in the Bills tab too, on their due date. They count toward that month's total.", "Until the bank's bill comes in, the amount is marked as an estimate: it is what the card owes so far.", "Fixed: a card no longer appears twice under Upcoming bills once its statement is in. Spending after the statement moves to the next due date."],
+const WHATSNEW={"68":["New: Match the bank on a credit card. Enter what the bank says you owe, and the available limit if you like. Nata corrects the card without adding spending.", "Once you have paid a card bill, spending after it moves to the next due date. Add the card's statement day in Edit for an exact split.", "An installment or purchase that was already in the card's opening balance can be marked that way, so it counts as spending but not as debt twice.", "The balance field of a credit card is now called Opening balance, because that is what it is."],
+"67":["Credit card bills on Home now show in the Bills tab too, on their due date. They count toward that month's total.", "Until the bank's bill comes in, the amount is marked as an estimate: it is what the card owes so far.", "Fixed: a card no longer appears twice under Upcoming bills once its statement is in. Spending after the statement moves to the next due date."],
 "66":["Dompetku is now called Nata, from menata, to put things in order. The new logo comes from the kawung batik pattern.", "Your data, settings, Shortcuts and older backup files all keep working.", "The icon already on your Home Screen may keep the old name and logo. Don't delete it to change them: deleting it also deletes its data. Make a full backup in Settings first, add the app again from Safari, restore, check your data, and only then delete the old icon."],
 "65":["Your own categories can have a logo. Pick from 126 logos in Settings > Manage categories, or search in English or Indonesian. Recurring transactions, Awaiting confirmation and account totals show category logos too.","Fixed: Edit installment can be saved again.","Date and time fields no longer run past the edge of the screen on iPhone.","Limits, balances, goals, installments and other amounts now show thousands separators while you type.","Fixed: a message at the bottom no longer blocks the Save button.","Fixed: renaming an older account could make the e-statement check skip earlier transactions. Undoing a deleted category now brings its subcategories back.","Fixed: a foreign currency purchase turned into installments now keeps the right amount every month."],"64":["Home opens with how much is safe to spend per day, how much of your budget is used and whether you are going too fast. Spending, income and net sit together right below it.", "Budget puts categories you went over at the top. The line on each bar shows where your spending should be today.", "Log transaction shows a large amount first, and you can swipe through your most used categories. Quick log, Scan receipt and Split bill moved to the bottom.", "Activity gives each day its own card, with Today and Yesterday marked."],
 "63":["Home is shorter: the large card and its limit summary are gone. Your cards, balances and limits are all in Wallet."],
@@ -555,11 +556,12 @@ const budTotal=p=>topBuds().reduce((a,b)=>a+bAmt(b,p),0);
 const budUsed=list=>{const tb=topBuds();return list.reduce((a,t)=>a+(tb.some(b=>bCounts(b,t))?xp(t):0),0)};
 function byCat(l){const m={};l.forEach(t=>{if(t.type==='exp')m[t.cat]=(m[t.cat]||0)+xp(t)});return m}
 const spentFor=(id,cm)=>(cm[id]||0)+kids(id).reduce((a,k)=>a+(cm[k]||0),0);
+/* t.ob = already part of the card's opening balance: counts as spending, not as debt again */
 /* one pass over all transactions per data change -> balances + pending per account */
 let BAL=null;
 function balIdx(){const t0=td();if(BAL&&BAL.dv===DV&&BAL.t0===t0&&BAL.m===S.tx&&BAL.n===S.tx.size)return BAL;const v=new Map(),pe=new Map();
  for(const t of S.tx.values()){const a=+t.amt||0;if(t.pending||t.date>t0){if(!t.rwait&&t.acct&&t.type==='exp')pe.set(t.acct,(pe.get(t.acct)||0)+a);continue}
-  if(t.acct)v.set(t.acct,(v.get(t.acct)||0)+(t.type==='inc'?a:-a));if(t.type==='trf'&&t.to)v.set(t.to,(v.get(t.to)||0)+a)}
+  if(t.acct&&!t.ob)v.set(t.acct,(v.get(t.acct)||0)+(t.type==='inc'?a:-a));if(t.type==='trf'&&t.to)v.set(t.to,(v.get(t.to)||0)+a)}
  return BAL={dv:DV,t0,m:S.tx,n:S.tx.size,v,pe}}
 function acctVal(c){return (isLia(c)?-(+c.start||0):(+c.start||0))+(balIdx().v.get(c.id)||0)}
 const pendOf=c=>balIdx().pe.get(c.id)||0;
@@ -575,10 +577,18 @@ function billsIn(Y,M){const out=[],a=ymd(new Date(Y,M,1)),z=ymd(new Date(Y,M+1,0
 const billKey=(b,y,m)=>b.freq==='once'?'once':b.freq==='yearly'?String(y):y+'-'+pad(m+1);
 const isPaid=(b,k)=>(b.paid||[]).includes(k);
 const ended=b=>b.end&&b.end<td();
-/* credit cards without a statement yet: what the card owes so far, on its due date. A statement bill near that date takes its place; what it doesn't cover moves to the next due date */
-function cardEst(){return cardsAll().filter(c=>c.kind==='credit'&&+c.due&&acctVal(c)<0).map(c=>{const st=L('bills').filter(b=>b.card===c.id&&b.freq==='once'&&b.on&&!b.paused);let d=nextDay(+c.due);
- for(let i=0;i<3&&st.some(b=>Math.abs(dd(b.on,d))<15);i++){const x=pd(d),y=x.getFullYear(),m=x.getMonth()+1;d=ymd(new Date(y,m,Math.min(+c.due,dim(y,m))))}
- return{c,d,amt:rnd(-acctVal(c)-st.reduce((a,b)=>a+(isPaid(b,'once')?0:Math.max(0,(+b.amt||0)-(+b.paidAmt||0))),0))}}).filter(x=>x.amt>0)}
+/* what credit cards owe, on the due date it belongs to. A statement bill near that date takes its place. Without one: spending after the statement day (c.cut), or everything left once the bill was paid, belongs to the next due date */
+function cardEst(){const t0=td(),l=cardsAll().filter(c=>c.kind==='credit'&&+c.due&&acctVal(c)<0);if(!l.length)return[];
+ const next=(d,c)=>{const x=pd(d),y=x.getFullYear(),m=x.getMonth()+1;return ymd(new Date(y,m,Math.min(+c.due,dim(y,m))))};
+ const I=new Map(l.map(c=>{const st=L('bills').filter(b=>b.card===c.id&&b.freq==='once'&&b.on&&!b.paused);let d=nextDay(+c.due),mv=false;
+  for(let i=0;i<3&&st.some(b=>Math.abs(dd(b.on,d))<15);i++){d=next(d,c);mv=true}
+  let p='';if(+c.cut){const x=pd(d),y=x.getFullYear(),m=x.getMonth(),q=n=>ymd(new Date(y,n,Math.min(+c.cut,dim(y,n))));p=q(m)<d?q(m):q(m-1)}
+  return[c.id,{c,d,mv,p,from:addD(d,-18),new:0,paid:false,amt:rnd(-acctVal(c)-st.reduce((a,b)=>a+(isPaid(b,'once')?0:Math.max(0,(+b.amt||0)-(+b.paidAmt||0))),0))}]}));
+ for(const t of S.tx.values()){if(t.pending||t.date>t0)continue;const o=I.get(t.acct),q=t.type==='trf'&&I.get(t.to);if(o&&!t.ob&&t.type!=='inc'&&o.p&&t.date>o.p)o.new+=+t.amt||0;if(q&&t.date>=q.from)q.paid=true}
+ const out=[];for(const o of I.values()){if(!(o.amt>0))continue;let late=0;if(!o.mv)late=o.p?(o.p<=t0?Math.min(o.amt,rnd(o.new)):0):o.paid?o.amt:0;
+  if(o.amt-late>0)out.push({c:o.c,d:o.d,amt:rnd(o.amt-late)});if(late>0)out.push({c:o.c,d:next(o.d,o.c),amt:late})}
+ return out}
+const cardDue=c=>{const e=cardEst().find(x=>x.c.id===c.id);return e?e.d:nextDay(+c.due)};
 function upcoming(days){const out=[],n=new Date(),t=td();
  for(let i=-1;i<3;i++){const x=new Date(n.getFullYear(),n.getMonth()+i,1),Y=x.getFullYear(),M=x.getMonth();
   for(const b of S.bills.values()){if(b.paused)continue;const d=billDue(b,Y,M);if(!d)continue;const k=billKey(b,Y,M);if(isPaid(b,k))continue;const df=dd(d,t);if(df<=days)out.push({b,d,df,k,amt:billAmt(b,k)})}}
@@ -686,7 +696,7 @@ function prevSame(p){if(off!==0)return txIn(period(off-1));const pp=period(-1),c
 
 /* ---------- rows ---------- */
 function txRow(t){const c=t.type==='trf'?(CAT[t.cat]&&CAT[t.cat].t==='trf'?CAT[t.cat]:CAT.trf):cat(t.cat);const parts=[];if(t.type==='trf')parts.push((t.cat==='repay'||t.cat==='borrow')&&t.who?`${t.who} → ${accName(t.to)||'no account'}`:t.cat==='payback'&&t.who?`${accName(t.acct)||'no account'} → ${t.who}`:t.cat==='lend'?`${accName(t.acct)||'no account'} → ${t.split&&t.split[0]?t.split[0].n:'?'}`:`${accName(t.acct)||'?'} → ${accName(t.to)||'?'}`);else{parts.push(c.pn?c.pn+' › '+c.n:c.n);if(accName(t.acct))parts.push(accName(t.acct))}
- if(t.ev&&t.type==='exp'&&S.events.has(t.ev))parts.push(S.events.get(t.ev).name);if(t.lent&&t.type==='exp')parts.push('your share '+fm(xp(t)));if(t.ocur)parts.push(fmC(t.oamt,t.ocur));if(t.inst)parts.push('installment '+t.inst);{const pl=platOf(t),ac=S.cards.get(t.acct);if(pl&&t.type==='exp'&&ac&&walletPlat(ac)!==pl)parts.push('at '+pl)}if(t.rwait)parts.push('recurring · awaiting confirmation');else if(t.hold&&t.pending)parts.push('on hold · not counted yet');else if(t.autoSettled)parts.push('auto-confirmed · rechecked with the e-statement');if(t.via==='stmt')parts.push('from e-statement');else if(t.auto)parts.push(t.est?'automatic · estimated rate':'automatic');if(t.time)parts.push(hm(t.time));
+ if(t.ev&&t.type==='exp'&&S.events.has(t.ev))parts.push(S.events.get(t.ev).name);if(t.lent&&t.type==='exp')parts.push('your share '+fm(xp(t)));if(t.ocur)parts.push(fmC(t.oamt,t.ocur));if(t.inst)parts.push('installment '+t.inst);if(t.ob)parts.push('in opening balance');{const pl=platOf(t),ac=S.cards.get(t.acct);if(pl&&t.type==='exp'&&ac&&walletPlat(ac)!==pl)parts.push('at '+pl)}if(t.rwait)parts.push('recurring · awaiting confirmation');else if(t.hold&&t.pending)parts.push('on hold · not counted yet');else if(t.autoSettled)parts.push('auto-confirmed · rechecked with the e-statement');if(t.via==='stmt')parts.push('from e-statement');else if(t.auto)parts.push(t.est?'automatic · estimated rate':'automatic');if(t.time)parts.push(hm(t.time));
  const sign=t.type==='exp'?'−':t.type==='inc'?'+':'';const pend=t.rwait?'<span class="chip soon">Waiting</span>':t.pending?'<span class="chip soon">Pending</span>':t.date>td()?'<span class="chip">Scheduled</span>':'';
  return `<button class="row${sel.has(t.id)?' on':''}" data-tx="${esc(t.id)}">${sel.has(t.id)?dot(c.c,'✓'):catDot(t.type==='trf'?(CAT[t.cat]&&CAT[t.cat].t==='trf'?t.cat:'trf'):t.cat,c.c,ini(c.n))}<span class="grow1"><b>${esc(t.note||c.n)}</b><span>${esc(parts.join(' · '))}</span></span><span class="amt ${t.type==='inc'?'in-c':t.type==='trf'?'tr-c':''}">${sign}${fm(t.amt)}${pend?'<br>'+pend:''}</span></button>`}
 function dayKey(t){if(t.time)return t.time;if(!t.ts)return'';const d=new Date(t.ts);return ymd(d)===t.date?nowT(d):''}
@@ -787,7 +797,7 @@ function cardBg(c){const cl=/^#[0-9a-f]{6}$/i.test(c.color||'')?c.color:'#0b1f4b
  case 'photo':if(/^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(c.photo||''))return `linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.55)),url('${c.photo}') center/cover`;
  default:return `radial-gradient(circle at 100% 0,rgba(255,255,255,.12) 0 30%,transparent 31%),linear-gradient(135deg,${cl},color-mix(in srgb,${cl} 50%,#000))`}}
 function ccHTML(c){const v=acctVal(c),pe=pendOf(c);let mid,foot;
- if(c.kind==='credit'){const owed=Math.max(0,-v),li=limInfo(c),lim=li.lim;mid=`<div><div class="k">Available limit${li.shared?' (shared)':''}</div><div class="v">${lim?fm(li.rem):'—'}</div>${lim?`<div class="lim"><i style="width:${Math.min(100,li.used/lim*100)}%"></i></div>`:''}</div>`;foot=`<span>Bill ${fm(owed,1)}${pe?' · pending/installment '+fm(pe,1):''}</span><span>${+c.due?'Due '+fD(nextDay(+c.due)):''}</span>`}
+ if(c.kind==='credit'){const owed=Math.max(0,-v),li=limInfo(c),lim=li.lim;mid=`<div><div class="k">Available limit${li.shared?' (shared)':''}</div><div class="v">${lim?fm(li.rem):'—'}</div>${lim?`<div class="lim"><i style="width:${Math.min(100,li.used/lim*100)}%"></i></div>`:''}</div>`;foot=`<span>Bill ${fm(owed,1)}${pe?' · pending/installment '+fm(pe,1):''}</span><span>${+c.due?'Due '+fD(cardDue(c)):''}</span>`}
  else if(c.kind==='loan'){mid=`<div><div class="k">Loan balance</div><div class="v">${fm(Math.max(0,-v))}</div></div>`;foot=`<span>${+c.due?'Pay monthly on day '+(+c.due):''}</span>`}
  else{mid=`<div><div class="k">Balance</div><div class="v">${fm(v)}</div></div>`;foot=`<span>${pe?'Pending '+fm(pe,1):esc(KIND_C[c.kind]||'')}</span>`}
  return `<button class="cc${c.design==='photo'?' ph':''}" style="background:${cardBg(c)}" data-card="${esc(c.id)}"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><div class="k">${esc(c.bank||KIND_C[c.kind]||'')}</div><div class="n">${esc(c.name)}</div></div>${c.kind==='credit'||c.kind==='debit'?'<span class="chipw"></span>':''}</div><div>${mid}</div><div class="f">${foot}${c.last4?`<span>•••• ${esc(c.last4)}</span>`:''}</div></button>`}
@@ -812,7 +822,7 @@ function rBill(){
  const lead=(x.getDay()+6)%7,dm=dim(Y,M);let cal='Mon Tue Wed Thu Fri Sat Sun'.split(' ').map(d=>`<b>${d}</b>`).join('')+'<div class="x"></div>'.repeat(lead);
  for(let d=1;d<=dm;d++){const k=ymd(new Date(Y,M,d));const bs=act.filter(o=>o.d===k);cal+=`<div class="${k===t0?'td':''}">${d}<span class="ds">${bs.map(o=>`<i style="background:${isPaid(o.b,o.k)?'var(--grow)':esc(cat(o.b.cat).c)}"></i>`).join('')}${ce.filter(o=>o.d===k).map(o=>`<i style="background:${esc(o.c.color||'#0b1f4b')}"></i>`).join('')}</span></div>`}
  const rowB=o=>{const p=isPaid(o.b,o.k),df=dd(o.d,t0);return `<div class="row">${dot(cat(o.b.cat).c,pd(o.d).getDate())}<button class="grow1" style="border:0;background:none;text-align:start;padding:0" data-bill="${esc(o.b.id)}" data-bk="${esc(o.k)}"><b>${esc(o.b.name)}</b><span>${fm(o.amt)}${o.b.freq==='yearly'?' · yearly':o.b.freq==='once'?' · once':''}${o.ch?' · changed this time':''}${o.b.acct?' · '+esc(accName(o.b.acct)):''}${o.b.end?' · until '+fD(o.b.end,{month:'short',year:'numeric'}):''}</span></button>${p?`<button class="chip ok" style="border:0;min-height:36px" data-unpay="${esc(o.b.id)}|${o.k}">✓ Paid</button>`:`<span class="payc">${status(df)}<button class="pay" data-pay="${esc(o.b.id)}|${o.k}">Pay</button></span>`}</div>`};
- const rowC=o=>`<div class="row">${dot(o.c.color||'#0b1f4b',pd(o.d).getDate())}<button class="grow1" style="border:0;background:none;text-align:start;padding:0" data-card="${esc(o.c.id)}"><b>${esc(o.c.name)} bill</b><span>${fm(o.amt)} · estimate</span></button><span class="payc">${status(dd(o.d,t0))}<button class="pay" data-act="payCard" data-id="${esc(o.c.id)}">Pay</button></span></div>`;
+ const rowC=o=>`<div class="row">${dot(o.c.color||'#0b1f4b',pd(o.d).getDate())}<button class="grow1" style="border:0;background:none;text-align:start;padding:0" data-card="${esc(o.c.id)}"><b>${esc(o.c.name)} bill</b><span>${fm(o.amt)} · estimate</span></button><span class="payc">${status(dd(o.d,t0))}<button class="pay" data-act="payCard" data-id="${esc(o.c.id)}" data-k="${o.d}">Pay</button></span></div>`;
  const rows=[...act.map(o=>[o.d,rowB(o)]),...ce.map(o=>[o.d,rowC(o)])].sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0).map(x=>x[1]).join('')+(ce.length?'<p class="sm mute" style="margin:12px 0 0">Estimate = what the card owes so far. The bank\'s amount replaces it when the bill comes in.</p>':'');
  const pz=L('bills').filter(b=>(b.paused||(b.pzTo&&b.pzTo>t0))&&!ended(b)),en=L('bills').filter(ended);
  const mini=(b,lab)=>`<button class="row" data-bill="${esc(b.id)}">${dot('#7a8399',ini(b.name))}<span class="grow1"><b>${esc(b.name)}</b><span>${fm(b.amt)}</span></span><span class="chip">${lab}</span></button>`;
@@ -860,7 +870,7 @@ function mType(el,e){const key=e&&((e.data||'').length===1||/^delete/.test(e.inp
 /* an archived account that this record already uses stays in its list, so saving never clears it */
 function optsOf(f,v){let o=typeof f.o==='function'?f.o(v):f.o;const w=F&&F.val&&F.val[f.k];if(w&&w!=='')for(const id of Array.isArray(w)?w:[w]){const x=S.cards.has(id)&&!o.some(y=>y[0]===id)?archOpt(id):[];if(x.length)o=[...o,...x]}return o}
 function fieldHTML(f,v){const val=v[f.k]??f.d??'';const lab=typeof f.l==='function'?f.l(v):(f.l||'');let inner;
- if(f.t==='check')return `<label class="fld chk" data-k="${f.k}"><input type="checkbox" id="f_${f.k}" ${val?'checked':''}> ${esc(lab)}</label>`;
+ if(f.t==='check')return `<label class="fld chk" data-k="${f.k}"><input type="checkbox" id="f_${f.k}" ${val?'checked':''}> ${esc(lab)}</label>${f.hint?`<p class="hint" data-h="${f.k}">${esc(f.hint)}</p>`:''}`;
  if(f.t==='seg')inner=`<div class="seg">${optsOf(f,v).map(([a,b])=>`<label><input type="radio" name="f_${f.k}" value="${esc(a)}" ${String(val)===String(a)?'checked':''}><span>${esc(b)}</span></label>`).join('')}</div>`;
  else if(f.t==='sel'){const o=optsOf(f,v);inner=`<select id="f_${f.k}" aria-labelledby="l_${f.k}" data-sig="${esc(o.map(x=>x[0]).join('|'))}">${o.map(([a,b])=>`<option value="${esc(a)}" ${String(val)===String(a)?'selected':''}>${esc(b)}</option>`).join('')}</select>`}
  else if(f.t==='color'){const cust=val&&!COLORS.includes(val);inner=`<div class="sw">${COLORS.map(c=>`<label><input type="radio" name="f_${f.k}" value="${c}" ${val===c?'checked':''} aria-label="Color ${c}"><span style="background:${c}"></span></label>`).join('')}<label class="swc" title="Other colors"><input type="radio" name="f_${f.k}" value="custom" ${cust?'checked':''} aria-label="Other colors"><span style="background:${cust?esc(val):'conic-gradient(#e3001b,#f2a900,#03ac0e,#00aed6,#4c3494,#e3001b)'}"></span><input type="color" id="f_${f.k}_c" value="${esc(cust?val:'#3a6ea5')}" aria-label="Pick your own color"></label></div>`}
@@ -926,13 +936,14 @@ function txForm(t,pre){if(t&&t.cat==='lend')return lendForm(t);if(t&&t.cat==='re
  {more:1,k:'sp',t:'text',l:'Split with friends',ph:'e.g. Budi, Ani',show:v=>v.type==='exp'&&!(+v.inst>1)&&!(t&&t.grp),hint:'Separate names with commas.'},
  {more:1,k:'spme',t:'check',l:'I pay a share too',show:v=>v.type==='exp'&&!!v.sp&&!(+v.inst>1)&&!(t&&t.grp)},
  {more:1,k:'ev',t:'sel',l:'Event budget',o:()=>[['','None'],...evSort().map(e=>[e.id,e.name])],show:v=>v.type==='exp'&&S.events.size>0},
+ {more:1,k:'ob',t:'check',l:'Already in the card\'s opening balance',show:v=>!!t&&v.type==='exp'&&isCredit(v.acct)&&v.date<=td(),hint:'Counts as spending, but isn\'t added to what the card owes again.',hs:v=>!!t&&v.type==='exp'&&isCredit(v.acct)&&v.date<=td()},
  {more:1,k:'pending',t:'check',l:'Still pending (not on the statement yet)'}],
  moreOpen:!!sb||v.cur!==base||!!(pre&&pre.date&&pre.date!==td()),
  after:(v,id)=>{if(id==='f_time')tEd=true;if(id==='f_ev')evEd=true;if(id==='f_date'&&!t&&!evEd&&v.date){const el=$('#f_ev');if(el){el.value=evAuto(v.date);v.ev=el.value}}if(id==='f_cat')catEd=true;
   if(id==='f_type'&&!t&&!catEd&&LU.cat[v.type]){const el=$('#f_cat');if(el){el.value=LU.cat[v.type];v.cat=el.value}}
   catChips(v,LU.top[v.type]);const sm=$('#fmSum');if(sm)sm.textContent=[v.date===td()?'Today':v.date===addD(td(),-1)?'Yesterday':v.date?fD(v.date):'',v.time,v.cur,+v.inst>1?v.inst+' months':'',v.rep?(REPS.find(x=>x[0]===v.rep)||[])[1]:'',v.type==='exp'&&v.sp?'split':'',v.type==='exp'&&v.ev&&S.events.has(v.ev)?S.events.get(v.ev).name:'',v.pending?'pending':''].filter(Boolean).join(' · ');if(id==='f_date'&&!t&&!tEd){const el=$('#f_time');if(el)el.value=v.date===dt0?hm(tm0):v.date===td()?hm(nowT()):''}const sh=document.querySelector('#shBody [data-h="sp"]');if(sh){const c=sbLive(sb,v);sh.textContent=c?sbHint(sb,c):splitHint(v,base)}if(id==='f_cur'&&v.cur!==base){const r=rateFor(v.cur);if(r)$('#f_rate').value=String(+r.toPrecision(6));else{fetchRates().then(()=>{const r2=rateFor(v.cur);if(r2&&$('#f_rate')&&!$('#f_rate').value)$('#f_rate').value=String(+r2.toPrecision(6))})}}},
  onSave:n=>{if(!(n.amt>0))return'Enter the amount first';if(n.type==='trf'&&(!n.acct||!n.to||n.acct===n.to))return'Choose two different accounts';if(!n.date)n.date=td();
-  const x={...(t||{}),type:n.type,cat:n.type==='trf'?(!isPk(n.to)&&n.cat&&n.cat!=='trf'&&CAT[n.cat]&&CAT[n.cat].t==='trf'?n.cat:trfCat(n.to)):n.cat,acct:n.acct,date:n.date,note:n.note,pending:n.pending};if(n.time){if(tEd){if(n.time!==hm(x.time)){x.time=n.time;x.tk='u'}}else if(!t){x.time=tDef||!tm0?nowT():tm0;x.tk=tm0?tk0:'m'}}else{delete x.tk;if(t&&t.time===undefined)delete x.time;else x.time=''}if(!n.pending)delete x.rwait;if(t&&t.askPayee&&(n.type!==t.type||n.cat!==t.cat))delete x.askPayee;if(n.type==='trf')x.to=n.to;else delete x.to;
+  const x={...(t||{}),type:n.type,cat:n.type==='trf'?(!isPk(n.to)&&n.cat&&n.cat!=='trf'&&CAT[n.cat]&&CAT[n.cat].t==='trf'?n.cat:trfCat(n.to)):n.cat,acct:n.acct,date:n.date,note:n.note,pending:n.pending};if(n.time){if(tEd){if(n.time!==hm(x.time)){x.time=n.time;x.tk='u'}}else if(!t){x.time=tDef||!tm0?nowT():tm0;x.tk=tm0?tk0:'m'}}else{delete x.tk;if(t&&t.time===undefined)delete x.time;else x.time=''}if(!n.pending)delete x.rwait;if(t&&n.ob&&n.type==='exp'&&isCredit(n.acct)&&n.date<=td())x.ob=true;else delete x.ob;if(t&&t.askPayee&&(n.type!==t.type||n.cat!==t.cat))delete x.askPayee;if(n.type==='trf')x.to=n.to;else delete x.to;
   if(n.type!=='exp'){delete x.ev;delete x.evA}else if((n.ev||'')!==(x.ev||'')||(!t&&S.events.size)){x.ev=n.ev||'';if(!t&&!evEd&&n.ev)x.evA=true;else delete x.evA}
   if(n.cur&&n.cur!==base){if(!(n.rate>0))return'Enter the rate first';x.oamt=n.amt;x.ocur=n.cur;x.rate=n.rate;x.amt=rnd(n.amt*n.rate)}else{x.amt=n.amt;delete x.oamt;delete x.ocur;delete x.rate}
   if(!(t&&t.grp)){delete x.split;delete x.lent;delete x.spq;delete x.spme;delete x.sbill}const sc=!(t&&t.grp)&&sbLive(sb,n);if(sc){x.sbill=sb;if(sc.l.length){const k=x.amt/n.amt;x.split=sc.l.map(y=>({n:y.n,a:rnd(y.a*k)}));x.lent=Math.min(x.amt,rnd(x.split.reduce((a,y)=>a+y.a,0)));x.spq=n.sp;x.spme=true}}else if(n.type==='exp'&&n.sp&&!(+n.inst>1)&&!(t&&t.grp)){const r=parseSplit(n.sp,n.amt,n.spme);if(r.err)return r.err;const k=x.amt/n.amt;if(r.l.length){x.split=r.l.map(y=>({n:y.n,a:rnd(y.a*k)}));x.lent=Math.min(x.amt,rnd(x.split.reduce((a,y)=>a+y.a,0)));x.spq=n.sp;x.spme=n.spme}}
@@ -954,16 +965,17 @@ function cardForm(c){const v=c?{...c}:{kind:'debit',design:'grad',color:COLORS[S
  {k:'name',t:'text',l:'Name',ph:'e.g. Main BCA'},
  {k:'kind',t:'sel',l:'Type',o:Object.entries(KIND_C)},
  {k:'bank',t:'text',l:'Bank / issuer',ph:'Optional'},
- {k:'start',t:'money',neg:1,l:v=>v.kind==='credit'?'Current statement balance':v.kind==='loan'?'Current loan balance':'Current balance'},
+ {k:'start',t:'money',neg:1,l:v=>v.kind==='credit'?(c?'Opening balance (owed before your first entry)':'Owed now'):v.kind==='loan'?'Current loan balance':'Current balance'},
  {k:'lgroup',t:'sel',l:'Limit',o:()=>lgOpts(c),show:v=>v.kind==='credit'&&lgOpts(c).length>1,hint:'Choose "Share with" if this card shares one limit with another card from the same bank, e.g. BCA Visa and BCA Mastercard.'},
  {k:'limit',t:'money',l:()=>c&&cardsAll().some(x=>x.id!==c.id&&x.kind==='credit'&&lgRoot(x)===c.id)?'Shared limit':'Card limit',show:v=>v.kind==='credit'&&!v.lgroup},
  {k:'due',t:'num',l:'Due day (1–31)',show:v=>v.kind==='credit'||v.kind==='loan'},
+ {k:'cut',t:'num',l:'Statement day (1–31, optional)',show:v=>v.kind==='credit',hint:'The day the bank closes the bill. Spending after it goes to the next due date.',hs:v=>v.kind==='credit'},
  {k:'last4',t:'text',l:'Last 4 digits',max:4,im:'numeric',ph:'Optional',show:v=>v.kind==='credit'||v.kind==='debit'},
  {k:'design',t:'seg',l:'Card style',o:[['grad','Gradient'],['lines','Lines'],['orb','Circles'],['solid','Plain'],['photo','Photo']]},
  {k:'color',t:'color',l:'Color',show:v=>v.design!=='photo'},
  {k:'photo',t:'photo',l:'Card photo',show:v=>v.design==='photo',hint:'Photos are stored on this phone only. Cover the card number & CVV before taking the photo.'}],
- extra:c?`<p class="sm mute" style="margin-top:14px">The balance is the number above plus every transaction on this account.</p><button class="btn wide" data-act="cardTx" data-id="${esc(c.id)}">View this card's transactions</button><button class="btn wide" style="margin-top:10px" data-act="${c.arch?'unarch':'arch'}" data-id="${esc(c.id)}">${c.arch?'Bring back from archive':'Archive this account'}</button>`:'',
- onSave:n=>{if(n.kind!=='credit'||n.lgroup===(c&&c.id))n.lgroup='';if(n.lgroup&&c&&cardsAll().some(x=>x.id!==c.id&&x.lgroup===c.id)){cardsAll().filter(x=>x.lgroup===c.id).forEach(x=>put('cards',{...x,lgroup:n.lgroup},true))}if(!n.name)return'Give it a name first';if(n.design==='photo'&&!n.photo)return'Choose a photo first';if(n.design!=='photo')n.photo='';if(!c||(+c.start||0)!==(+n.start||0))n.startAt=td();n.due=Math.min(31,Math.max(0,Math.round(n.due)||0));put('cards',{...(c||{}),...n,id:c?.id||gid(),order:c?.order??S.cards.size})},
+ extra:c?`<p class="sm mute" style="margin-top:14px">The balance is the number above plus every transaction on this account.${c.kind==='credit'?' To correct what you owe today, use Match the bank on the card instead.':''}</p><button class="btn wide" data-act="cardTx" data-id="${esc(c.id)}">View this card's transactions</button><button class="btn wide" style="margin-top:10px" data-act="${c.arch?'unarch':'arch'}" data-id="${esc(c.id)}">${c.arch?'Bring back from archive':'Archive this account'}</button>`:'',
+ onSave:n=>{if(n.kind!=='credit'||n.lgroup===(c&&c.id))n.lgroup='';if(n.lgroup&&c&&cardsAll().some(x=>x.id!==c.id&&x.lgroup===c.id)){cardsAll().filter(x=>x.lgroup===c.id).forEach(x=>put('cards',{...x,lgroup:n.lgroup},true))}if(!n.name)return'Give it a name first';if(n.design==='photo'&&!n.photo)return'Choose a photo first';if(n.design!=='photo')n.photo='';if(!c||(+c.start||0)!==(+n.start||0))n.startAt=td();n.due=Math.min(31,Math.max(0,Math.round(n.due)||0));n.cut=n.kind==='credit'&&n.cut>0?Math.min(31,Math.round(n.cut)||1):'';put('cards',{...(c||{}),...n,id:c?.id||gid(),order:c?.order??S.cards.size})},
  onDel:c&&(()=>delU('cards',c.id,'Card deleted'))})}
 
 function archForm(c){const v=acctVal(c),nb=[...L('bills'),...L('recur')].filter(x=>!x.paused&&!ended(x)&&[x.acct,x.to,x.card].includes(c.id)).length;closeForm();
@@ -1648,12 +1660,12 @@ function renderCV(){const c=S.cards.get(CV);if(!c){closeCV();return}unname();
  const sign=t=>(t.type==='inc'&&t.acct===c.id)||(t.type==='trf'&&t.to===c.id)?1:-1;
  if(c.kind==='credit'){const li=limInfo(c),lim=li.lim,owed=Math.max(0,-v);const inst=mine.filter(t=>t.grp&&t.date>t0&&t.acct===c.id).reduce((a,t)=>a+(+t.amt||0),0);const pend=mine.filter(t=>t.pending&&t.acct===c.id&&!(t.grp&&t.date>t0)).reduce((a,t)=>a+(+t.amt||0),0);const charges=owed+pend,others=Math.max(0,li.others),adj=+c.limAdj||0,used=charges+inst+others+adj;
   const st=cvStmt(c);let stH='';
-  if(st){const pd_=isPaid(st,'once');stH=`<div class="tile wide"><div><span class="mute sm">Statement bill</span><b class="${pd_?'in-c':''}">${fm(st.amt)}</b></div><div style="text-align:end"><b style="font-size:16px">Due ${fD(st.on)}</b><br>${pd_?'<span class="chip ok">Paid off</span>':(+st.paidAmt?'<span class="chip">Paid '+fm(st.paidAmt,1)+'</span> ':'')+status(dd(st.on,t0))}</div></div>`}
-  else if(+c.due){const nd=nextDay(+c.due);stH=`<div class="tile wide"><div><span class="mute sm">Current bill</span><b>${fm(owed)}</b></div><div style="text-align:end"><b style="font-size:16px">Due ${fD(nd)}</b><br>${owed?status(dd(nd,t0)):'<span class="chip ok">Paid off</span>'}</div></div>`}
+  if(st&&(st.on>=t0||!isPaid(st,'once'))){const pd_=isPaid(st,'once');stH=`<div class="tile wide"><div><span class="mute sm">Statement bill</span><b class="${pd_?'in-c':''}">${fm(st.amt)}</b></div><div style="text-align:end"><b style="font-size:16px">Due ${fD(st.on)}</b><br>${pd_?'<span class="chip ok">Paid off</span>':(+st.paidAmt?'<span class="chip">Paid '+fm(st.paidAmt,1)+'</span> ':'')+status(dd(st.on,t0))}</div></div>`}
+  else if(+c.due){const nd=cardDue(c);stH=`<div class="tile wide"><div><span class="mute sm">Current bill</span><b>${fm(owed)}</b></div><div style="text-align:end"><b style="font-size:16px">Due ${fD(nd)}</b><br>${owed?status(dd(nd,t0)):'<span class="chip ok">Paid off</span>'}</div></div>`}
   top=`<div class="panel cvsum"><span class="mute">Available limit${li.shared?' (shared)':''}</span><div class="cvbig"><span class="num">${lim?fm(lim-used):'—'}</span>${lim?`<span class="chip">${Math.round(used/lim*100)}% used</span>`:''}</div>
   ${lim?`<div class="segbar"><i style="width:${Math.min(100,charges/lim*100)}%;background:var(--ink)"></i><i style="width:${Math.min(100,inst/lim*100)}%;background:#c08a2e"></i>${others?`<i style="width:${Math.min(100,others/lim*100)}%;background:var(--mute)"></i>`:''}${adj>0?`<i style="width:${Math.min(100,adj/lim*100)}%;background:repeating-linear-gradient(135deg,var(--mute) 0 3px,transparent 3px 6px)"></i>`:''}</div><div class="tl" style="font-size:14px"><span><b>${fm(used)}</b> used</span><span>from <b>${fm(lim)}</b></span></div>${adj?`<button class="lnk sm" data-act="cvLim" style="margin-top:4px">Includes limit correction ${adj>0?'+':'−'}${fm(Math.abs(adj))} · edit</button>`:''}`:''}
   <div class="tiles"><div class="tile"><i class="lg" style="background:var(--ink)"></i><span class="mute sm">Transactions</span><b>${fm(charges)}</b></div><div class="tile"><i class="lg" style="background:#c08a2e"></i><span class="mute sm">Installments</span><b>${fm(inst)}</b></div>${li.shared?`<div class="tile wide"><div><span class="mute sm"><i class="lg" style="display:inline-block;width:18px;height:6px;border-radius:6px;background:var(--mute);margin:0 6px 2px 0"></i>Used by other cards</span><b>${fm(others)}</b></div><div style="text-align:end" class="sm mute">Shared limit with<br>${li.mem.filter(x=>x.id!==c.id).map(x=>esc(x.name)).join(', ')}</div></div>`:''}${stH}</div></div>`;
-  $('#cvActs').innerHTML=`<button class="go" data-act="cvPay">${st&&!isPaid(st,'once')?'Pay bill':'Pay card'}</button><button data-act="cvLim">Limit correction</button><button data-act="cvEdit">Edit</button><button class="sq" data-act="cvAdd" aria-label="Add transaction">+</button>`}
+  $('#cvActs').innerHTML=`<button class="go" data-act="cvPay">${st&&!isPaid(st,'once')?'Pay bill':'Pay card'}</button><button data-act="cvMatch">Match the bank</button><button data-act="cvEdit">Edit</button><button class="sq" data-act="cvAdd" aria-label="Add transaction">+</button>`}
  else{const ml=mine.filter(t=>t.date>=ms&&t.date<=me&&!t.pending);const inn=ml.reduce((a,t)=>a+(sign(t)>0?+t.amt:0),0),out=ml.reduce((a,t)=>a+(sign(t)<0?+t.amt:0),0);const mo=x.toLocaleDateString(LOC,{month:'short'});
   top=`<div class="panel cvsum"><span class="mute">${c.kind==='loan'?'Loan balance':'Balance'}</span><div class="cvbig"><span class="num">${fm(c.kind==='loan'?Math.max(0,-v):v)}</span></div><div class="tiles"><div class="tile"><i class="lg" style="background:var(--grow)"></i><span class="mute sm">In ${mo}</span><b class="in-c" style="--n:${fm(inn).length}">${fm(inn)}</b></div><div class="tile"><i class="lg" style="background:var(--acc)"></i><span class="mute sm">Out ${mo}</span><b style="--n:${fm(out).length}">${fm(out)}</b></div></div></div>`;
   $('#cvActs').innerHTML=`<button class="go" data-act="cvPay">Transfer</button><button data-act="cvAdj">Adjust balance</button><button class="sq" data-act="cvAdd" aria-label="Add transaction">+</button>`}
@@ -1827,7 +1839,7 @@ Object.assign(ACT,{
  hide:()=>{HIDE=!HIDE;try{localStorage.setItem(SK('dompetku-hide'),HIDE?'1':'0')}catch(e){}render()},
  cvEdit:()=>{const c=S.cards.get(CV);c&&cardForm(c)},
  cvAdd:()=>{const c=S.cards.get(CV);c&&txForm(null,{acct:c.id,type:'exp'})},
- cvPay:()=>{const c=S.cards.get(CV);if(!c)return;if(isLia(c)){const st=cvStmt(c);if(st&&!isPaid(st,'once'))return payForm(st,'once');payCard(c,Math.max(0,-acctVal(c)))}else txForm(null,{type:'trf',acct:c.id})},payCard:el=>{const x=cardEst().find(x=>x.c.id===el.dataset.id);if(x)payCard(x.c,x.amt)}});
+ cvPay:()=>{const c=S.cards.get(CV);if(!c)return;if(isLia(c)){const st=cvStmt(c);if(st&&!isPaid(st,'once'))return payForm(st,'once');payCard(c,(cardEst().find(x=>x.c.id===c.id)||{amt:Math.max(0,-acctVal(c))}).amt)}else txForm(null,{type:'trf',acct:c.id})},payCard:el=>{const x=cardEst().find(x=>x.c.id===el.dataset.id&&x.d===el.dataset.k);if(x)payCard(x.c,x.amt)}});
 function payCard(c,amt){const from=cards().find(x=>x.kind==='debit')||cards().find(x=>!isLia(x));txForm(null,{type:'trf',acct:from?from.id:'',to:c.id,amt,note:'Bill payment '+c.name})}
 
 /* ---------- installments ---------- */
@@ -1840,7 +1852,7 @@ function instRow(x){const pc=x.tot?x.done/x.tot*100:0;return `<button class="row
 function instPanel(){const l=instGroups();const tot=l.reduce((a,x)=>a+x.left,0),mo=l.reduce((a,x)=>a+x.monthly,0);
  return `<div class="panel"><h2>Active installments <button class="lnk" data-act="instAdd">+ Add</button></h2>${l.length?`<div class="wrow" style="border:0;padding:0 0 8px"><span>${l.length} installment${l.length===1?'':'s'} · ${fm(mo,1)}/month</span><b>${fm(tot)} left</b></div>${l.map(instRow).join('')}`:emptyBox('No installments yet. Log active credit card installments so your available limit and monthly bill stay accurate.','instAdd','Add installment')}</div>`}
 function instForm(cid){const lc=liaCards();if(!lc.length){toast('Add a credit card in Wallet first');return}
- const v={acct:cid&&S.cards.get(cid)&&isLia(S.cards.get(cid))?cid:lc[0].id,tot:12,done:0,next:addM(td(),1),cat:'inst'};
+ const v={acct:cid&&S.cards.get(cid)&&isLia(S.cards.get(cid))?cid:lc[0].id,tot:12,done:0,next:addM(td(),1),cat:'inst',ob:true};
  openForm({title:'Add installment',val:v,focus:'name',fields:[
  {k:'name',t:'text',l:'Installment name',ph:'iPhone 16, laptop, plane ticket'},
  {k:'acct',t:'sel',l:'Card',o:()=>liaCards().map(c=>[c.id,c.name])},
@@ -1848,10 +1860,11 @@ function instForm(cid){const lc=liaCards();if(!lc.length){toast('Add a credit ca
  {k:'tot',t:'num',l:'Tenor (total months)'},
  {k:'done',t:'num',l:'Already billed (months)',hint:'Installments already billed earlier. Their amounts are treated as included in the card\'s current bill, so they aren\'t logged again.'},
  {k:'next',t:'date',l:'Next installment billing date'},
+ {k:'ob',t:'check',l:'Already in what the card owes',show:v=>!!v.next&&v.next<=td(),hint:'Installments up to today count as spending, but are not added to the card\'s debt again.',hs:v=>!!v.next&&v.next<=td()},
  {k:'cat',t:'sel',l:'Category',o:()=>catOpts('exp')}],
  extra:'<p class="sm mute" style="margin-top:12px">Remaining installments reduce the card\'s available limit right away; the limit comes back bit by bit as each installment is billed and paid.</p>',
  onSave:n=>{if(!n.name)return'Give it a name first';if(!(n.monthly>0))return'Enter the monthly installment';const tot=Math.round(n.tot),done=Math.max(0,Math.round(n.done));if(!(tot>0))return'Enter the tenor';if(done>=tot)return'All installments have been billed';if(!n.next)return'Enter the next billing date';
-  const grp=gid(),ids=[];for(let k=0;k<tot-done;k++){const id=grp+'_'+k;ids.push(id);put('tx',{id,type:'exp',amt:n.monthly,cat:n.cat||'inst',acct:n.acct,date:addM(n.next,k),note:n.name,inst:`${done+k+1}/${tot}`,grp,ts:Date.now()+k},true)}
+  const grp=gid(),ids=[];for(let k=0;k<tot-done;k++){const id=grp+'_'+k;ids.push(id);put('tx',{id,type:'exp',amt:n.monthly,cat:n.cat||'inst',acct:n.acct,date:addM(n.next,k),note:n.name,inst:`${done+k+1}/${tot}`,grp,...(n.ob&&addM(n.next,k)<=td()?{ob:true}:{}),ts:Date.now()+k},true)}
   render();toast(`${n.name}: ${tot-done}× ${fm(n.monthly)} logged`,()=>{ids.forEach(i=>del('tx',i,true));render()})}})}
 function instMan(el){const x=instGroups().find(g=>g.grp===el.dataset.id);if(!x){toast('This installment is paid off');return}closeForm();
  openForm({title:x.name,noSave:true,fields:[],extra:`<div class="tiles" style="margin-bottom:12px"><div class="tile"><span class="mute sm">Left</span><b>${fm(x.left)}</b></div><div class="tile"><span class="mute sm">Per month</span><b>${fm(x.monthly)}</b></div><div class="tile wide"><div><span class="mute sm">${esc(accName(x.card))}</span><b style="font-size:17px">Installment ${x.done+1} of ${x.tot}</b></div><div style="text-align:end"><span class="mute sm">Paid off</span><br><b style="font-size:16px">${fD(x.end,{day:'numeric',month:'short',year:'numeric'})}</b></div></div></div>
@@ -1859,7 +1872,7 @@ function instMan(el){const x=instGroups().find(g=>g.grp===el.dataset.id);if(!x){
  <h3 style="font-size:17px;margin:0 0 4px">Remaining schedule</h3>${x.fut.map(t=>`<button class="row" data-tx="${esc(t.id)}"><span class="grow1"><b>${fD(t.date,{day:'numeric',month:'long',year:'numeric'})}</b><span>Installments ${esc(t.inst||'')}</span></span><span class="amt">${fm(t.amt)}</span></button>`).join('')}
  <div class="xtra"><button class="btn" data-act="instEdit" data-id="${esc(x.grp)}">Edit installment</button><button class="btn" data-act="instAmt" data-id="${esc(x.grp)}">Change monthly amount</button><button class="btn pri" data-act="instPay" data-id="${esc(x.grp)}">Pay off now (early payoff)</button><button class="btn del" data-act="instDel" data-id="${esc(x.grp)}">Delete remaining installments</button></div>`})}
 function instEdit(el){const x=instGroups().find(g=>g.grp===el.dataset.id);if(!x)return;closeForm();
- const v={name:x.name,acct:x.card,monthly:x.monthly,tot:x.tot,ke:x.done+1,next:x.next,cat:x.cat||'inst'};
+ const v={name:x.name,acct:x.card,monthly:x.monthly,tot:x.tot,ke:x.done+1,next:x.next,cat:x.cat||'inst',ob:true};
  openForm({title:'Edit installment',val:v,fields:[
  {k:'name',t:'text',l:'Installment name'},
  {k:'acct',t:'sel',l:'Card',o:()=>liaCards().map(c=>[c.id,c.name])},
@@ -1867,13 +1880,14 @@ function instEdit(el){const x=instGroups().find(g=>g.grp===el.dataset.id);if(!x)
  {k:'tot',t:'num',l:'Tenor (total months)'},
  {k:'ke',t:'num',l:'Next installment no.',hint:'The installment number on the next bill. E.g. if next month\'s bill says "Installment 4/12", enter 4.'},
  {k:'next',t:'date',l:'Next installment billing date'},
+ {k:'ob',t:'check',l:'Already in what the card owes',show:v=>!!v.next&&v.next<=td(),hint:'Installments up to today count as spending, but are not added to the card\'s debt again.',hs:v=>!!v.next&&v.next<=td()},
  {k:'cat',t:'sel',l:'Category',o:()=>catOpts('exp')}],
  extra:'<p class="sm mute" style="margin-top:12px">The remaining schedule is rebuilt from the data above. Installments already billed are not changed.</p>',
  onSave:n=>{if(!n.name)return'Give it a name first';if(!(n.monthly>0))return'Enter the monthly installment';const tot=Math.round(n.tot),ke=Math.round(n.ke);if(!(tot>0))return'Enter the tenor';if(!(ke>=1))return'Installment no. must be at least 1';if(ke>tot)return'Installment no. can\'t exceed the tenor';if(!n.next)return'Enter the next billing date';
   const old=x.fut.map(t=>({...t}));old.forEach(t=>del('tx',t.id,true));
   // relabel past entries of this group to the new tenor/name
   const past=x.g.filter(t=>!x.fut.some(f=>f.id===t.id)).map(t=>({...t}));past.forEach(t=>{const k=+(String(t.inst||'').split('/')[0])||0;put('tx',{...t,note:n.name,inst:k?`${k}/${tot}`:t.inst},true)});
-  const ids=[];for(let k=0;k<=tot-ke;k++){const id=x.grp+'_e'+Date.now().toString(36)+'_'+k;ids.push(id);put('tx',{id,type:'exp',amt:+n.monthly,cat:n.cat||'inst',acct:n.acct,date:addM(n.next,k),note:n.name,inst:`${ke+k}/${tot}`,grp:x.grp,ts:Date.now()+k},true)}
+  const ids=[];for(let k=0;k<=tot-ke;k++){const id=x.grp+'_e'+Date.now().toString(36)+'_'+k;ids.push(id);put('tx',{id,type:'exp',amt:+n.monthly,cat:n.cat||'inst',acct:n.acct,date:addM(n.next,k),note:n.name,inst:`${ke+k}/${tot}`,grp:x.grp,...(n.ob&&addM(n.next,k)<=td()?{ob:true}:{}),ts:Date.now()+k},true)}
   render();toast(`${n.name}: installment no. ${ke} until ${tot} (${tot-ke+1}×)`,()=>{ids.forEach(i=>del('tx',i,true));past.forEach(t=>put('tx',t,true));old.forEach(t=>put('tx',t,true));render()})}})}
 function instAmt(el){const x=instGroups().find(g=>g.grp===el.dataset.id);if(!x)return;closeForm();
  openForm({title:'Change amount: '+x.name,val:{amt:x.monthly},focus:'amt',fields:[{k:'amt',t:'money',l:'Monthly installment ('+x.fut.length+' months)'}],
@@ -2228,8 +2242,20 @@ function cvLim(){const c=S.cards.get(CV);if(!c||c.kind!=='credit')return;const l
   onSave:n=>{const d=rnd(li.rem-(+n.rem||0));if(!d)return'Available limit already matches';
    if(n.how==='tx'){const t={id:gid(),type:d>0?'exp':'inc',amt:Math.abs(d),cat:d>0?(n.cat||'other'):'oin',acct:c.id,date:td(),note:d>0?'Limit adjustment (missed transactions)':'Limit adjustment (refund)',ts:Date.now()};put('tx',t);toast('Available limit matched · '+(d>0?'spending ':'income ')+fm(Math.abs(d)),()=>del('tx',t.id))}
    else{const old=+c.limAdj||0;put('cards',{...c,limAdj:rnd(old+d),limAdjAt:td()});toast('Available limit matched: '+fm(+n.rem||0),()=>{const cc=S.cards.get(c.id);put('cards',{...cc,limAdj:old})})}}})}
+/* makes the card agree with the bank by moving the opening balance (debt) and the limit correction; nothing is logged */
+function cvMatch(){const c=S.cards.get(CV);if(!c||c.kind!=='credit')return;const li=limInfo(c),owed=rnd(-acctVal(c)),fut=pendOf(c),adj=+c.limAdj||0;const row=(a,b)=>`<div class="wrow" style="border:0"><span>${a}</span><b>${b}</b></div>`;
+ openForm({title:'Match the bank',val:{owed},focus:'owed',fields:[
+  {k:'owed',t:'money',neg:1,l:'Owed now per bank',hint:'Unpaid bill plus new spending. Leave out installments that are not billed yet.'},
+  {k:'rem',t:'money',neg:1,l:'Available limit per bank (optional)'+(li.shared?' (shared limit)':''),ph:'Leave empty to skip',show:()=>!!li.lim}],
+  saveLabel:'Match',
+  extra:`<div class="panel" style="margin-top:12px;padding:10px 14px"><div class="wrow" style="border:0"><span class="mute sm">In Nata now</span></div>${li.lim?row('Limit'+(li.shared?' (shared)':''),fm(li.lim)):''}${row('Owed now',fm(owed))}${row('Pending and future installments',fm(fut))}${adj?row('Limit correction',(adj>0?'+':'−')+fm(Math.abs(adj))):''}${li.shared?row('Other cards',fm(li.others)):''}${li.lim?row('Available limit',fm(li.rem)):''}</div>
+  <p class="sm mute" style="margin-top:10px">This changes what the card owes and your net worth, not your spending or budget. If the limit is still far off, an installment may be missing or have the wrong number of months left.</p>
+  <button type="button" class="btn wide" data-act="cvLim" style="margin-top:6px">Log the difference as spending instead</button>`,
+  onSave:n=>{const el=$('#f_rem'),has=li.lim&&el&&el.value.trim()!=='',old={...c},d=rnd((+n.owed||0)-owed);let x={...c};if(d){x.start=rnd((+c.start||0)+d);x.matchAt=td()}
+   put('cards',x,true);if(has){const e=rnd(limInfo(x).rem-(+n.rem||0));if(e){x={...x,limAdj:rnd(adj+e),limAdjAt:td()};if(!x.limAdj){delete x.limAdj;delete x.limAdjAt}put('cards',x,true)}else if(!d){return'Already matches the bank'}}else if(!d)return'Already matches the bank';
+   render();toast(c.name+' matches the bank',()=>put('cards',old))}})}
 function limAdjReset(){const c=S.cards.get(CV);if(!c)return;const old=+c.limAdj||0;closeForm();const n={...c};delete n.limAdj;delete n.limAdjAt;put('cards',n);toast('Limit correction removed',()=>put('cards',{...S.cards.get(c.id),limAdj:old}))}
-Object.assign(ACT,{cvAdj,cvLim,limAdjReset});
+Object.assign(ACT,{cvAdj,cvLim,cvMatch,limAdjReset});
 
 /* ---------- shared (gabungan) credit limit ---------- */
 function lgRoot(c){let x=c,i=0;while(x&&x.kind==='credit'&&x.lgroup&&i<6){const n=S.cards.get(x.lgroup);if(!n||n.kind!=='credit'||n.id===x.id)break;x=n;i++}return x?x.id:c.id}
@@ -2312,7 +2338,7 @@ function reconcile(c,d,r,bid){if(!c||!d||!d.segs)return{add:0,seen:0};const b=S.
   const lp=platOf({note:x.desc});
   const wr=lp&&L('tx').find(t=>t.type==='exp'&&!used.has(t.id)&&t.acct!==c.id&&(S.cards.get(t.acct)||{}).kind==='ewallet'&&Math.abs((+t.amt||0)-x.amt)<=1&&Math.abs(dd(t.date,x.date))<=4&&(platOf(t)===lp||walletPlat(S.cards.get(t.acct))===lp));
   if(wr){put('tx',{...wr,acct:c.id,movedFrom:wr.acct,stmtMove:bid},true);used.add(wr.id);moved++;continue}
-  const t={id:gid(),type:'exp',amt:x.amt,cat:isInst?'inst':guessCat(x.desc,'exp'),acct:c.id,date:x.date,note:x.desc,merchant:x.desc,auto:true,via:'stmt',key:'stmt',stmt:bid,inbox:'',ts:Date.now()};
+  const t={id:gid(),type:'exp',amt:x.amt,cat:isInst?'inst':guessCat(x.desc,'exp'),acct:c.id,date:x.date,note:x.desc,merchant:x.desc,auto:true,via:'stmt',key:'stmt',stmt:bid,inbox:'',...(c.matchAt&&x.date<=c.matchAt?{ob:true}:{}),ts:Date.now()};
   put('tx',t,true);mine.push(t);used.add(t.id);add++;amtAdd+=x.amt}
  let dropped=0;const ds=lines.map(x=>x.date).sort();if(ds.length)L('tx').filter(t=>t.hold&&t.pending&&t.acct===c.id&&!used.has(t.id)&&t.date>=ds[0]&&t.date<=addD(ds[ds.length-1],-3)).forEach(t=>{S.tx.delete(t.id);dropped++});
  if((add||moved||dropped)&&+c.limAdj){const cc={...S.cards.get(c.id)};delete cc.limAdj;delete cc.limAdjAt;put('cards',cc,true)}
