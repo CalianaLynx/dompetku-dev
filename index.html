@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Dompetku">
+<meta name="apple-mobile-web-app-title" content="Nata">
 <meta name="theme-color" content="#f2f2f2" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<title>Dompetku</title>
+<title>Nata</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
@@ -44,7 +44,7 @@ nav .brand{display:block;font:800 22px 'Red Hat Display',system-ui,sans-serif;co
 @media(min-width:900px){.fab{bottom:28px;right:28px}}
 </style>
 <div class="app">
-<nav class="tabs" id="nav" aria-label="Main menu"><span class="brand">Dompetku</span></nav>
+<nav class="tabs" id="nav" aria-label="Main menu"><span class="brand">Nata</span></nav>
 <div>
 <style>
 .band{background:var(--band);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 22px}
@@ -223,7 +223,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;max-wi
 <div id="review" hidden><div class="in"><div class="rvt"><button id="rvX">‹ Close</button><span style="display:flex;gap:8px"><button id="rvPrev" aria-label="Previous year">‹</button><button id="rvNext" aria-label="Next year">›</button><button id="rvPdf">Save PDF</button></span></div><div id="rvBody"></div></div></div>
 <div id="lock" hidden><div class="lk">
 <svg viewBox="0 0 24 24" class="ic" style="width:56px;height:56px;margin:0 auto"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-<h2>Dompetku is locked</h2>
+<h2>Nata is locked</h2>
 <button class="btn pri wide" id="lkFace">Unlock with Face ID</button>
 <form id="lkForm"><input id="lkPin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" aria-label="PIN"><button class="btn" type="submit">Open</button></form>
 <p id="lkMsg"></p></div></div>
@@ -422,12 +422,13 @@ const CH=/-dev(\/|$)/i.test(location.pathname)||/[?&]ch=dev\b/.test(location.sea
 const SK=k=>CH?k.replace(/^dompetku-/,'dompetku-dev-'):k;
 const LOC='en-ID';
 
-const APP_VER=65; // nomor build internal, dipakai untuk membandingkan versi
-const APP_NAME='0.3.7.1'; // nama versi yang tampil (ditentukan pemilik app)
-const VER_NAMES={31:'0.1.5.1',32:'0.1.5.2',33:'0.1.5.3',34:'0.1.6',35:'0.1.6.1',36:'0.1.7',37:'0.1.8',38:'0.1.8.1',39:'0.1.8.2',40:'0.1.8.3',41:'0.1.8.4',42:'0.1.9',43:'0.1.9.2',44:'0.2',45:'0.2.1',46:'0.2.2',47:'0.2.3',48:'0.2.3.1',49:'0.2.3.2',50:'0.2.4',51:'0.2.5',52:'0.2.6',53:'0.2.7',54:'0.2.7.1',55:'0.2.8',56:'0.2.8.1',57:'0.3',58:'0.3.1',59:'0.3.2',60:'0.3.4',61:'0.3.5',62:'0.3.5.1',63:'0.3.6',64:'0.3.7',65:'0.3.7.1'}; // build → nama versi; build lama tampil sebagai angka
+const APP_VER=66; // nomor build internal, dipakai untuk membandingkan versi
+const APP_NAME='0.4'; // nama versi yang tampil (ditentukan pemilik app)
+const VER_NAMES={31:'0.1.5.1',32:'0.1.5.2',33:'0.1.5.3',34:'0.1.6',35:'0.1.6.1',36:'0.1.7',37:'0.1.8',38:'0.1.8.1',39:'0.1.8.2',40:'0.1.8.3',41:'0.1.8.4',42:'0.1.9',43:'0.1.9.2',44:'0.2',45:'0.2.1',46:'0.2.2',47:'0.2.3',48:'0.2.3.1',49:'0.2.3.2',50:'0.2.4',51:'0.2.5',52:'0.2.6',53:'0.2.7',54:'0.2.7.1',55:'0.2.8',56:'0.2.8.1',57:'0.3',58:'0.3.1',59:'0.3.2',60:'0.3.4',61:'0.3.5',62:'0.3.5.1',63:'0.3.6',64:'0.3.7',65:'0.3.7.1',66:'0.4'}; // build → nama versi; build lama tampil sebagai angka
 const vName=b=>VER_NAMES[b]||String(b);
 // Catatan per versi. Tambahkan entri baru di paling atas setiap rilis, dan naikkan APP_VER.
-const WHATSNEW={"65":["Your own categories can have a logo. Pick from 126 logos in Settings > Manage categories, or search in English or Indonesian. Recurring transactions, Awaiting confirmation and account totals show category logos too.","Fixed: Edit installment can be saved again.","Date and time fields no longer run past the edge of the screen on iPhone.","Limits, balances, goals, installments and other amounts now show thousands separators while you type.","Fixed: a message at the bottom no longer blocks the Save button.","Fixed: renaming an older account could make the e-statement check skip earlier transactions. Undoing a deleted category now brings its subcategories back.","Fixed: a foreign currency purchase turned into installments now keeps the right amount every month."],"64":["Home opens with how much is safe to spend per day, how much of your budget is used and whether you are going too fast. Spending, income and net sit together right below it.", "Budget puts categories you went over at the top. The line on each bar shows where your spending should be today.", "Log transaction shows a large amount first, and you can swipe through your most used categories. Quick log, Scan receipt and Split bill moved to the bottom.", "Activity gives each day its own card, with Today and Yesterday marked."],
+const WHATSNEW={"66":["Dompetku is now called Nata, from menata, to put things in order. The new logo comes from the kawung batik pattern.", "Your data, settings, Shortcuts and older backup files all keep working.", "The icon already on your Home Screen may keep the old name and logo. Don't delete it to change them: deleting it also deletes its data. Make a full backup in Settings first, add the app again from Safari, restore, check your data, and only then delete the old icon."],
+"65":["Your own categories can have a logo. Pick from 126 logos in Settings > Manage categories, or search in English or Indonesian. Recurring transactions, Awaiting confirmation and account totals show category logos too.","Fixed: Edit installment can be saved again.","Date and time fields no longer run past the edge of the screen on iPhone.","Limits, balances, goals, installments and other amounts now show thousands separators while you type.","Fixed: a message at the bottom no longer blocks the Save button.","Fixed: renaming an older account could make the e-statement check skip earlier transactions. Undoing a deleted category now brings its subcategories back.","Fixed: a foreign currency purchase turned into installments now keeps the right amount every month."],"64":["Home opens with how much is safe to spend per day, how much of your budget is used and whether you are going too fast. Spending, income and net sit together right below it.", "Budget puts categories you went over at the top. The line on each bar shows where your spending should be today.", "Log transaction shows a large amount first, and you can swipe through your most used categories. Quick log, Scan receipt and Split bill moved to the bottom.", "Activity gives each day its own card, with Today and Yesterday marked."],
 "63":["Home is shorter: the large card and its limit summary are gone. Your cards, balances and limits are all in Wallet."],
 "62":["Gojek and Grab: if the app has no default account yet, funds on hold now show up in Needs review instead of being skipped. Pick the account once and the rest is logged.", "Two trips with the same fare within an hour are now logged separately once the first one has ended. The request to tip the driver counts as the end of a trip.", "Clearer Shortcuts steps for app notifications: how to get Title and Body from Shortcut Input, and how to check that a notification arrived.", "Numbers are easier to read in light mode: green, red and gray text is darker.", "Red now only means a problem. The ring on Home turns red when you spend faster than your budget, and By category uses each category's own color.", "A budget you went over, or a balance forecast below zero, now shows in red.", "Log transaction: Quick log, Scan receipt and Split bill fit on one line, and the amount is bigger.", "Wallet and Budget are tidier, with less empty space. Copy last period moved below the list of budgets."],
 "61":["Split bill can read a photo of the receipt. The items, prices, discount, service charge and tax are filled in, so you only choose who had what. It tells you if the items don't match the receipt total.", "Scan receipt now also offers Split this bill.", "Share a split bill as a picture. It shows the place, who had what, what each person pays and the total. Pick WhatsApp in the share menu, then the chat or group.", "Open a saved split bill and tap Share split bill to send it again. You can set the name shown for you, and sharing as text is still there."],
@@ -1073,7 +1074,7 @@ function settingsForm(){const s=st();
  <button class="btn" data-act="sample">View sample data</button><p class="sm mute" style="margin:0">Opens separately. Your own data is not changed.</p>
  ${smpCount()?'<button class="btn" data-act="sampleDel">Remove sample data from my data</button>':''}
  <button class="btn del" data-act="reset" id="resetBtn">Delete all data</button>`}
- <p class="sm mute" style="margin:8px 0 0;text-align:center">Dompetku version ${esc(APP_NAME)}${CH?' · <b>DEV</b>':''} · <button class="lnk sm" data-act="whatsNewAll">What's new</button></p></div>`,
+ <p class="sm mute" style="margin:8px 0 0;text-align:center">Nata version ${esc(APP_NAME)}${CH?' · <b>DEV</b>':''} · <button class="lnk sm" data-act="whatsNewAll">What's new</button></p></div>`,
  onSave:n=>{n.payday=Math.min(31,Math.max(1,Math.round(n.payday)||25));const cur=S.settings.get('main')||{};const want=n.lock;delete n.lock;
   const o={...cur,...n,id:'main'};if(!want){delete o.lock;delete o.pinH;delete o.cred}
   put('settings',o);off=0;fetchRates();fetchPrices(true);
@@ -1084,9 +1085,9 @@ const b64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf)));
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function hashPin(p){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('dompetku:'+p));return b64(d)}
 function pinForm(){openForm({title:'Set PIN',val:{},focus:'pin1',fields:[{k:'pin1',t:'password',im:'numeric',l:'New PIN (4–8 digits)'},{k:'pin2',t:'password',im:'numeric',l:'Repeat PIN'}],
- extra:'<p class="sm mute" style="margin-top:12px">Next, iPhone will offer to save a "Dompetku" passkey — that\'s what Face ID uses. The PIN is the fallback if Face ID fails.</p>',
+ extra:'<p class="sm mute" style="margin-top:12px">Next, iPhone will offer to save a "Nata" passkey — that\'s what Face ID uses. The PIN is the fallback if Face ID fails.</p>',
  onSave:n=>{if(!/^\d{4,8}$/.test(n.pin1))return'PIN must be 4–8 digits';if(n.pin1!==n.pin2)return'PINs don\'t match';
-  let credP=null;try{if(window.PublicKeyCredential)credP=navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Dompetku'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'Dompetku',displayName:'Dompetku'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000}})}catch(e){}
+  let credP=null;try{if(window.PublicKeyCredential)credP=navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Nata'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'Nata',displayName:'Nata'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000}})}catch(e){}
   (async()=>{const pinH=await hashPin(n.pin1);let cred='';try{const c=credP&&await credP;if(c)cred=b64(c.rawId)}catch(e){}
    put('settings',{...(S.settings.get('main')||{}),id:'main',lock:true,pinH,cred});toast(cred?'Face ID + PIN lock on':'Face ID unavailable, PIN lock on')})()}})}
 let hidAt=0;
@@ -1124,11 +1125,11 @@ function icsExport(){const bills=L('bills').filter(b=>!b.paused&&!ended(b));if(!
   /* months that were skipped, paused or changed leave the series; changed ones get their own event */
   let ex='';const own=[];if(rr){const n=new Date(),xs=[];for(let i=0;i<14;i++){const x=new Date(n.getFullYear(),n.getMonth()+i,1),Y=x.getFullYear(),M=x.getMonth();if(b.freq==='yearly'&&+b.month-1!==M)continue;const bd=ymd(new Date(Y,M,Math.min(d,dim(Y,M))));if(bd<start||(b.end&&bd>b.end))continue;const o=billRaw(b,Y,M);if(o&&!o.skip&&!o.ch)continue;xs.push(D(bd));if(o&&!o.skip&&o.d>=td())own.push(o)}if(xs.length)ex='EXDATE;VALUE=DATE:'+xs.join(',')}
   if(b.end&&rr)rr+=';UNTIL='+D(b.end);
-  const evt=(uid,start,amt,rr,ex)=>['BEGIN:VEVENT','UID:dompetku-'+uid+'@dompetku','DTSTAMP:'+now,'DTSTART;VALUE=DATE:'+D(start),'DTEND;VALUE=DATE:'+D(addD(start,1)),...(rr?['RRULE:'+rr]:[]),...(ex?[ex]:[]),'SUMMARY:'+escI('Pay '+b.name+' · '+fm(amt)),'DESCRIPTION:'+escI('Reminder from Dompetku'+(b.acct?' · pay with'+' '+accName(b.acct):'')),
+  const evt=(uid,start,amt,rr,ex)=>['BEGIN:VEVENT','UID:dompetku-'+uid+'@dompetku','DTSTAMP:'+now,'DTSTART;VALUE=DATE:'+D(start),'DTEND;VALUE=DATE:'+D(addD(start,1)),...(rr?['RRULE:'+rr]:[]),...(ex?[ex]:[]),'SUMMARY:'+escI('Pay '+b.name+' · '+fm(amt)),'DESCRIPTION:'+escI('Reminder from Nata'+(b.acct?' · pay with'+' '+accName(b.acct):'')),
    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+escI('Tomorrow: pay '+b.name),'TRIGGER:-PT15H','END:VALARM','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+escI('Today: pay '+b.name),'TRIGGER:PT9H','END:VALARM','END:VEVENT'].join('\r\n');
   return[evt(b.id,start,+b.amt||0,rr,ex),...own.map(o=>evt(b.id+'-'+o.k,o.d,o.amt,''))].join('\r\n')});
- const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Dompetku//ID','CALSCALE:GREGORIAN','X-WR-CALNAME:Dompetku bills',...ev.filter(Boolean),'END:VCALENDAR'].join('\r\n');
- const url=URL.createObjectURL(new Blob([txt],{type:'text/calendar'}));const a=document.createElement('a');a.href=url;a.download='dompetku-bills.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+ const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Nata//ID','CALSCALE:GREGORIAN','X-WR-CALNAME:Nata bills',...ev.filter(Boolean),'END:VCALENDAR'].join('\r\n');
+ const url=URL.createObjectURL(new Blob([txt],{type:'text/calendar'}));const a=document.createElement('a');a.href=url;a.download='nata-bills.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
  toast('Open the file and choose "Add All" to Calendar')}
 
 /* ---------- bulk ---------- */
@@ -1150,7 +1151,7 @@ const secrets=()=>{const A=AUTO(),m=S.settings.get('main')||{},o={};if(A.url){o.
 const secList=o=>[o.url&&'inbox address and token',o.pdfPw&&nOf(Object.keys(o.pdfPw).length,'PDF password'),o.lock&&'app lock'].filter(Boolean).join(', ');
 const nOf=(n,w)=>n+' '+w+(n===1?'':'s');
 const hidePins=()=>setTimeout(()=>['pin','pin2'].forEach(k=>{const e=$('#f_'+k);if(e){e.type='password';e.autocomplete='off'}}),0);
-const saveBackup=j=>saveJsonFile(j,'dompetku-backup-'+td()+'.json','Dompetku backup');
+const saveBackup=j=>saveJsonFile(j,'nata-backup-'+td()+'.json','Nata backup');
 function backupForm(){const o=secrets(),smp=F&&F.title==='Remove sample data';if(!secList(o)){saveBackup(dump()).then(ok=>ok&&toast('Backup file created'));return}
  closeForm();openForm({title:'Save backup file',saveLabel:'Create backup file',back:smp?smpForm:null,fields:[{k:'pin',t:'text',l:'Create a backup PIN (at least 8 characters)',ph:'Letters and numbers are safest'},{k:'pin2',t:'text',l:'Repeat PIN'}],
   extra:`<p class="sm mute" style="margin-top:12px">The file holds all your data, settings and rules. The PIN locks the private parts: <b>${esc(secList(o))}</b>. Don't use your ATM PIN, and remember this one, because it can't be recovered.</p><p class="sm mute">Transactions and accounts in the file are not locked, so keep it somewhere private, such as Files or iCloud Drive.</p><button type="button" class="btn wide" data-act="fileNoPin">Save without the private parts</button>`,
@@ -1158,7 +1159,7 @@ function backupForm(){const o=secrets(),smp=F&&F.title==='Remove sample data';if
 /* restore merges: records from the file win, anything that exists only on this phone stays */
 function importText(txt){let j;try{j=JSON.parse(txt)}catch(e){return toast('Invalid backup format')}
  if(j&&j.kind==='pdf-passwords'&&j.data)return pwRestoreAsk(j);
- if(!j||typeof j!=='object'||!KINDS.some(k=>j[k]&&typeof j[k]==='object'))return toast('This isn\'t a Dompetku backup file');
+ if(!j||typeof j!=='object'||!KINDS.some(k=>j[k]&&typeof j[k]==='object'))return toast('This isn\'t a Nata backup file');
  if(!j.sec)return importData(j,null);
  closeForm();openForm({title:'Restore backup',saveLabel:'Restore everything',fields:[{k:'pin',t:'text',l:'Backup PIN'}],
   extra:'<p class="sm mute" style="margin-top:12px">The PIN you chose when you made this file. It unlocks the inbox address, token, PDF passwords and app lock.</p><button type="button" class="btn wide" data-act="impNoPin">Forgot the PIN? Restore the rest</button>',
@@ -1204,7 +1205,7 @@ $('#fab').onclick=()=>txForm();$('#setBtn').onclick=settingsForm;
 function whatsNew(since){closeForm();const vs=Object.keys(WHATSNEW).map(Number).sort((a,b)=>b-a);let show=vs.filter(v=>v>(+since||0)&&v<=APP_VER);if(!show.length||!since)show=vs.slice(0,since?1:2);
  openForm({title:'What\'s new',noSave:true,fields:[],extra:`${show.map(v=>`<h3 style="font-size:16px;margin:${v===show[0]?0:16}px 0 6px">Version ${esc(vName(v))}${v===APP_VER?' <span class="chip">latest</span>':''}</h3><ul style="padding-left:20px;line-height:1.6;margin:0">${WHATSNEW[v].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}<p class="sm mute" style="margin-top:14px">You can reopen these notes in Settings → What's new.</p>`})}
 Object.assign(ACT,{whatsNew:()=>whatsNew(),whatsNewAll:()=>whatsNew(0)});
-if(CH){document.title='Dompetku Dev';const m=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(m)m.content='Dompetku Dev';document.documentElement.classList.add('ch-dev')}
+if(CH){document.title='Nata Dev';const m=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(m)m.content='Nata Dev';document.documentElement.classList.add('ch-dev')}
 function showWhatsNewIfNeeded(){if(DEMO)return;try{const k=SK('dompetku-seen'),seen=+localStorage.getItem(k)||0;if(seen>=APP_VER)return;const has=L('tx').length||L('cards').length;
   if(!has){localStorage.setItem(k,APP_VER);return}
   if(!$('#sheet').hidden||document.querySelector('#lock:not([hidden])')){setTimeout(showWhatsNewIfNeeded,2500);return}
@@ -1540,15 +1541,15 @@ const appRules=()=>AUTO().apps||[];
 function appRuleFor(app){const k=normKey(app);return k?appRules().find(a=>normKey(a.name)===k):null}
 function kwCheck(rule,text){const t=String(text||'').toLowerCase();const ex=kwList(rule.exc).find(w=>t.includes(w));if(ex)return'contains "'+ex+'" (excluded)';const inc=kwList(rule.inc);if(inc.length&&!inc.some(w=>t.includes(w)))return'no keyword match '+rule.name;return''}
 function appURL(name){const A=AUTO();if(!A.url)return'';return A.url+(A.url.includes('?')?'&':'?')+'token='+encodeURIComponent(A.token)+'&app='+encodeURIComponent(name)}
-function catatHTML(){const A=AUTO();const fb=A.map.catat||'';return `<h3 style="font-size:17px;margin-top:14px">Send to Dompetku (Claude, Siri, Share)</h3><p class="sm mute" style="margin:-4px 0 6px">One Shortcut to send a sentence like "coffee 35k with GoPay" from a Claude chat, Siri, or any app.</p>
+function catatHTML(){const A=AUTO();const fb=A.map.catat||'';return `<h3 style="font-size:17px;margin-top:14px">Send to Nata (Claude, Siri, Share)</h3><p class="sm mute" style="margin:-4px 0 6px">One Shortcut to send a sentence like "coffee 35k with GoPay" from a Claude chat, Siri, or any app.</p>
  <label class="fld"><span class="lab">Account when not mentioned</span><select data-mapkey="catat">${[['','Ask first'],...accts().filter(([v])=>v),...archOpt(fb)].map(([v,l])=>`<option value="${esc(v)}" ${fb===v?'selected':''}>${esc(l)}</option>`).join('')}</select></label>
- ${A.url?`<details class="panel" style="padding:10px 14px"><summary><b>How to create the "Kirim ke Dompetku" Shortcut</b></summary><ol class="sm" style="padding-left:20px;line-height:1.6;margin:8px 0">
+ ${A.url?`<details class="panel" style="padding:10px 14px"><summary><b>How to create the "Kirim ke Nata" Shortcut</b></summary><ol class="sm" style="padding-left:20px;line-height:1.6;margin:8px 0">
  <li>Tap <b>Copy URL</b> below.</li>
- <li>Open Shortcuts → tab <b>Shortcuts</b> → <b>+</b>. Name it <b>Kirim ke Dompetku</b>.</li>
+ <li>Open Shortcuts → tab <b>Shortcuts</b> → <b>+</b>. Name it <b>Kirim ke Nata</b>.</li>
  <li>Tap the icon <b>ⓘ</b> (Details) → turn on <b>Show in Share Sheet</b> → Receive: <b>Text</b>. Under "If there's no input", choose <b>Ask For → Text</b> so it also works with Siri.</li>
  <li>Add the action <b>Get Contents of URL</b>, paste the URL. <b>Show More</b>: Method <b>POST</b>, Request Body <b>JSON</b>, add a text field <b>body</b> = <b>Shortcut Input</b>.</li>
- <li>Add the action <b>Show Notification</b> saying "Terkirim ke Dompetku" (optional), then <b>Done</b>.</li></ol>
- <p class="sm" style="margin:0 0 8px"><b>How to use:</b> in a Claude chat, long-press the reply with your note → <b>Share</b> → <b>Kirim ke Dompetku</b>. Or tell Siri "Kirim ke Dompetku", then say the transaction.</p>
+ <li>Add the action <b>Show Notification</b> saying "Terkirim ke Nata" (optional), then <b>Done</b>.</li></ol>
+ <p class="sm" style="margin:0 0 8px"><b>How to use:</b> in a Claude chat, long-press the reply with your note → <b>Share</b> → <b>Kirim ke Nata</b>. Or tell Siri "Kirim ke Nata", then say the transaction. A Shortcut you already made as "Kirim ke Dompetku" keeps working, so you don't need to make a new one.</p>
  <button class="btn pri" data-act="appCopy" data-name="Catat">Copy URL</button></details>`:''}`}
 function appsHTML(){const l=appRules();return `<h3 style="font-size:17px;margin-top:6px">Notification apps</h3><p class="sm mute" style="margin:-4px 0 0">Set each app's keywords here, so the Shortcuts automation needs no filter.</p>
  ${l.length?`<div class="panel" style="padding:4px 14px">${l.map(a=>`<button class="row" data-act="appEdit" data-id="${esc(a.id)}"><span class="dot" style="font-size:12px">${esc(a.name.slice(0,2))}</span><span class="grow1"><b>${esc(a.name)}</b><span>${kwList(a.inc).length?esc(kwList(a.inc).join(', ')):'all notifications'}${kwList(a.exc).length?' · except '+esc(kwList(a.exc).join(', ')):''}</span></span><span class="sm mute">${AUTO().map[normKey(a.name)]?esc(accName(AUTO().map[normKey(a.name)])):''}</span></button>`).join('')}</div>`:''}
@@ -1572,7 +1573,7 @@ function appForm(a,preset){const isNew=!a;const pr=preset!=null?PRESET_APPS.find
    <li>Tap the <b>Shortcut Input</b> you just added. Under <b>Type</b>, choose <b>Notification</b>. Only then do <b>Title</b> and <b>Body</b> appear. Choose <b>Title</b>.</li>
    <li>Add another <b>Text</b> field with the key <b>body</b>. Do the same: <b>Shortcut Input</b>, tap it, Type <b>Notification</b>, then choose <b>Body</b>.</li>
    <li>Check that both fields are filled. Some apps, such as Gojek, put the amount in the title.</li>
-   <li>Tap <b>Done</b>. After the next notification from ${esc(a.name||'this app')}, open Dompetku → Automatic logging and look under <b>Recent history</b>. If nothing shows up there, the notification was not sent.</li></ol>
+   <li>Tap <b>Done</b>. After the next notification from ${esc(a.name||'this app')}, open Nata → Automatic logging and look under <b>Recent history</b>. If nothing shows up there, the notification was not sent.</li></ol>
    <div class="two"><button class="btn pri" data-act="appCopy" data-name="${esc(a.name)}">Copy URL</button><a class="btn" href="shortcuts://" style="text-align:center;text-decoration:none">Open Shortcuts</a></div>
    <p class="sm mute" style="margin:8px 0 0">This URL contains your token. Keep it only in your own Shortcuts, don't share it.</p></div>`:`<p class="sm mute" style="margin-top:12px">First enter the inbox address (Web App URL) in Automatic logging so the Shortcuts URL can be generated.</p>`}
    <h3 style="font-size:16px;margin:14px 0 4px">Test keywords</h3><textarea id="kwTest" rows="3" placeholder="Paste a notification from this app"></textarea><button class="btn" data-act="kwTest">Test</button><pre id="kwOut" class="sm" style="white-space:pre-wrap;margin:0"></pre>`,
@@ -1600,7 +1601,7 @@ function autoSheet(){const A=AUTO();if(!A.token){const tk=b64(crypto.getRandomVa
  ${log.length?`<h3 style="font-size:17px;margin-top:6px">Recent history</h3>${log.map(i=>`<div class="row"><span class="grow1"><b>${esc((i.r&&i.r.amt)?fmC(i.r.amt,i.r.cur||'IDR')+' '+(i.r.merchant||''):String(i.text).slice(0,40))}</b><span>${esc(i.app||i.key)} · ${stl[i.status]||i.status}${i.why?' · '+esc(i.why):''}</span></span>${i.status==='dup'||i.status==='ignored'?`<button class="lnk" data-act="ibForce" data-id="${esc(i.id)}">Log too</button>`:''}${i.recon&&i.billId?`<button class="lnk" data-act="reconUndo" data-id="${esc(i.id)}">Undo ${i.recon} corrections</button>`:''}</div>`).join('')}`:''}
  <details><summary style="font-weight:700;min-height:44px;padding:10px 0;cursor:pointer">Setup guide</summary><div class="sm" style="line-height:1.6">
  <p><b>A. Inbox (one time only, easier on a laptop)</b></p><ol style="padding-left:20px">
- <li>Open <b>sheets.new</b> with your Google account and name it "Dompetku Inbox".</li>
+ <li>Open <b>sheets.new</b> with your Google account and name it "Nata Inbox".</li>
  <li>Menu <b>Extensions → Apps Script</b>. Delete its contents, paste the code from the "Copy Apps Script code" button, then Save.</li>
  <li><b>Deploy → New deployment → Web app</b>. Execute as: <b>Me</b>. Who has access: <b>Anyone</b>. Deploy, allow access, then copy <b>Web app URL</b> into the address field above.</li>
  <li>For email: in the Apps Script editor select the function <b>setup</b> then <b>Run</b> once.</li></ol>
@@ -2203,7 +2204,7 @@ function topupDetect(r,text,acct,amt,date,src,id,o){const oms=Date.parse(o.at||'
  return null}
 function cvAdj(){const c=S.cards.get(CV);if(!c)return;const now=acctVal(c);
  openForm({title:'Adjust balance '+c.name,val:{bal:now,cat:c.kind==='prepaid'?'trans':'other'},focus:'bal',fields:[{k:'bal',t:'money',neg:1,l:'Actual balance now'},{k:'cat',t:'sel',l:'Use the difference to',o:()=>catOpts('exp')}],saveLabel:'Adjust',
- extra:`<p class="sm mute" style="margin-top:12px">Balance in Dompetku ${fm(now)}. The difference is logged as an expense (or income if the balance is higher). Good for Flazz, e-Money or cash, where spending has no notifications.</p>`,
+ extra:`<p class="sm mute" style="margin-top:12px">Balance in Nata ${fm(now)}. The difference is logged as an expense (or income if the balance is higher). Good for Flazz, e-Money or cash, where spending has no notifications.</p>`,
  onSave:n=>{const d=rnd(n.bal-now);if(!d)return'Balance already matches';const t={id:gid(),type:d<0?'exp':'inc',amt:Math.abs(d),cat:d<0?n.cat:'oin',acct:c.id,date:td(),note:'Balance adjustment',ts:Date.now()};put('tx',t);toast('Balance adjusted',()=>del('tx',t.id))}})}
 function cvLim(){const c=S.cards.get(CV);if(!c||c.kind!=='credit')return;const li=limInfo(c);
  if(!li.lim){toast('Set the card limit first in Edit card');return cardForm(c)}
@@ -2213,7 +2214,7 @@ function cvLim(){const c=S.cards.get(CV);if(!c||c.kind!=='credit')return;const l
   {k:'how',t:'sel',l:'Log the difference as',o:[['adj','Correction only (not spending)'],['tx','Missed transactions'] ]},
   {k:'cat',t:'sel',l:'Transaction category',o:()=>catOpts('exp'),show:v=>v.how==='tx'}],
   saveLabel:'Adjust',
-  extra:`<div class="panel" style="margin-top:12px;padding:10px 14px"><div class="wrow" style="border:0"><span>Available limit in Dompetku</span><b>${fm(li.rem)}</b></div><div class="wrow" style="border:0"><span>Limit${li.shared?' (shared)':''}</span><b>${fm(li.lim)}</b></div><div class="wrow" style="border:0"><span>Used</span><b>${fm(li.used)}</b></div>${adj?`<div class="wrow" style="border:0"><span>Correction active</span><b>${adj>0?'+':'−'}${fm(Math.abs(adj))}</b></div>`:''}</div>
+  extra:`<div class="panel" style="margin-top:12px;padding:10px 14px"><div class="wrow" style="border:0"><span>Available limit in Nata</span><b>${fm(li.rem)}</b></div><div class="wrow" style="border:0"><span>Limit${li.shared?' (shared)':''}</span><b>${fm(li.lim)}</b></div><div class="wrow" style="border:0"><span>Used</span><b>${fm(li.used)}</b></div>${adj?`<div class="wrow" style="border:0"><span>Correction active</span><b>${adj>0?'+':'−'}${fm(Math.abs(adj))}</b></div>`:''}</div>
   <p class="sm mute" style="margin-top:10px"><b>Correction only</b>: the available limit is set to match the bank, without adding expenses or bills. Good when the gap comes from holds, fees, or installments blocked by the bank.<br><b>Missed transactions</b>: the difference is logged as an expense (or a refund if the bank's available limit is higher), so it counts toward bills and budgets.</p>
   ${adj?`<button class="btn" data-act="limAdjReset" style="margin-top:6px;width:100%">Remove active correction (${adj>0?'+':'−'}${fm(Math.abs(adj))})</button>`:''}`,
   onSave:n=>{const d=rnd(li.rem-(+n.rem||0));if(!d)return'Available limit already matches';
@@ -2357,7 +2358,7 @@ let PWF=null;
 function pwBackup(){const pw=AUTO().pdfPw||{};if(!Object.keys(pw).length){toast('No password saved yet. Enter it, then tap Save password first');return}closeForm();
  openForm({title:'Back up PDF passwords',saveLabel:'Create backup file',fields:[{k:'pin',t:'text',l:'Create a backup PIN (at least 6 characters)',ph:'Don\'t use your ATM PIN'},{k:'pin2',t:'text',l:'Repeat PIN'}],
   extra:`<p class="sm mute" style="margin-top:12px">This file contains ${Object.keys(pw).length} passwords, <b>locked with a PIN</b>. Without the PIN nobody can read it. Keep the file in iCloud Drive or Files, and remember the PIN — it can't be recovered.</p>`,
-  onSave:async n=>{const pin=String(n.pin||'');if(pin.length<6)return'PIN needs at least 6 characters';if(pin!==String(n.pin2||''))return'PINs don\'t match';const f=await pwEncrypt(pw,pin);await saveJsonFile(f,'dompetku-password-pdf-'+td()+'.json','Dompetku PDF password backup');toast('Password backup file created')}});
+  onSave:async n=>{const pin=String(n.pin||'');if(pin.length<6)return'PIN needs at least 6 characters';if(pin!==String(n.pin2||''))return'PINs don\'t match';const f=await pwEncrypt(pw,pin);await saveJsonFile(f,'nata-password-pdf-'+td()+'.json','Nata PDF password backup');toast('Password backup file created')}});
  setTimeout(()=>['pin','pin2'].forEach(k=>{const e=$('#f_'+k);if(e){e.type='password';e.autocomplete='off'}}),60)}
 function pwRestoreAsk(f){closeForm();PWF=f;openForm({title:'Restore PDF passwords',saveLabel:'Restore',fields:[{k:'pin',t:'text',l:'Backup PIN'}],
   extra:'<p class="sm mute" style="margin-top:12px">Passwords from the file are merged with those on this phone. For the same bank, the file\'s password is used.</p>',
@@ -2365,7 +2366,7 @@ function pwRestoreAsk(f){closeForm();PWF=f;openForm({title:'Restore PDF password
  setTimeout(()=>{const e=$('#f_pin');if(e){e.type='password';e.autocomplete='off'}},60)}
 document.addEventListener('change',async e=>{if(e.target.id==='pwShow'){document.querySelectorAll('input[id^="pw_"]').forEach(i=>i.type=e.target.checked?'text':'password');return}
  if(e.target.id!=='pwFile'||!e.target.files[0])return;let f;try{f=JSON.parse(await e.target.files[0].text())}catch(x){f=null}e.target.value='';
- if(!f||f.kind!=='pdf-passwords'||!f.data){toast('This isn\'t a Dompetku password backup file');return}pwRestoreAsk(f)});
+ if(!f||f.kind!=='pdf-passwords'||!f.data){toast('This isn\'t a Nata password backup file');return}pwRestoreAsk(f)});
 Object.assign(ACT,{quick:()=>quickForm(),pwBackup,pdfPwSave:()=>{const pw={};PW_BANKS.forEach((b,i)=>{const v=($('#pw_'+i)||{}).value;if(v)pw[b]=v});setAuto({pdfPw:pw},true);
   L('inbox').filter(i=>i.status==='queue'&&i.pdf&&/^PDF/.test(i.why||'')).forEach(i=>put('inbox',{...i,why:'Reading e-statement PDF…'},true));toast('Password saved on this phone');processPdfs()},
  reconUndo:el=>{const i=S.inbox.get(el.dataset.id);if(!i||!i.billId)return;const n=undoRecon(i.billId);put('inbox',{...i,recon:0,why:String(i.why||'').replace(/ · \d+ transaksi (?:yang terlewat ditambahkan dari e-statement|dipindah dari e-wallet ke kartu)/g,'')+' · corrections undone'},true);saveLocal();closeForm();toast(n+' e-statement corrections undone')},
@@ -2940,8 +2941,8 @@ async function sbDraw(s,me){const c=sbCalc(s),f=n=>fmC(n,s.cur),W=1080,P=48,IN=5
  y=P+h1+28;box(y,h2,'#fff');T('Each person pays',P+IN,y+66,'600 30px '+B,'#6d6d6d');y+=86;
  rows.forEach((r,i)=>{if(i){x.fillStyle='#ececec';x.fillRect(P+IN,y,RX-P-IN,2)}const m=y+r.h/2;x.fillStyle='#ededed';x.beginPath();x.roundRect(P+IN,m-36,72,72,24);x.fill();T(ini(nm(r.k)),P+IN+36,m+12,'700 32px '+D,'#0b0b0b','center');let t=m-(r.n.length*46+r.it.length*38)/2+36;r.n.forEach(l=>{T(l,P+IN+100,t,'700 38px '+D,'#0b0b0b');t+=46});t-=4;r.it.forEach(l=>{T(l,P+IN+100,t,'500 28px '+B,'#6d6d6d');t+=38});T(r.amt,RX,m+15,'800 42px '+D,'#0b0b0b','right');y+=r.h});
  y=P+h1+28+h2+28;box(y,h3,'#fff');y+=66;sum.forEach(([a,b])=>{T(a,P+IN,y,'500 30px '+B,'#6d6d6d');T(b,RX,y,'600 30px '+B,'#0b0b0b','right');y+=52});x.fillStyle='#ececec';x.fillRect(P+IN,y-26,RX-P-IN,2);T('Total',P+IN,y+30,'700 36px '+D,'#0b0b0b');T(tot,RX,y+30,'800 38px '+D,'#0b0b0b','right');
- // wallet mark and name
- y=H-64;x.font='800 34px '+D;const bw=x.measureText('Dompetku').width+62,bx=(W-bw)/2,R=(a,b,w,h,r,col)=>{x.fillStyle=col;x.beginPath();x.roundRect(bx+a,y+b,w,h,r);x.fill()};R(3,-28,40,20,8,'#8a8a8a');R(0,-20,46,30,9,'#0b0b0b');R(29,-11,20,12,6,'#cfcfcf');x.fillStyle='#0b0b0b';x.beginPath();x.arc(bx+36,y-5,3,0,7);x.fill();T('Dompetku',bx+62,y+8,'800 34px '+D,'#0b0b0b');
+ // kawung mark and name
+ y=H-64;x.font='800 34px '+D;const bw=x.measureText('Nata').width+56,bx=(W-bw)/2;x.save();x.translate(bx-18.4,y-40.4);x.scale(.14,.14);['M244 244C168 244 132 208 132 132C208 132 244 168 244 244Z','M268 244C344 244 380 208 380 132C304 132 268 168 268 244Z','M244 268C168 268 132 304 132 380C208 380 244 344 244 268Z','M268 268C344 268 380 304 380 380C304 380 268 344 268 268Z'].forEach((k,i)=>{x.fillStyle=i<3?'#1d2a24':'#c8772e';x.fill(new Path2D(k))});x.restore();T('Nata',bx+56,y+8,'800 34px '+D,'#0b0b0b');
  return new Promise((a,b)=>cv.toBlob(z=>z?a(z):b(new Error('no picture')),'image/png'))}
 /* preview first: the picture is ready before the tap, which iPhone needs to open its share menu */
 let SP=null;
@@ -2983,7 +2984,7 @@ const repRange=R=>fD(R.s,{day:'numeric',month:'short',year:'numeric'})+' – '+f
 const TYN={exp:'Expense',inc:'Income',trf:'Transfer'};
 function repXlsx(R){const n=R.l.length+1,rg=c=>`Transactions!$${c}$2:$${c}$${Math.max(2,n)}`,cur=st().cur,H=v=>({v,s:1}),B=(v,f)=>({v:rnd(v),s:5,f});
  const T=[['Date','Type','Category','Subcategory','Note','Account','To account','Amount ('+cur+')','Your share ('+cur+')','Split with','Original amount','Status','Time'].map(H),...R.l.map(t=>{const c=t.type==='trf'?{n:(CAT[t.cat]||CAT.trf).n}:cat(t.cat);return[{v:xlDate(t.date),s:3},TYN[t.type],c.pn||c.n,c.pn?c.n:'',t.note||'',accName(t.acct)||(t.cat==='repay'||t.cat==='borrow'?t.who:''),accName(t.to)||(t.cat==='payback'?t.who:''),+t.amt||0,t.type==='exp'?xp(t):+t.amt||0,(t.split||[]).map(x=>x.n+' '+fm(x.a)).join(', '),t.ocur?t.ocur+' '+t.oamt:'',t.pending?'Pending':t.date>td()?'Scheduled':'',hm(t.time)]})];
- const Sm=[[{v:'Dompetku report',s:6}],[repRange(R)+(R.acct?' · '+R.acct:'')],[],[{v:'Income',s:4},B(R.inc,`SUMIFS(${rg('I')},${rg('B')},"Income")`)],[{v:'Expenses (your share)',s:4},B(R.exp,`SUMIFS(${rg('I')},${rg('B')},"Expense")`)],[{v:'Net',s:4},B(R.net,'B4-B5')],...(R.sv.length?[[{v:'Saved (not in expenses)',s:4},B(R.saved,`SUMIFS(${rg('H')},${rg('C')},"Savings")`)]]:[]),[],['Category','Spent','Share','Transactions'].map(H),
+ const Sm=[[{v:'Nata report',s:6}],[repRange(R)+(R.acct?' · '+R.acct:'')],[],[{v:'Income',s:4},B(R.inc,`SUMIFS(${rg('I')},${rg('B')},"Income")`)],[{v:'Expenses (your share)',s:4},B(R.exp,`SUMIFS(${rg('I')},${rg('B')},"Expense")`)],[{v:'Net',s:4},B(R.net,'B4-B5')],...(R.sv.length?[[{v:'Saved (not in expenses)',s:4},B(R.saved,`SUMIFS(${rg('H')},${rg('C')},"Savings")`)]]:[]),[],['Category','Spent','Share','Transactions'].map(H),
   ...R.cats.map(c=>[c.n,rnd(c.v),{v:R.exp?c.v/R.exp:0,s:7},{v:c.q,s:0}]),[],['Month','Income','Expenses','Net'].map(H),...R.mon.map(m=>[m.l,rnd(m.i),rnd(m.e),rnd(m.i-m.e)]),[],['Account','Money in','Money out'].map(H),...R.accs.map(a=>[a.n,rnd(a.i),rnd(a.o)]),...(R.sv.length?[[],['Savings pocket','Deposited','Deposits'].map(H),...R.sv.map(x=>[x.n,rnd(x.v),x.q])]:[]),...(R.owe.length?[[],['Owed to you (today)','Amount'].map(H),...R.owe.map(o=>[o.n,rnd(o.out)])]:[]),...(R.mine.length?[[],['You owe (today)','Amount'].map(H),...R.mine.map(o=>[o.n,rnd(o.out)])]:[])];
  const sn=['Summary','Transactions'],sx=[sheetXML(Sm,[30,18,18,16]),sheetXML(T,[12,11,22,18,34,22,22,18,18,28,18,12,9],1,true)];const ns='http://schemas.openxmlformats.org/',X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
  return zipStore([['[Content_Types].xml',`${X}<Types xmlns="${ns}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sn.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
@@ -3001,7 +3002,7 @@ function repPdf(R){const W=595,H=842,M=40,pages=[];let c,y;const rgb=h=>[1,3,5].
  const tx=(s,x,yy,z=9,o={})=>{s=o.w?pFit(s,z,o.b,o.w):pTxt(s);if(o.r)x-=pW(s,z,o.b);c.push(`BT /${o.b?'F2':'F1'} ${z} Tf ${rgb(o.c||'#1c1c1e')} rg ${x.toFixed(2)} ${(H-yy).toFixed(2)} Td (${pE(s)}) Tj ET`)};
  const box=(x,yy,w,h,col)=>c.push(`${rgb(col)} rg ${x.toFixed(2)} ${(H-yy-h).toFixed(2)} ${Math.max(0,w).toFixed(2)} ${h.toFixed(2)} re f`);
  const page=()=>{c=[];pages.push(c);y=M};const need=h=>{if(y+h>H-50){page();return true}return false};const G='#6d6d6d',LN='#e5e5e5',GR='#0f8a5f',RD='#c2185b';const head=s=>{need(60);y+=14;tx(s,M,y+8,13,{b:1});y+=20};
- page();box(0,0,W,92,'#1c1c1e');tx('Money report',M,42,22,{b:1,c:'#ffffff'});tx(repRange(R)+(R.acct?' · '+R.acct:' · all accounts'),M,64,11,{c:'#c7c7cc'});tx('Dompetku',W-M,42,11,{b:1,r:1,c:'#ffffff'});y=108;
+ page();box(0,0,W,92,'#1c1c1e');tx('Money report',M,42,22,{b:1,c:'#ffffff'});tx(repRange(R)+(R.acct?' · '+R.acct:' · all accounts'),M,64,11,{c:'#c7c7cc'});tx('Nata',W-M,42,11,{b:1,r:1,c:'#ffffff'});y=108;
  const tw=(W-2*M-20)/3;[['Income',fm(R.inc),GR],['Expenses',fm(R.exp),RD],['Net',fm(R.net),R.net>=0?GR:RD]].forEach(([l,v,k],i)=>{const x=M+i*(tw+10);box(x,y,tw,54,'#f4f4f5');tx(l,x+12,y+19,9,{c:G});tx(v,x+12,y+40,15,{b:1,c:k,w:tw-20})});y+=66;
  tx(`${R.l.length} transactions · average spending ${fm(R.exp/Math.max(1,R.days))} per day${R.l.some(t=>t.lent&&t.type==='exp')?' · split bills count only your share':''}`,M,y+8,9,{c:G,w:W-2*M});y+=14;
  if(R.cats.length){head('Spending by category');const mx=R.cats[0].v||1;R.cats.forEach(k=>{need(24);tx(k.n,M,y+9,10,{w:150});box(M+160,y+2,210,8,'#eeeeef');box(M+160,y+2,210*k.v/mx,8,/^#[0-9a-f]{6}$/i.test(k.c)?k.c:'#1c1c1e');tx(Math.round(k.v/(R.exp||1)*100)+'%',M+405,y+9,9,{r:1,c:G});tx(fm(k.v),W-M,y+9,10,{b:1,r:1});y+=19})}
@@ -3014,7 +3015,7 @@ function repPdf(R){const W=595,H=842,M=40,pages=[];let c,y;const rgb=h=>[1,3,5].
  if(R.l.length){page();const th=()=>{box(M,y,W-2*M,18,'#1c1c1e');[['Date',M+6],['Note',M+62],['Category',M+232],['Account',M+332]].forEach(([l,x])=>tx(l,x,y+12,9,{b:1,c:'#ffffff'}));tx('Amount',W-M-6,y+12,9,{b:1,r:1,c:'#ffffff'});y+=18};tx('Transactions',M,y+10,15,{b:1});y+=22;th();
   R.l.forEach((t,i)=>{if(need(17))th();if(i%2)box(M,y,W-2*M,17,'#f7f7f8');const k=t.type==='trf'?CAT[t.cat]||CAT.trf:cat(t.cat);tx(fD(t.date),M+6,y+12,8.5,{c:G});tx((t.note||k.n)+(t.lent&&t.type==='exp'?' (share)':''),M+62,y+12,8.5,{w:162});tx(k.n,M+232,y+12,8.5,{c:G,w:94});tx(t.type==='trf'?(accName(t.acct)||t.who||'-')+' > '+(accName(t.to)||(t.cat==='payback'?t.who:t.split&&t.split[0]?t.split[0].n:'-')):accName(t.acct)||'-',M+332,y+12,8.5,{c:G,w:96});
    tx((t.type==='exp'?'-':t.type==='inc'?'+':'')+fm(t.type==='exp'?xp(t):t.amt),W-M-6,y+12,8.5,{r:1,b:1,c:t.type==='inc'?GR:t.type==='trf'?G:'#1c1c1e'});y+=17})}
- pages.forEach((p,i)=>{c=p;tx('Made with Dompetku on '+fD(td(),{day:'numeric',month:'long',year:'numeric'}),M,H-24,8,{c:G});tx(`Page ${i+1} of ${pages.length}`,W-M,H-24,8,{r:1,c:G})});
+ pages.forEach((p,i)=>{c=p;tx('Made with Nata on '+fD(td(),{day:'numeric',month:'long',year:'numeric'}),M,H-24,8,{c:G});tx(`Page ${i+1} of ${pages.length}`,W-M,H-24,8,{r:1,c:G})});
  const ob=['<</Type/Catalog/Pages 2 0 R>>',`<</Type/Pages/Kids[${pages.map((_,i)=>5+i*2+' 0 R').join(' ')}]/Count ${pages.length}>>`,'<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>','<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>'];
  pages.forEach((p,i)=>{const b=p.join('\n');ob.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Contents ${6+i*2} 0 R>>`,`<</Length ${b.length}>>\nstream\n${b}\nendstream`)});
  let o='%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';const xr=[];ob.forEach((b,i)=>{xr.push(o.length);o+=`${i+1} 0 obj\n${b}\nendobj\n`});const x0=o.length;o+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n${xr.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<</Size ${ob.length+1}/Root 1 0 R>>\nstartxref\n${x0}\n%%EOF`;
@@ -3022,7 +3023,7 @@ function repPdf(R){const W=595,H=842,M=40,pages=[];let c,y;const rgb=h=>[1,3,5].
 function reportForm(){const n=new Date(),mo=[];for(let i=0;i<12;i++){const d=new Date(n.getFullYear(),n.getMonth()-i,1);mo.push(['m:'+ymd(d),MONTHS[d.getMonth()]+' '+d.getFullYear()])}const Y=n.getFullYear();const pp=st().period!=='month'?[['p:0','This budget period'],['p:-1','Last budget period']]:[];
  openForm({title:'Export report',val:{per:'m:'+ymd(new Date(Y,n.getMonth(),1)),fmt:'pdf',a:ymd(new Date(Y,n.getMonth(),1)),b:td()},saveLabel:'Create report',fields:[{k:'per',t:'sel',l:'Period',o:[...pp,...mo,['y:'+Y,'Year '+Y],['y:'+(Y-1),'Year '+(Y-1)],['c','Custom dates']]},{k:'a',t:'date',l:'From',show:v=>v.per==='c'},{k:'b',t:'date',l:'To',show:v=>v.per==='c'},{k:'acct',t:'sel',l:'Account',o:()=>[['','All accounts'],...accts().filter(([v])=>v)]},{k:'fmt',t:'seg',l:'Format',o:[['pdf','PDF'],['xlsx','Excel']],hint:'PDF is ready to read or print. Excel holds every transaction, so you can filter and calculate.'}],
   onSave:v=>{let s,e;const[k,x]=[v.per[0],v.per.slice(2)];if(k==='m'){s=x;const d=pd(x);e=ymd(new Date(d.getFullYear(),d.getMonth()+1,0))}else if(k==='y'){s=x+'-01-01';e=x+'-12-31'}else if(k==='p'){const p=period(+x);s=p.s;e=p.e}else{s=v.a;e=v.b;if(!s||!e||s>e)return'Check the dates'}
-   const R=repData(s,e,v.acct);if(!R.l.length)return'No transactions in this period';const blob=v.fmt==='pdf'?repPdf(R):repXlsx(R);shareFile(blob,'Dompetku '+(k==='m'?s.slice(0,7):k==='y'?x:s+' to '+e)+'.'+v.fmt)}})}
+   const R=repData(s,e,v.acct);if(!R.l.length)return'No transactions in this period';const blob=v.fmt==='pdf'?repPdf(R):repXlsx(R);shareFile(blob,'Nata '+(k==='m'?s.slice(0,7):k==='y'?x:s+' to '+e)+'.'+v.fmt)}})}
 async function shareFile(blob,name,msg){try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000);toast(msg||'Report created')}
 
