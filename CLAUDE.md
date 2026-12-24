@@ -35,6 +35,7 @@ Semua di `index.html` kecuali disebut lain:
 - [ ] `WHATSNEW` ditambah entri `build:[...]` (kalimat pendek, bahasa Indonesia, dari sudut pandang pengguna).
 - [ ] `sw.js`: naikkan cache `const V=P+'vNN'` agar sama dengan `APP_VER`.
 - [ ] `node --check` lolos untuk isi `<script>` (lihat Tes).
+- [ ] **Paling akhir**: `python3 tools/csp.py`. Hash script di CSP harus dihitung ulang setiap kali isi `<script>` berubah, kalau tidak app tidak jalan sama sekali.
 - [ ] Commit di branch baru → PR ke `main` repo dev. Judul PR: `Nata <versi>: <ringkasan>`.
 
 ## Arsitektur
@@ -76,6 +77,11 @@ Semua di `index.html` kecuali disebut lain:
 - Lainnya yang sudah ada: hold/dana ditahan (auto-settle 2 jam), rekonsiliasi e-statement, struk Apple, cicilan, koreksi limit kartu, transaksi berulang ("Menunggu" + `matchRecur` ±7 hari ±5%), prakiraan saldo, kalender pengeluaran, anggaran per akun & per subkategori.
 
 ## Keamanan & privasi
+- **CSP (0.4.4)**: hanya script dengan hash yang cocok dan library jsdelivr berversi tetap yang boleh jalan. Jangan pakai `onclick=`/`onload=` di HTML atau `eval`. Alamat server baru harus ditambah ke `connect-src`. Library CDN dimuat lewat `cdnScript()` dengan SRI; ganti versi = ganti hash. Tes yang memakai `eval` butuh `bypassCSP`.
+- **Dua kunci (0.4.4)**: `A.token` (Shortcuts, hanya mengirim) dan `A.rt` = `READ_KEY` di Apps Script (app membaca, PDF, backup). Baca lewat `inGet()`, yang tetap jalan dengan script lama. Shortcuts tidak pernah memakai `A.rt`.
+- **Email (0.4.4)**: alamat pengirim dicocokkan utuh lewat `mailKnown()`/`MAIL_OK`; pengirim yang tidak dikenal masuk "Needs review".
+- **Restore (0.4.4)**: setiap data lewat `recOk()`. Field baru yang wajib berformat tertentu ditambahkan di sana. Backup manual juga dikunci utuh (`backup-locked`).
+- **Kunci app (0.4.4)**: PIN disimpan PBKDF2 (`p2:...`), hash lama ditingkatkan saat dibuka. Jeda salah PIN ada di `dompetku-lk`.
 - Password PDF hanya disimpan di HP; file cadangan (sejak 0.3.2) berisi semua data dan setting. `dump()` membuang yang rahasia (URL inbox, token, `pdfPw`, kunci app); `secrets()` + `seal()` menaruhnya di `j.sec`, dienkripsi PIN (PBKDF2 + AES-GCM). PIN tidak bisa dipulihkan. Setting auto-log ada di `j.auto`, bukan `j.settings.auto`, supaya versi lama tidak menghapus URL-nya sendiri. File cadangan lama tetap harus bisa dipulihkan.
 - Jangan pernah mengirim URL Apps Script bersama token di teks mana pun. URL dari "Salin URL" berisi token.
 - Tiap tester membuat Google Sheet + Apps Script sendiri.
