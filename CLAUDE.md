@@ -9,19 +9,20 @@ Nata (nama lama: Dompetku, diganti di 0.4) adalah web app pencatat keuangan prib
 ## Repo & kanal rilis
 | Kanal | Repo | URL | Isi |
 |---|---|---|---|
-| Dev | `CalianaLynx/dompetku-dev` | https://calianalynx.github.io/dompetku-dev/ | Versi uji pemilik |
-| Stabil | `CalianaLynx/dompetku` | https://calianalynx.github.io/dompetku/ | Untuk 5 tester **dan data asli pemilik** — hati-hati |
+| Dev | `CalianaLynx/nata-dev` | https://calianalynx.github.io/nata-dev/ | Versi uji pemilik |
+| Stabil | `CalianaLynx/nata` | https://calianalynx.github.io/nata/ | Untuk 5 tester **dan data asli pemilik** — hati-hati |
 
+- **Alamat pindah (24 Des 2026)**: repo dulu bernama `dompetku-dev` dan `dompetku`. GitHub Pages tidak mengalihkan alamat lama, dan alamatnya membedakan huruf besar/kecil (`/Nata/` ≠ `/nata/`). Mengganti nama repo memutus semua app yang sudah terpasang, jadi jangan diganti lagi.
 - `index.html` dan `sw.js` **identik** di kedua repo. Kanal dibedakan otomatis: `CH='dev'` kalau path berisi `-dev` (atau `?ch=dev`).
 - Yang beda di repo dev: `manifest.webmanifest` ("Nata Dev", id tetap `dompetku-dev`) dan ikon dengan pita oranye "DEV". **Jangan timpa file-file itu** di repo dev dengan versi stabil, dan sebaliknya.
 - `SK(k)` menambah prefix dev pada kunci storage (`dompetku-v1` → `dompetku-dev-v1`), jadi data dev dan stabil terpisah.
 
-- **Nama lama yang sengaja dipertahankan (0.4)**: nama repo dan URL, kunci storage `dompetku-*`, cache `dompetku:`, id manifest, penanda backup `app:'dompetku'`, UID kalender, dan isi template Apps Script (folder Drive `Dompetku PDF`). Jangan diganti, karena data, backup, dan kiriman lama bisa putus. Catatan "What's new" lama juga tetap.
+- **Nama lama yang sengaja dipertahankan (0.4)**: kunci storage `dompetku-*`, cache `dompetku:`, id manifest, penanda backup `app:'dompetku'`, UID kalender, dan isi template Apps Script (folder Drive `Dompetku PDF`). Jangan diganti, karena data, backup, dan kiriman lama bisa putus. Catatan "What's new" lama juga tetap.
 - **Logo**: kawung, empat kelopak (`#1d2a24`, satu `#c8772e`, latar `#f4efe6`), juga digambar di gambar split bill.
 
 ## Aturan kerja (WAJIB)
 1. **Nama versi**: sebelum menaikkan versi, **tanya pemilik nama versinya** kecuali dia sudah menyebutkannya. Skema: `0.1.9`, `0.1.9.1`, dst. Nama versi lama jangan diubah.
-2. **Normalnya hanya kerjakan repo dev** (`dompetku-dev`). Salin `index.html` + `sw.js` ke repo stabil **hanya kalau pemilik bilang mau rilis ke tester**.
+2. **Normalnya hanya kerjakan repo dev** (`nata-dev`). Salin `index.html` + `sw.js` ke repo stabil **hanya kalau pemilik bilang mau rilis ke tester**.
 3. **Panduan lengkap & catatan versi** (`docs/`, atau dokumen panduan) hanya diperbarui saat rilis ke tester, bukan tiap update.
 4. "Apa yang baru" di dalam app (`WHATSNEW`) **diperbarui di setiap versi**.
 5. Jangan pernah commit token, URL Apps Script milik pemilik, password PDF, atau data transaksi asli.
