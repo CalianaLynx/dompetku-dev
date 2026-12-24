@@ -49,6 +49,7 @@ Semua di `index.html` kecuali disebut lain:
 - **Tagihan per bulan (0.3.4)**: `b.mon[key]={amt,on,skip}`, pause sementara `pzFrom/pzTo`. Baca lewat `billRaw/billDue/billAmt/billsIn`, jangan langsung `b.amt`.
 - **Budget acara (0.3.4)**: `S.events`, transaksi menunjuk lewat `t.ev` (`evA` = masuk otomatis karena tanggal). **Uang pinjaman**: transfer `cat:'borrow'`/`'payback'` dengan `who`, dihitung `owes()`.
 - **Warna (0.3.5.1)**: merah (`--exp`) hanya untuk masalah atau angka negatif, dan `--acc` bukan merah (sama dengan `--ink`). Bar kategori memakai warna kategori (`.bar i.cb`). Teks di mode terang wajib kontras minimal 4,5:1.
+- **Tampilan (0.3.7)**: Home dibuka dengan jatah aman per hari (`.hc`) lalu ringkasan pengeluaran (`.hc2`). Budget yang lewat diurutkan ke atas, `.bmk s` = garis batas hari ini. Activity: `txMore()` membuat satu kartu `.dayc` per hari. Form: field uang dengan `big:1` tampil besar di tengah.
 - **Render**: `render()` hanya menggambar layar aktif (`rHome`, `rTx`, `rBud`, `rWal`, `rBill`). Diawali `postRecur()` (transaksi berulang + `matchRecur`) dan `settleHolds()`.
 - **Animasi**: kurva pegas `SPR`/`SPRB`, FLIP saat buka kartu, `moving()` mematikan blur saat animasi. Blur (`backdrop-filter`) hanya di nav bar, sheet, toast, selection bar, nav pill, update bar.
 - **Update app**: `checkUpdate()` membandingkan `APP_VER` dari `index.html` terbaru (no-store), menampilkan bar "Versi X tersedia · Perbarui".
