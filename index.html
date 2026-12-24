@@ -178,6 +178,8 @@ main{max-width:1100px;margin:0 auto;padding:16px}
 .shh button{width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);font-size:22px;flex:none}
 .fld{display:block;margin-bottom:14px}.fld .lab{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-bottom:6px}
 .fld input:not([type=radio]):not([type=checkbox]):not([type=file]),.fld select,.sh textarea,#lkPin{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--soft);font-size:16px;min-height:48px}
+/* iPhone draws date and time fields with content-box, so they ran past the screen edge */
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;max-width:100%}input::-webkit-date-and-time-value{text-align:start;margin:0}
 .fld[data-k=amt] input{font:800 26px 'Red Hat Display',system-ui,sans-serif}
 .chk{display:flex;gap:10px;align-items:center;font-weight:600}.chk input{width:22px;height:22px;accent-color:var(--acc);flex:none}
 .sw{display:flex;gap:10px;flex-wrap:wrap}.sw label{position:relative}.sw input{position:absolute;opacity:0}
@@ -189,7 +191,7 @@ main{max-width:1100px;margin:0 auto;padding:16px}
 .xtra{border-top:1px solid var(--line);margin-top:16px;padding-top:16px;display:grid;gap:10px}
 .hint{font-size:13px;color:var(--mute);margin:-8px 0 14px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom));background:#0b1630;color:#fff;border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:14px;align-items:center;z-index:80;width:max-content;max-width:calc(100% - 32px);box-shadow:0 8px 24px rgba(0,0,0,.3)}
-#toast button{flex:none;border:0;background:none;color:#ff7aa8;font-weight:700;min-height:36px}
+#toast{pointer-events:none}#toast button{pointer-events:auto;flex:none;border:0;background:none;color:#ff7aa8;font-weight:700;min-height:36px}
 </style>
 <div id="sheet" hidden><div class="sh" role="dialog" aria-modal="true" aria-labelledby="shTitle">
 <div class="shh"><h3 id="shTitle"></h3><button id="shX" aria-label="Close">×</button></div>
@@ -420,12 +422,12 @@ const CH=/-dev(\/|$)/i.test(location.pathname)||/[?&]ch=dev\b/.test(location.sea
 const SK=k=>CH?k.replace(/^dompetku-/,'dompetku-dev-'):k;
 const LOC='en-ID';
 
-const APP_VER=64; // nomor build internal, dipakai untuk membandingkan versi
-const APP_NAME='0.3.7'; // nama versi yang tampil (ditentukan pemilik app)
-const VER_NAMES={31:'0.1.5.1',32:'0.1.5.2',33:'0.1.5.3',34:'0.1.6',35:'0.1.6.1',36:'0.1.7',37:'0.1.8',38:'0.1.8.1',39:'0.1.8.2',40:'0.1.8.3',41:'0.1.8.4',42:'0.1.9',43:'0.1.9.2',44:'0.2',45:'0.2.1',46:'0.2.2',47:'0.2.3',48:'0.2.3.1',49:'0.2.3.2',50:'0.2.4',51:'0.2.5',52:'0.2.6',53:'0.2.7',54:'0.2.7.1',55:'0.2.8',56:'0.2.8.1',57:'0.3',58:'0.3.1',59:'0.3.2',60:'0.3.4',61:'0.3.5',62:'0.3.5.1',63:'0.3.6',64:'0.3.7'}; // build → nama versi; build lama tampil sebagai angka
+const APP_VER=65; // nomor build internal, dipakai untuk membandingkan versi
+const APP_NAME='0.3.7.1'; // nama versi yang tampil (ditentukan pemilik app)
+const VER_NAMES={31:'0.1.5.1',32:'0.1.5.2',33:'0.1.5.3',34:'0.1.6',35:'0.1.6.1',36:'0.1.7',37:'0.1.8',38:'0.1.8.1',39:'0.1.8.2',40:'0.1.8.3',41:'0.1.8.4',42:'0.1.9',43:'0.1.9.2',44:'0.2',45:'0.2.1',46:'0.2.2',47:'0.2.3',48:'0.2.3.1',49:'0.2.3.2',50:'0.2.4',51:'0.2.5',52:'0.2.6',53:'0.2.7',54:'0.2.7.1',55:'0.2.8',56:'0.2.8.1',57:'0.3',58:'0.3.1',59:'0.3.2',60:'0.3.4',61:'0.3.5',62:'0.3.5.1',63:'0.3.6',64:'0.3.7',65:'0.3.7.1'}; // build → nama versi; build lama tampil sebagai angka
 const vName=b=>VER_NAMES[b]||String(b);
 // Catatan per versi. Tambahkan entri baru di paling atas setiap rilis, dan naikkan APP_VER.
-const WHATSNEW={"64":["Home opens with how much is safe to spend per day, how much of your budget is used and whether you are going too fast. Spending, income and net sit together right below it.", "Budget puts categories you went over at the top. The line on each bar shows where your spending should be today.", "Log transaction shows a large amount first, and you can swipe through your most used categories. Quick log, Scan receipt and Split bill moved to the bottom.", "Activity gives each day its own card, with Today and Yesterday marked."],
+const WHATSNEW={"65":["Your own categories can have a logo. Pick from 126 logos in Settings > Manage categories, or search in English or Indonesian. Recurring transactions, Awaiting confirmation and account totals show category logos too.","Fixed: Edit installment can be saved again.","Date and time fields no longer run past the edge of the screen on iPhone.","Limits, balances, goals, installments and other amounts now show thousands separators while you type.","Fixed: a message at the bottom no longer blocks the Save button.","Fixed: renaming an older account could make the e-statement check skip earlier transactions. Undoing a deleted category now brings its subcategories back.","Fixed: a foreign currency purchase turned into installments now keeps the right amount every month."],"64":["Home opens with how much is safe to spend per day, how much of your budget is used and whether you are going too fast. Spending, income and net sit together right below it.", "Budget puts categories you went over at the top. The line on each bar shows where your spending should be today.", "Log transaction shows a large amount first, and you can swipe through your most used categories. Quick log, Scan receipt and Split bill moved to the bottom.", "Activity gives each day its own card, with Today and Yesterday marked."],
 "63":["Home is shorter: the large card and its limit summary are gone. Your cards, balances and limits are all in Wallet."],
 "62":["Gojek and Grab: if the app has no default account yet, funds on hold now show up in Needs review instead of being skipped. Pick the account once and the rest is logged.", "Two trips with the same fare within an hour are now logged separately once the first one has ended. The request to tip the driver counts as the end of a trip.", "Clearer Shortcuts steps for app notifications: how to get Title and Body from Shortcut Input, and how to check that a notification arrived.", "Numbers are easier to read in light mode: green, red and gray text is darker.", "Red now only means a problem. The ring on Home turns red when you spend faster than your budget, and By category uses each category's own color.", "A budget you went over, or a balance forecast below zero, now shows in red.", "Log transaction: Quick log, Scan receipt and Split bill fit on one line, and the amount is bigger.", "Wallet and Budget are tidier, with less empty space. Copy last period moved below the list of budgets."],
 "61":["Split bill can read a photo of the receipt. The items, prices, discount, service charge and tax are filled in, so you only choose who had what. It tells you if the items don't match the receipt total.", "Scan receipt now also offers Split this bill.", "Share a split bill as a picture. It shows the place, who had what, what each person pays and the total. Pick WhatsApp in the share menu, then the chat or group.", "Open a saved split bill and tap Share split bill to send it again. You can set the name shown for you, and sharing as text is still there."],
@@ -841,12 +843,12 @@ const mDec=()=>!ZERO.includes(($('#f_cur')||{}).value||st().cur);
 const mFmt=n=>n===''||n==null||!isFinite(n)?'':new Intl.NumberFormat(LOC,{maximumFractionDigits:2}).format(n);
 function mParse(s){s=String(s).replace(/[^\d.,]/g,'');const d=s.lastIndexOf('.'),c=s.lastIndexOf(',');let p=-1;if(d>=0&&c>=0)p=Math.max(d,c);else{const x=Math.max(d,c),ch=s[x];if(x>=0&&s.indexOf(ch)===x&&s.length-x-1!==3)p=x}
  return p<0?parseFloat(s.replace(/[.,]/g,''))||0:parseFloat(s.slice(0,p).replace(/[.,]/g,'')+'.'+s.slice(p+1))||0}
-function mType(el,e){const key=e&&((e.data||'').length===1||/^delete/.test(e.inputType||''));let v=el.value,at=el.selectionStart??v.length;const dec=mDec();
- if(!key){const n=mParse(v);el.value=v.trim()?mFmt(dec?n:Math.round(n)):'';el.dataset.raw=v.trim()?String(dec?n:Math.round(n)):'';return}
+function mType(el,e){const key=e&&((e.data||'').length===1||/^delete/.test(e.inputType||''));let v=el.value,at=el.selectionStart??v.length;const dec=mDec(),sg=el.dataset.neg&&/^\s*[-−]/.test(v)?'-':'';
+ if(!key){const n=mParse(v)*(sg?-1:1);el.value=v.trim()?mFmt(dec?n:Math.round(n)):'';el.dataset.raw=v.trim()?String(dec?n:Math.round(n)):'';return}
  if(e.data==='.'||e.data===','){const rest=v.slice(0,at-1)+v.slice(at);v=dec&&!rest.includes(',')?v.slice(0,at-1)+','+v.slice(at):rest;if(v===rest)at--}
  let left=v.slice(0,at).replace(/[^\d,]/g,'').length;v=v.replace(/[^\d,]/g,'');let[a,b]=v.split(',');a=a.replace(/^0+(?=\d)/,()=>{left=Math.max(0,left-1);return''});
- const hasD=dec&&v.includes(',');if(hasD&&!a){a='0';left++}const out=a.replace(/\B(?=(\d{3})+$)/g,'.')+(hasD?','+(b||'').slice(0,2):'');el.value=out;el.dataset.raw=out?String(parseFloat(out.replace(/\./g,'').replace(',','.'))||0):'';
- let i=0;while(i<out.length&&left>0){if(out[i]!=='.')left--;i++}try{el.setSelectionRange(i,i)}catch(x){}}
+ const hasD=dec&&v.includes(',');if(hasD&&!a){a='0';left++}const out=a.replace(/\B(?=(\d{3})+$)/g,'.')+(hasD?','+(b||'').slice(0,2):'');el.value=sg+out;el.dataset.raw=out?sg+String(parseFloat(out.replace(/\./g,'').replace(',','.'))||0):'';
+ let i=0;while(i<out.length&&left>0){if(out[i]!=='.')left--;i++}if(sg&&at>0)i++;try{el.setSelectionRange(i,i)}catch(x){}}
 /* an archived account that this record already uses stays in its list, so saving never clears it */
 function optsOf(f,v){let o=typeof f.o==='function'?f.o(v):f.o;const w=F&&F.val&&F.val[f.k];if(w&&w!=='')for(const id of Array.isArray(w)?w:[w]){const x=S.cards.has(id)&&!o.some(y=>y[0]===id)?archOpt(id):[];if(x.length)o=[...o,...x]}return o}
 function fieldHTML(f,v){const val=v[f.k]??f.d??'';const lab=typeof f.l==='function'?f.l(v):(f.l||'');let inner;
@@ -858,7 +860,7 @@ function fieldHTML(f,v){const val=v[f.k]??f.d??'';const lab=typeof f.l==='functi
  else if(f.t==='area')inner=`<textarea id="f_${f.k}" rows="${f.rows||4}" placeholder="${esc(f.ph||'')}" autocomplete="off" autocapitalize="sentences">${esc(val||'')}</textarea>`;
  else if(f.t==='multi'){const sel=new Set(Array.isArray(val)?val:[]);inner=`<div class="mchk">${optsOf(f,v).map(([a,b])=>`<label${b.startsWith('   ')?' class="sub"':''}><input type="checkbox" name="f_${f.k}" value="${esc(a)}" ${sel.has(a)?'checked':''}><span>${esc(b.replace(/^\s*↳\s*/,''))}</span></label>`).join('')}</div>`}
  else if(f.t==='photo')inner=`<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><img id="phPrev" alt="" style="width:110px;aspect-ratio:1.586;object-fit:cover;border-radius:10px;background:var(--soft)" ${/^data:image\//.test(val)?`src="${esc(val)}"`:''}><label class="btn" style="cursor:pointer">Choose card photo<input type="file" accept="image/*" id="f_photo_in" hidden></label></div>`;
- else if(f.t==='money')inner=(f.big?'<label class="amtw"><span id="amtC"></span>':'')+`<input id="f_${f.k}" aria-labelledby="l_${f.k}" type="text" inputmode="decimal" data-raw="${esc(val)}" value="${esc(val===''?'':mFmt(+val))}" placeholder="${esc(f.ph||'0')}" autocomplete="off">`+(f.big?'</label>':'');
+ else if(f.t==='money')inner=(f.big?'<label class="amtw"><span id="amtC"></span>':'')+`<input id="f_${f.k}" aria-labelledby="l_${f.k}" type="text" inputmode="decimal"${f.neg?' data-neg="1"':''} data-raw="${esc(val)}" value="${esc(val===''?'':mFmt(+val))}" placeholder="${esc(f.ph||'0')}" autocomplete="off">`+(f.big?'</label>':'');
  else inner=`<input id="f_${f.k}" aria-labelledby="l_${f.k}" type="${f.t==='num'?'number':f.t||'text'}" ${f.t==='num'?'inputmode="decimal" step="any"':''} ${f.im?`inputmode="${f.im}"`:''} ${f.max?`maxlength="${f.max}"`:''} value="${esc(val)}" placeholder="${esc(f.ph||'')}" autocomplete="off">`;
  return `<div class="fld" data-k="${f.k}"><span class="lab" id="l_${f.k}">${esc(lab)}</span>${inner}</div>${f.hint?`<p class="hint" data-h="${f.k}">${esc(f.hint)}</p>`:''}`}
 function readForm(){const v={};for(const f of F.fields){if(f.t==='seg'||f.t==='color'||f.t==='logo'){const r=document.querySelector(`#shBody input[name="f_${f.k}"]:checked`);v[f.k]=r?r.value:'';if(f.t==='color'&&v[f.k]==='custom')v[f.k]=($('#f_'+f.k+'_c')||{}).value||''}else if(f.t==='multi'){v[f.k]=[...document.querySelectorAll(`#shBody input[name="f_${f.k}"]:checked`)].map(x=>x.value)}else if(f.t==='photo'){v[f.k]=F.photo!==undefined?F.photo:((F.val||{})[f.k]||'')}else{const el=$('#f_'+f.k);if(!el)continue;v[f.k]=f.t==='check'?el.checked:f.t==='money'?(parseFloat(el.dataset.raw)||0):f.t==='num'?(parseFloat(el.value)||0):el.value.trim()}}return v}
@@ -925,7 +927,7 @@ function txForm(t,pre){if(t&&t.cat==='lend')return lendForm(t);if(t&&t.cat==='re
   const x={...(t||{}),type:n.type,cat:n.type==='trf'?(!isPk(n.to)&&n.cat&&n.cat!=='trf'&&CAT[n.cat]&&CAT[n.cat].t==='trf'?n.cat:trfCat(n.to)):n.cat,acct:n.acct,date:n.date,note:n.note,pending:n.pending};if(n.time){if(tEd){if(n.time!==hm(x.time)){x.time=n.time;x.tk='u'}}else if(!t){x.time=tDef||!tm0?nowT():tm0;x.tk=tm0?tk0:'m'}}else{delete x.tk;if(t&&t.time===undefined)delete x.time;else x.time=''}if(!n.pending)delete x.rwait;if(t&&t.askPayee&&(n.type!==t.type||n.cat!==t.cat))delete x.askPayee;if(n.type==='trf')x.to=n.to;else delete x.to;
   if(n.type!=='exp'){delete x.ev;delete x.evA}else if((n.ev||'')!==(x.ev||'')||(!t&&S.events.size)){x.ev=n.ev||'';if(!t&&!evEd&&n.ev)x.evA=true;else delete x.evA}
   if(n.cur&&n.cur!==base){if(!(n.rate>0))return'Enter the rate first';x.oamt=n.amt;x.ocur=n.cur;x.rate=n.rate;x.amt=rnd(n.amt*n.rate)}else{x.amt=n.amt;delete x.oamt;delete x.ocur;delete x.rate}
-  delete x.split;delete x.lent;delete x.spq;delete x.spme;delete x.sbill;const sc=!(t&&t.grp)&&sbLive(sb,n);if(sc){x.sbill=sb;if(sc.l.length){const k=x.amt/n.amt;x.split=sc.l.map(y=>({n:y.n,a:rnd(y.a*k)}));x.lent=Math.min(x.amt,rnd(x.split.reduce((a,y)=>a+y.a,0)));x.spq=n.sp;x.spme=true}}else if(n.type==='exp'&&n.sp&&!(+n.inst>1)&&!(t&&t.grp)){const r=parseSplit(n.sp,n.amt,n.spme);if(r.err)return r.err;const k=x.amt/n.amt;if(r.l.length){x.split=r.l.map(y=>({n:y.n,a:rnd(y.a*k)}));x.lent=Math.min(x.amt,rnd(x.split.reduce((a,y)=>a+y.a,0)));x.spq=n.sp;x.spme=n.spme}}
+  if(!(t&&t.grp)){delete x.split;delete x.lent;delete x.spq;delete x.spme;delete x.sbill}const sc=!(t&&t.grp)&&sbLive(sb,n);if(sc){x.sbill=sb;if(sc.l.length){const k=x.amt/n.amt;x.split=sc.l.map(y=>({n:y.n,a:rnd(y.a*k)}));x.lent=Math.min(x.amt,rnd(x.split.reduce((a,y)=>a+y.a,0)));x.spq=n.sp;x.spme=true}}else if(n.type==='exp'&&n.sp&&!(+n.inst>1)&&!(t&&t.grp)){const r=parseSplit(n.sp,n.amt,n.spme);if(r.err)return r.err;const k=x.amt/n.amt;if(r.l.length){x.split=r.l.map(y=>({n:y.n,a:rnd(y.a*k)}));x.lent=Math.min(x.amt,rnd(x.split.reduce((a,y)=>a+y.a,0)));x.spq=n.sp;x.spme=n.spme}}
   if(!t&&!dupOk&&x.type==='trf'&&['topup','flazz'].includes(trfCat(x.to))){const m=topMatch({amt:x.amt,to:x.to,payer:x.acct,date:x.date,ms:tMs(x.date,x.time)});if(m&&m.k==='trf'){dupOk=true;return'Already logged: '+topDesc(m.t)+'. Tap Save again to add it anyway'}}
   const N=+n.inst||0;
   if(!t&&N>1&&n.type==='exp'&&isCredit(n.acct)){const grp=gid(),per=rnd(x.amt/N),ids=[];for(let k=0;k<N;k++){const id=grp+'_'+k;ids.push(id);const a=k===N-1?rnd(x.amt-per*(N-1)):per;put('tx',{...x,id,amt:a,oamt:x.oamt?x.oamt/N:undefined,date:addM(n.date,k),time:k?'':x.time,inst:`${k+1}/${N}`,grp,ts:Date.now()+k},true)}
@@ -944,16 +946,16 @@ function cardForm(c){const v=c?{...c}:{kind:'debit',design:'grad',color:COLORS[S
  {k:'name',t:'text',l:'Name',ph:'e.g. Main BCA'},
  {k:'kind',t:'sel',l:'Type',o:Object.entries(KIND_C)},
  {k:'bank',t:'text',l:'Bank / issuer',ph:'Optional'},
- {k:'start',t:'num',l:v=>v.kind==='credit'?'Current statement balance':v.kind==='loan'?'Current loan balance':'Current balance'},
+ {k:'start',t:'money',neg:1,l:v=>v.kind==='credit'?'Current statement balance':v.kind==='loan'?'Current loan balance':'Current balance'},
  {k:'lgroup',t:'sel',l:'Limit',o:()=>lgOpts(c),show:v=>v.kind==='credit'&&lgOpts(c).length>1,hint:'Choose "Share with" if this card shares one limit with another card from the same bank, e.g. BCA Visa and BCA Mastercard.'},
- {k:'limit',t:'num',l:()=>c&&cardsAll().some(x=>x.id!==c.id&&x.kind==='credit'&&lgRoot(x)===c.id)?'Shared limit':'Card limit',show:v=>v.kind==='credit'&&!v.lgroup},
+ {k:'limit',t:'money',l:()=>c&&cardsAll().some(x=>x.id!==c.id&&x.kind==='credit'&&lgRoot(x)===c.id)?'Shared limit':'Card limit',show:v=>v.kind==='credit'&&!v.lgroup},
  {k:'due',t:'num',l:'Due day (1–31)',show:v=>v.kind==='credit'||v.kind==='loan'},
  {k:'last4',t:'text',l:'Last 4 digits',max:4,im:'numeric',ph:'Optional',show:v=>v.kind==='credit'||v.kind==='debit'},
  {k:'design',t:'seg',l:'Card style',o:[['grad','Gradient'],['lines','Lines'],['orb','Circles'],['solid','Plain'],['photo','Photo']]},
  {k:'color',t:'color',l:'Color',show:v=>v.design!=='photo'},
  {k:'photo',t:'photo',l:'Card photo',show:v=>v.design==='photo',hint:'Photos are stored on this phone only. Cover the card number & CVV before taking the photo.'}],
  extra:c?`<p class="sm mute" style="margin-top:14px">The balance is the number above plus every transaction on this account.</p><button class="btn wide" data-act="cardTx" data-id="${esc(c.id)}">View this card's transactions</button><button class="btn wide" style="margin-top:10px" data-act="${c.arch?'unarch':'arch'}" data-id="${esc(c.id)}">${c.arch?'Bring back from archive':'Archive this account'}</button>`:'',
- onSave:n=>{if(n.kind!=='credit'||n.lgroup===(c&&c.id))n.lgroup='';if(n.lgroup&&c&&cardsAll().some(x=>x.id!==c.id&&x.lgroup===c.id)){cardsAll().filter(x=>x.lgroup===c.id).forEach(x=>put('cards',{...x,lgroup:n.lgroup},true))}if(!n.name)return'Give it a name first';if(n.design==='photo'&&!n.photo)return'Choose a photo first';if(n.design!=='photo')n.photo='';if(!c||(+c.start||0)!==(+n.start||0)||!c.startAt)n.startAt=(c&&c.startAt&&(+c.start||0)===(+n.start||0))?c.startAt:td();put('cards',{...(c||{}),...n,id:c?.id||gid(),order:c?.order??S.cards.size})},
+ onSave:n=>{if(n.kind!=='credit'||n.lgroup===(c&&c.id))n.lgroup='';if(n.lgroup&&c&&cardsAll().some(x=>x.id!==c.id&&x.lgroup===c.id)){cardsAll().filter(x=>x.lgroup===c.id).forEach(x=>put('cards',{...x,lgroup:n.lgroup},true))}if(!n.name)return'Give it a name first';if(n.design==='photo'&&!n.photo)return'Choose a photo first';if(n.design!=='photo')n.photo='';if(!c||(+c.start||0)!==(+n.start||0))n.startAt=td();n.due=Math.min(31,Math.max(0,Math.round(n.due)||0));put('cards',{...(c||{}),...n,id:c?.id||gid(),order:c?.order??S.cards.size})},
  onDel:c&&(()=>delU('cards',c.id,'Card deleted'))})}
 
 function archForm(c){const v=acctVal(c),nb=[...L('bills'),...L('recur')].filter(x=>!x.paused&&!ended(x)&&[x.acct,x.to,x.card].includes(c.id)).length;closeForm();
@@ -1013,7 +1015,7 @@ function billForm(b,pre,bk){const pzOn=b&&b.pzTo&&b.pzTo>td();const v=b?{...b,pz
  {k:'pz',t:'sel',l:'Pause',o:v=>[['','Not paused'],...(pzOn?[['keep','Until '+fD(b.pzTo,{day:'numeric',month:'short',year:'numeric'})]]:[]),...(v.freq==='monthly'?[['1','For 1 month'],['2','For 2 months'],['3','For 3 months']]:[]),['on','Until I resume it']]}],
  extra:b&&b.freq!=='once'&&!b.paused&&!ended(b)?`${bk&&bk!=='once'&&!isPaid(b,bk)?`<button type="button" class="btn wide" style="margin-top:14px" data-act="billMon" data-id="${esc(b.id)}" data-k="${esc(bk)}">Change or skip ${monN(billBase(b,bk))} only</button>`:''}${billYear(b)}`:'',
  onSave:n=>{if(!n.name)return'Give it a name first';if(!(n.amt>0))return'Enter the amount';const pz=n.pz;delete n.pz;n.paused=pz==='on';if(pz!=='keep'){n.pzFrom=+pz?td():'';n.pzTo=+pz?addM(td(),+pz):''}if(n.freq==='once'&&!n.on)return'Enter the due date';n.day=Math.min(31,Math.max(1,Math.round(n.day)||1));const x=new Date();
-  if(n.freq==='once'&&!n.card&&CC_WORD.test(n.name)){const c=cardFromText(n.name,n.amt);if(c)n.card=c.id}if(n.freq!=='once'||!n.card)n.card='';put('bills',{...(b||{}),...n,id:b?.id||gid(),paid:b?.paid||[],issued:b?.issued||td(),since:b?.since||ymd(new Date(x.getFullYear(),x.getMonth(),1))});if(pre&&pre._inbox){const ib=S.inbox.get(pre._inbox);if(ib)put('inbox',{...ib,status:'done'},true);render()}},
+  if(n.freq==='once'&&!n.card&&CC_WORD.test(n.name)){const c=cardFromText(n.name,n.amt);if(c)n.card=c.id}if(n.freq!=='once'||!n.card)n.card='';put('bills',{...(b||{}),...n,id:b?.id||gid(),paid:b?.paid||[],issued:b?b.issued:td(),since:b?.since||ymd(new Date(x.getFullYear(),x.getMonth(),1))});if(pre&&pre._inbox){const ib=S.inbox.get(pre._inbox);if(ib)put('inbox',{...ib,status:'done'},true);render()}},
  onDel:b&&(()=>delU('bills',b.id,'Bill deleted'))})}
 function payForm(b,k){openForm({title:'Pay '+b.name,val:{acct:b.acct||'',amt:billAmt(b,k),date:td()},fields:[{k:'amt',t:'money',l:'Amount paid'},{k:'acct',t:'sel',l:'Paid with',o:accts},{k:'date',t:'date',l:'Payment date'}],saveLabel:'Mark as paid',
  onSave:n=>{if(!(n.amt>0))return'Enter the amount';const t=b.card?{id:gid(),type:'trf',amt:n.amt,cat:'ccpay',acct:n.acct,to:b.card,date:n.date||td(),note:b.name,bill:b.id,ts:Date.now()}:{id:gid(),type:'exp',amt:n.amt,cat:b.cat||'util',acct:n.acct,date:n.date||td(),note:b.name,bill:b.id,ts:Date.now()};if(b.card&&n.acct===b.card)return'Pick the paying account, not the card';put('tx',t,true);put('bills',{...b,paid:[...(b.paid||[]),k]});toast(b.name+' paid off',()=>{del('tx',t.id,true);put('bills',b)})}})}
@@ -1035,7 +1037,7 @@ function budForm(b){const p=period(off);const used=new Set();L('budgets').forEac
   put('budgets',o);if(dup&&b)del('budgets',b.id);if(n.allAc)L('budgets').forEach(x=>{if(x.id!==o.id)put('budgets',{...x,accts:n.accts||[]},true)});render()},
  onDel:b&&(()=>delU('budgets',b.id,'Budget deleted'))})}
 function goalForm(g){const v=g?{...g}:{color:'#0f8a5f'};
- openForm({title:g?'Edit goal':'New goal',val:v,focus:g?null:'name',fields:[{k:'name',t:'text',l:'Goal name',ph:'e.g. Emergency fund'},{k:'target',t:'num',l:'Goal'},{k:'link',t:'multi',l:'Follow the balance of (optional)',o:goalOpts,hint:'The goal then moves with these balances. Leave empty to type the amount yourself.'},{k:'saved',t:'num',l:'Saved so far',show:v=>!(v.link||[]).length},{k:'deadline',t:'date',l:'Deadline (optional)'},{k:'color',t:'color',l:'Color'}],
+ openForm({title:g?'Edit goal':'New goal',val:v,focus:g?null:'name',fields:[{k:'name',t:'text',l:'Goal name',ph:'e.g. Emergency fund'},{k:'target',t:'money',l:'Goal'},{k:'link',t:'multi',l:'Follow the balance of (optional)',o:goalOpts,hint:'The goal then moves with these balances. Leave empty to type the amount yourself.'},{k:'saved',t:'money',l:'Saved so far',show:v=>!(v.link||[]).length},{k:'deadline',t:'date',l:'Deadline (optional)'},{k:'color',t:'color',l:'Color'}],
  onSave:n=>{if(!n.name)return'Give it a name first';if(!(n.target>0))return'Enter the goal';if((n.link||[]).length)n.saved=rnd(goalVal(n));put('goals',{...(g||{}),...n,id:g?.id||gid()})},
  onDel:g&&(()=>delU('goals',g.id,'Goal deleted'))})}
 function fundForm(g){const to=goalLinks(g).find(id=>!S.assets.has(id));if(to)return txForm(null,{type:'trf',to,cat:trfCat(to),note:g.name,acct:(cards().find(c=>c.id!==to&&c.kind==='debit')||{}).id||''});openForm({title:'Funds: '+g.name,val:{},focus:'amt',fields:[{k:'amt',t:'money',l:'Amount'},{k:'wd',t:'check',l:'This is a withdrawal (reduce funds)'}],
@@ -1047,15 +1049,15 @@ function assetForm(a){const v=a?{...a}:{kind:'fund'};
  {k:'sym',t:'text',l:'Coin ID (CoinGecko)',ph:'bitcoin, ethereum, solana',show:v=>v.kind==='crypto',hint:'Used for automatic prices. Find the ID in the coin page URL on coingecko.com.'},
  {k:'qty',t:'num',l:v=>({gold:'Weight (grams)',crypto:'Number of coins',stock:'Number of shares',fund:'Units'}[v.kind]||'Amount'),show:v=>QK.includes(v.kind)},
  {k:'price',t:'num',l:v=>v.kind==='gold'||v.kind==='crypto'?'Price per unit (fallback when offline)':v.kind==='stock'?'Latest price per share':'Latest NAV per unit',show:v=>QK.includes(v.kind)},
- {k:'value',t:'num',l:v=>v.kind==='debt'?'Remaining debt':'Current value',show:v=>!QK.includes(v.kind)},
- {k:'cost',t:'num',l:'Cost / total purchase price',show:v=>v.kind!=='debt'&&v.kind!=='cash',hint:'For profit/loss. Leave empty if not needed.'}],
+ {k:'value',t:'money',l:v=>v.kind==='debt'?'Remaining debt':'Current value',show:v=>!QK.includes(v.kind)},
+ {k:'cost',t:'money',l:'Cost / total purchase price',show:v=>v.kind!=='debt'&&v.kind!=='cash',hint:'For profit/loss. Leave empty if not needed.'}],
  onSave:n=>{if(!n.name)return'Give it a name first';put('assets',{...(a||{}),...n,id:a?.id||gid()});if(n.kind==='crypto'||n.kind==='gold')fetchPrices(true)},
  onDel:a&&(()=>delU('assets',a.id,'Deleted'))})}
 function catForm(c){const v=c?{...c}:{type:'exp',parent:'',color:'#7a8399'};
  openForm({title:c?'Edit category':'New category',val:v,focus:'name',fields:[{k:'name',t:'text',l:'Name',ph:'e.g. Coffee, Parking, Skincare'},{k:'type',t:'seg',o:[['exp','Expenses'],['inc','Income']],show:()=>!c},{k:'parent',t:'sel',l:'Parent',o:v=>[['','— Main category —'],...catOpts(v.type).filter(o=>!S.cats.get(o[0])?.parent&&o[0]!==c?.id)]},{k:'icon',t:'logo',l:'Logo',hint:'The first tile is automatic: the logo of the parent, or the first letter.'},{k:'color',t:'color',l:'Color'}],
  after:(n,k)=>{const b=!k&&$('.lgt [aria-pressed=true]');if(b)b.parentNode.scrollLeft=b.offsetLeft-b.parentNode.offsetLeft-60;const g=$('#shBody .lgg'),a=n.parent?icoOf(n.parent):'';g.style.setProperty('--c',n.color||(n.parent?cat(n.parent).c:'#7a8399'));$('#lgA').innerHTML=a?icSvg(a):esc(ini(n.name))},
  onSave:n=>{if(!n.name)return'Give it a name first';if(c&&n.parent&&kids(c.id).length)return'This category has subcategories, so it must stay a main category';put('cats',{...(c||{}),...n,type:c?c.type:n.type,id:c?.id||gid()})},
- onDel:c&&(()=>{kids(c.id).forEach(k=>{const x=S.cats.get(k);put('cats',{...x,parent:''},true)});delU('cats',c.id,'Category deleted')})})}
+ onDel:c&&(()=>{const ks=kids(c.id).map(k=>S.cats.get(k)).filter(Boolean);ks.forEach(x=>put('cats',{...x,parent:''},true));del('cats',c.id);toast('Category deleted',()=>{ks.forEach(x=>S.cats.has(x.id)&&put('cats',{...S.cats.get(x.id),parent:c.id},true));put('cats',c)})})})}
 function catsSheet(){const cu=L('cats');openForm({title:'Manage categories',noSave:true,fields:[],extra:`<p class="sm mute" style="margin-top:0">Add your own categories or subcategories, e.g. Food & drinks › Coffee. Tap one to change its logo or color. Built-in categories can't be deleted.</p>${cu.length?cu.map(c=>{const x=cat(c.id);return `<button class="row" data-cat="${esc(c.id)}">${catDot(c.id,x.c,ini(x.n))}<span class="grow1"><b>${esc(x.n)}</b><span>${x.pn?'Subcategory of '+esc(x.pn):'Main category'} · ${c.type==='inc'?'income':'spending'}</span></span></button>`}).join(''):'<div class="empty">No custom categories yet.</div>'}<button class="btn pri wide" style="margin-top:12px" data-act="addCat">+ Category / subcategory</button>`})}
 function settingsForm(){const s=st();
  openForm({title:'Settings',val:{...s,lock:!!s.lock},fields:[
@@ -1393,8 +1395,8 @@ function payeeForm(py,pre,txId){const v=pkVal(py?{...py}:Object.assign({act:'exp
  {k:'to',t:'sel',l:'To account',o:accts,show:v=>v.act==='trf',hint:'e.g. a joint savings account. Not counted as spending: the money moves to this account.'},
  {k:'note',t:'text',l:'Note name (optional)',ph:'e.g. Rent, Monthly savings'},
  {k:'rem',t:'text',l:'Only if the transfer note contains (optional)',ph:'e.g. rent',hint:'For one payee with several purposes: create several rules with different transfer notes.'},
- {k:'min',t:'num',l:'Minimum amount (optional)',ph:'0'},
- {k:'max',t:'num',l:'Maximum amount (optional)',ph:'0'},
+ {k:'min',t:'money',l:'Minimum amount (optional)',ph:'0'},
+ {k:'max',t:'money',l:'Maximum amount (optional)',ph:'0'},
  {k:'again',t:'check',l:'Also apply to earlier transactions to this payee'}],
  onSave:n=>{if(!n.name&&!pdig(n.acc))return'Enter the payee name or account no.';if(n.act==='trf'&&!n.to)return'Pick the destination account';if(+n.min&&+n.max&&+n.min>+n.max)return'Minimum is greater than maximum';{const e=pkTake(n);if(e)return e}
   const x={...(py||{}),...n,acc:pdig(n.acc),id:py?.id||gid()};delete x.again;if(x.act==='trf')delete x.cat;else delete x.to;put('payees',x,true);
@@ -1833,7 +1835,7 @@ function instForm(cid){const lc=liaCards();if(!lc.length){toast('Add a credit ca
  openForm({title:'Add installment',val:v,focus:'name',fields:[
  {k:'name',t:'text',l:'Installment name',ph:'iPhone 16, laptop, plane ticket'},
  {k:'acct',t:'sel',l:'Card',o:()=>liaCards().map(c=>[c.id,c.name])},
- {k:'monthly',t:'num',l:'Monthly installment',hint:'The amount that appears on each monthly bill (incl. interest/fees if any).'},
+ {k:'monthly',t:'money',l:'Monthly installment',hint:'The amount that appears on each monthly bill (incl. interest/fees if any).'},
  {k:'tot',t:'num',l:'Tenor (total months)'},
  {k:'done',t:'num',l:'Already billed (months)',hint:'Installments already billed earlier. Their amounts are treated as included in the card\'s current bill, so they aren\'t logged again.'},
  {k:'next',t:'date',l:'Next installment billing date'},
@@ -1852,9 +1854,9 @@ function instEdit(el){const x=instGroups().find(g=>g.grp===el.dataset.id);if(!x)
  openForm({title:'Edit installment',val:v,fields:[
  {k:'name',t:'text',l:'Installment name'},
  {k:'acct',t:'sel',l:'Card',o:()=>liaCards().map(c=>[c.id,c.name])},
- {k:'monthly',t:'num',l:'Monthly installment'},
+ {k:'monthly',t:'money',l:'Monthly installment'},
  {k:'tot',t:'num',l:'Tenor (total months)'},
- {k:'to',t:'num',l:'Next installment no.',hint:'The installment number on the next bill. E.g. if next month\'s bill says "Installment 4/12", enter 4.'},
+ {k:'ke',t:'num',l:'Next installment no.',hint:'The installment number on the next bill. E.g. if next month\'s bill says "Installment 4/12", enter 4.'},
  {k:'next',t:'date',l:'Next installment billing date'},
  {k:'cat',t:'sel',l:'Category',o:()=>catOpts('exp')}],
  extra:'<p class="sm mute" style="margin-top:12px">The remaining schedule is rebuilt from the data above. Installments already billed are not changed.</p>',
@@ -1866,7 +1868,7 @@ function instEdit(el){const x=instGroups().find(g=>g.grp===el.dataset.id);if(!x)
   render();toast(`${n.name}: installment no. ${ke} until ${tot} (${tot-ke+1}×)`,()=>{ids.forEach(i=>del('tx',i,true));past.forEach(t=>put('tx',t,true));old.forEach(t=>put('tx',t,true));render()})}})}
 function instAmt(el){const x=instGroups().find(g=>g.grp===el.dataset.id);if(!x)return;closeForm();
  openForm({title:'Change amount: '+x.name,val:{amt:x.monthly},focus:'amt',fields:[{k:'amt',t:'money',l:'Monthly installment ('+x.fut.length+' months)'}],
- onSave:n=>{if(!(n.amt>0))return'Enter the amount';const old=x.fut.map(t=>({...t}));x.fut.forEach(t=>put('tx',{...t,amt:n.amt},true));render();toast('Installment amount changed',()=>{old.forEach(o=>put('tx',o,true));render()})}})}
+ onSave:n=>{if(!(n.amt>0))return'Enter the amount';const old=x.fut.map(t=>({...t}));x.fut.forEach(t=>put('tx',{...t,amt:n.amt,oamt:undefined,ocur:undefined,rate:undefined},true));render();toast('Installment amount changed',()=>{old.forEach(o=>put('tx',o,true));render()})}})}
 function instPay(el){const x=instGroups().find(g=>g.grp===el.dataset.id);if(!x)return;closeForm();
  openForm({title:'Payoff '+x.name,val:{amt:x.left,date:td()},focus:'amt',saveLabel:'Pay off',fields:[{k:'amt',t:'money',l:'Total payoff',hint:'Adjust if the bank gives an interest discount or charges a payoff fee.'},{k:'date',t:'date',l:'Billing date'}],
  extra:`<p class="sm mute" style="margin-top:12px">The remaining ${x.fut.length} installments are replaced by one payoff transaction on ${esc(accName(x.card))}. The limit is fully restored once the card bill is paid.</p>`,
@@ -1876,14 +1878,14 @@ function instDel(el){const x=instGroups().find(g=>g.grp===el.dataset.id);if(!x)r
 function toInst(el){const t=S.tx.get(el.dataset.id);if(!t)return;closeForm();
  openForm({title:'Convert to installments',val:{n:'6',fee:0,first:addM(t.date,1)},fields:[
  {k:'n',t:'sel',l:'Tenor',o:[['3','3 months'],['6','6 months'],['9','9 months'],['12','12 months'],['18','18 months'],['24','24 months'],['36','36 months']]},
- {k:'fee',t:'num',l:'Interest/fee per month (optional)',hint:'Enter 0 for 0% installments.'},
+ {k:'fee',t:'money',l:'Interest/fee per month (optional)',hint:'Enter 0 for 0% installments.'},
  {k:'first',t:'date',l:'First installment bill'}],saveLabel:'Convert to installments',
  extra:`<p class="sm mute" style="margin-top:12px">${esc(t.note||cat(t.cat).n)} ${fm(t.amt)} will be replaced by monthly installments on ${esc(accName(t.acct))}.</p>`,
  onSave:n=>{const N=+n.n;if(!(N>1))return'Pick tenor';const per=rnd(t.amt/N),grp=gid(),ids=[];
-  for(let k=0;k<N;k++){const id=grp+'_'+k;ids.push(id);put('tx',{...t,id,amt:(k===N-1?rnd(t.amt-per*(N-1)):per)+(+n.fee||0),date:addM(n.first||addM(t.date,1),k),inst:`${k+1}/${N}`,grp,auto:undefined,inbox:undefined,time:'',tk:undefined,ts:Date.now()+k},true)}
+  for(let k=0;k<N;k++){const id=grp+'_'+k;ids.push(id);put('tx',{...t,id,amt:(k===N-1?rnd(t.amt-per*(N-1)):per)+(+n.fee||0),oamt:undefined,ocur:undefined,rate:undefined,date:addM(n.first||addM(t.date,1),k),inst:`${k+1}/${N}`,grp,auto:undefined,inbox:undefined,time:'',tk:undefined,ts:Date.now()+k},true)}
   del('tx',t.id,true);render();toast(`Converted to ${N} installments`,()=>{ids.forEach(i=>del('tx',i,true));put('tx',t,true);render()})}})}
 function txExtra(t){if(!t)return '';if(t.type==='inc'){const r=repayBtns(t);if(r)return r}if(t.type==='exp'&&!t.bill&&!t.grp&&!t.split){const r=paybackBtns(t);if(r)return r}if(t.payee&&!t.grp){const py=t.payRule&&S.payees.get(t.payRule);return `<div class="xtra"><p class="sm mute" style="margin:0 0 8px">Payee: <b>${esc(t.payee.name||'-')}</b>${t.payee.acc?' · '+esc(t.payee.acc):''}${t.payee.type?' · '+esc(t.payee.type):''}${t.remarks?' · note “'+esc(t.remarks)+'”':''}${t.byRem?'<br>Grouped from '+esc(t.byRem):''}</p>${py?`<button class="btn" data-act="payeeEdit" data-id="${esc(py.id)}">Edit this payee's rule</button>`:`<button class="btn" data-act="payeeFromTx" data-id="${esc(t.id)}">Create a rule for this payee</button>`}</div>`}if(t.grp)return `<div class="xtra"><button class="btn" data-act="instMan" data-id="${esc(t.grp)}">Manage this installment</button></div>`;
- if(t.type==='exp'&&S.cards.get(t.acct)&&isLia(S.cards.get(t.acct)))return `<div class="xtra"><button class="btn" data-act="toInst" data-id="${esc(t.id)}">Convert to installments</button></div>`;
+ if(t.type==='exp'&&!t.lent&&S.cards.get(t.acct)&&isLia(S.cards.get(t.acct)))return `<div class="xtra"><button class="btn" data-act="toInst" data-id="${esc(t.id)}">Convert to installments</button></div>`;
  if(t.type==='exp'&&liaCards().length)return `<div class="xtra"><button class="btn" data-act="toCCPay" data-id="${esc(t.id)}">This is a credit card payment</button></div>`;return ''}
 Object.assign(ACT,{instAdd:()=>{closeForm();instForm(CV)},instMan,instEdit,instAmt,instPay,instDel,toInst});
 
@@ -2200,14 +2202,14 @@ function topupDetect(r,text,acct,amt,date,src,id,o){const oms=Date.parse(o.at||'
  if(ac&&ac.kind==='debit'&&r.type==='exp'){const w=walletByText(text);if(!w){const pm=topMatch({amt,payer:ac.id,date,ms:oms,side:'B'}),pend=pm&&pm.t;if(pend){put('tx',seenPut(pend,{ms:oms,side:'B'},{acct:ac.id}),true);return{res:{dup:true,id:pend.id},c:S.cards.get(pend.to)}}o.why='Top-up: choose the destination e-wallet';return{queue:true}}const res=recordXfer(amt,ac.id,w.id,date,src,id,{ms:oms,side:'B'});return{res,c:w}}
  return null}
 function cvAdj(){const c=S.cards.get(CV);if(!c)return;const now=acctVal(c);
- openForm({title:'Adjust balance '+c.name,val:{bal:now,cat:c.kind==='prepaid'?'trans':'other'},focus:'bal',fields:[{k:'bal',t:'num',l:'Actual balance now'},{k:'cat',t:'sel',l:'Use the difference to',o:()=>catOpts('exp')}],saveLabel:'Adjust',
+ openForm({title:'Adjust balance '+c.name,val:{bal:now,cat:c.kind==='prepaid'?'trans':'other'},focus:'bal',fields:[{k:'bal',t:'money',neg:1,l:'Actual balance now'},{k:'cat',t:'sel',l:'Use the difference to',o:()=>catOpts('exp')}],saveLabel:'Adjust',
  extra:`<p class="sm mute" style="margin-top:12px">Balance in Dompetku ${fm(now)}. The difference is logged as an expense (or income if the balance is higher). Good for Flazz, e-Money or cash, where spending has no notifications.</p>`,
  onSave:n=>{const d=rnd(n.bal-now);if(!d)return'Balance already matches';const t={id:gid(),type:d<0?'exp':'inc',amt:Math.abs(d),cat:d<0?n.cat:'oin',acct:c.id,date:td(),note:'Balance adjustment',ts:Date.now()};put('tx',t);toast('Balance adjusted',()=>del('tx',t.id))}})}
 function cvLim(){const c=S.cards.get(CV);if(!c||c.kind!=='credit')return;const li=limInfo(c);
  if(!li.lim){toast('Set the card limit first in Edit card');return cardForm(c)}
  const adj=+c.limAdj||0;
  openForm({title:'Adjust available limit',val:{rem:li.rem,how:'adj',cat:'other'},focus:'rem',fields:[
-  {k:'rem',t:'num',l:'Available limit per bank'+(li.shared?' (shared limit)':'')},
+  {k:'rem',t:'money',neg:1,l:'Available limit per bank'+(li.shared?' (shared limit)':'')},
   {k:'how',t:'sel',l:'Log the difference as',o:[['adj','Correction only (not spending)'],['tx','Missed transactions'] ]},
   {k:'cat',t:'sel',l:'Transaction category',o:()=>catOpts('exp'),show:v=>v.how==='tx'}],
   saveLabel:'Adjust',
@@ -2720,9 +2722,9 @@ function scanPaint(){const box=$('#scRows');if(!box)return;const R=SC.rows,n=R.f
  let cur='',h='';R.map((r,i)=>[r,i]).sort((a,b)=>a[0].date<b[0].date?1:a[0].date>b[0].date?-1:a[1]-b[1]).forEach(([r,i])=>{if(r.date!==cur){cur=r.date;h+=`<div class="dayh"><span>${fD(r.date,{weekday:'long',day:'numeric',month:'short',year:'numeric'})}</span></div>`}h+=line(r,i)});
  box.innerHTML=`<p class="sm mute" style="margin:0 0 4px">${R.length} found${du?` · ${du} already logged, left out`:''}. Tap a row to correct it.</p>${SC.guess?'<p class="ins" style="margin:8px 0" role="status">The account wasn\'t recognized. Check it above first.</p>':''}${h}`;$('#shSave').textContent=n?'Log '+n+' transaction'+(n===1?'':'s'):'Nothing selected'}
 function scanEdit(r,i){const sel=(k,o,v)=>`<select class="scF" data-i="${i}" data-k="${k}">${o.map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(v)?'selected':''}>${esc(b)}</option>`).join('')}</select>`;const f=(l,h)=>`<label class="fld" style="margin:0 0 8px"><span class="lab">${l}</span>${h}</label>`;
- return `<div class="scE" style="padding:10px 0 6px;border-bottom:1px solid var(--line)">${f('Note',`<input class="scF" data-i="${i}" data-k="note" value="${esc(r.note)}" autocomplete="off">`)}<div class="two">${f('Amount',`<input class="scF" type="number" inputmode="decimal" step="any" data-i="${i}" data-k="amt" value="${esc(r.amt)}">`)}${f('Direction',sel('dir',[['exp','Out'],['inc','In']],r.dir))}</div><div class="two">${f('Date',`<input class="scF" type="date" data-i="${i}" data-k="date" value="${esc(r.date)}">`)}${f('Time',`<input class="scF" type="time" data-i="${i}" data-k="time" value="${esc(hm(normT(r.time)))}">`)}</div>${r.oth?'':f('Category',sel('cat',catOpts(r.dir),r.cat))}${f(r.dir==='exp'?'Moved to my account':'Moved from my account',sel('oth',[['','No, not a transfer'],...(r.dir==='inc'?[['?','Yes, account unknown']]:[]),...accts().filter(([v])=>v&&v!==(r.acct||SC.acct))],r.oth))}</div>`}
+ return `<div class="scE" style="padding:10px 0 6px;border-bottom:1px solid var(--line)">${f('Note',`<input class="scF" data-i="${i}" data-k="note" value="${esc(r.note)}" autocomplete="off">`)}<div class="two">${f('Amount',`<input class="scF" type="text" inputmode="decimal" autocomplete="off" data-i="${i}" data-k="amt" data-raw="${esc(r.amt)}" value="${esc(mFmt(+r.amt))}">`)}${f('Direction',sel('dir',[['exp','Out'],['inc','In']],r.dir))}</div><div class="two">${f('Date',`<input class="scF" type="date" data-i="${i}" data-k="date" value="${esc(r.date)}">`)}${f('Time',`<input class="scF" type="time" data-i="${i}" data-k="time" value="${esc(hm(normT(r.time)))}">`)}</div>${r.oth?'':f('Category',sel('cat',catOpts(r.dir),r.cat))}${f(r.dir==='exp'?'Moved to my account':'Moved from my account',sel('oth',[['','No, not a transfer'],...(r.dir==='inc'?[['?','Yes, account unknown']]:[]),...accts().filter(([v])=>v&&v!==(r.acct||SC.acct))],r.oth))}</div>`}
 $('#shBody').addEventListener('change',e=>{const el=e.target;if(!SC||!SC.rows)return;const r=SC.rows[+el.dataset.i];if(!r)return;if(el.classList.contains('scOn')){r.on=el.checked;r.touch=true;scanPaint();return}if(!el.classList.contains('scF'))return;
- const k=el.dataset.k;if(k==='amt'){r.amt=parseFloat(el.value)||0;r.chk=false}else if(k==='date'){if(!el.value)return;r.date=el.value;r.nod=false;r.cut=false}else r[k]=el.value;if(k==='dir'){r.oth='';r.cat=qCat(r.note,r.dir)}if(k==='cat')r.catEd=true;
+ const k=el.dataset.k;if(k==='amt'){r.amt=parseFloat(el.dataset.raw)||0;r.chk=false}else if(k==='date'){if(!el.value)return;r.date=el.value;r.nod=false;r.cut=false}else r[k]=el.value;if(k==='dir'){r.oth='';r.cat=qCat(r.note,r.dir)}if(k==='cat')r.catEd=true;
  if(k==='amt'||k==='date'||k==='dir'||k==='time'||k==='oth'){const on=r.on;scanDups(SC.rows,SC.acct);if(r.touch)r.on=on}scanPaint()});
 function scanSave(){const R=SC.rows.filter(r=>r.on);if(!R.length)return'Nothing selected';if(R.some(r=>!(r.amt>0)))return'One row has no amount';const base=new Map(S.tx),bills=new Map(S.bills),learn={},done=new Set();SC.rows.forEach(r=>[r.dup,r.mrg].forEach(z=>z&&done.add(z)));let n=0,ts=Date.now();const clk=r=>{const z=normT(r.time);return z?{time:z,tk:'x'}:{}};
  R.slice().reverse().forEach(r=>{const A=r.acct||SC.acct;let t;if(r.oth){const o=r.oth==='?'?'':r.oth,from=r.dir==='exp'?A:o,to=r.dir==='exp'?o:A,c=S.cards.get(to);if(c&&(c.kind==='ewallet'||c.kind==='prepaid')){const sk=new Set(done);sk.delete(r.mrg);done.add(recordXfer(r.amt,from,to,r.date,'scan','',{...clk(r),ms:rowMs(r),side:to===A?'W':'B',skip:sk,force:!!r.dup}).id)}else{t={id:gid(),type:'trf',amt:r.amt,cat:trfCat(to),acct:from,to,date:r.date,...clk(r),note:r.note,via:'scan',ts:ts++};put('tx',t,true);if(c&&isLia(c))markPaid(to,r.amt,r.date)}}
@@ -2770,7 +2772,7 @@ function pkSheet(id,top){const p=S.pockets.get(id);if(!p)return;openForm({title:
   sync:()=>{const b=$('#pkBody');if(!b)return;if(!isPk(id))return closeForm();b.innerHTML=pkHTML(id)},
   keep:()=>{const y=$('#sheet .sh').scrollTop;return()=>pkSheet(id,y)}});if(top)$('#sheet .sh').scrollTop=top}
 function pkForm(p){const used=p?[...S.tx.values()].some(t=>t.to===p.id)||[...L('payees'),...L('rcodes'),...L('recur')].some(x=>x.to===p.id):false;
- openForm({title:p?'Edit pocket':'New savings pocket',val:p?{...p,start:+p.start||''}:{},focus:p?null:'name',fields:[{k:'name',t:'text',l:'Name',ph:'e.g. Family savings'},{k:'start',t:'num',l:'Deposited before you started logging (optional)',ph:'0',hint:'Added to the total only. It does not change any account.'}],
+ openForm({title:p?'Edit pocket':'New savings pocket',val:p?{...p,start:+p.start||''}:{},focus:p?null:'name',fields:[{k:'name',t:'text',l:'Name',ph:'e.g. Family savings'},{k:'start',t:'money',l:'Deposited before you started logging (optional)',ph:'0',hint:'Added to the total only. It does not change any account.'}],
   extra:used?'<p class="sm mute" style="margin-top:14px">To delete this pocket, first remove its deposits and the rules, codes or recurring transactions that use it.</p>':'',
   onSave:n=>{if(!n.name)return'Enter a name';if(n.start<0)return'The amount cannot be negative';if(pockets().some(x=>x.id!==p?.id&&pnorm(x.name)===pnorm(n.name)))return'You already have a pocket with this name';const id=p?.id||gid();put('pockets',{...(p||{}),id,name:n.name,start:+n.start||0,ts:p?.ts||Date.now()});toast(p?'Pocket updated':'Pocket created');if(!p)setTimeout(()=>pkSheet(id),230)},
   onDel:p&&!used&&(()=>delU('pockets',p.id,'Pocket deleted'))})}
