@@ -1,6 +1,6 @@
-# Dompetku — panduan untuk Claude
+# Nata (dulu Dompetku) — panduan untuk Claude
 
-Dompetku adalah web app pencatat keuangan pribadi (terinspirasi app iOS "Worthful"), dipasang di Home Screen iPhone (iOS 27.3) dan di-host di GitHub Pages. Pemilik: CalianaLynx. Dipakai sendiri + 5 tester.
+Nata (nama lama: Dompetku, diganti di 0.4) adalah web app pencatat keuangan pribadi (terinspirasi app iOS "Worthful"), dipasang di Home Screen iPhone (iOS 27.3) dan di-host di GitHub Pages. Pemilik: CalianaLynx. Dipakai sendiri + 5 tester.
 
 ## Bahasa
 - Selalu balas pemilik dalam **bahasa Indonesia santai**.
@@ -13,8 +13,11 @@ Dompetku adalah web app pencatat keuangan pribadi (terinspirasi app iOS "Worthfu
 | Stabil | `CalianaLynx/dompetku` | https://calianalynx.github.io/dompetku/ | Untuk 5 tester **dan data asli pemilik** — hati-hati |
 
 - `index.html` dan `sw.js` **identik** di kedua repo. Kanal dibedakan otomatis: `CH='dev'` kalau path berisi `-dev` (atau `?ch=dev`).
-- Yang beda di repo dev: `manifest.webmanifest` ("Dompetku Dev", id `dompetku-dev`) dan ikon dengan pita oranye "DEV". **Jangan timpa file-file itu** di repo dev dengan versi stabil, dan sebaliknya.
+- Yang beda di repo dev: `manifest.webmanifest` ("Nata Dev", id tetap `dompetku-dev`) dan ikon dengan pita oranye "DEV". **Jangan timpa file-file itu** di repo dev dengan versi stabil, dan sebaliknya.
 - `SK(k)` menambah prefix dev pada kunci storage (`dompetku-v1` → `dompetku-dev-v1`), jadi data dev dan stabil terpisah.
+
+- **Nama lama yang sengaja dipertahankan (0.4)**: nama repo dan URL, kunci storage `dompetku-*`, cache `dompetku:`, id manifest, penanda backup `app:'dompetku'`, UID kalender, dan isi template Apps Script (folder Drive `Dompetku PDF`). Jangan diganti, karena data, backup, dan kiriman lama bisa putus. Catatan "What's new" lama juga tetap.
+- **Logo**: kawung, empat kelopak (`#1d2a24`, satu `#c8772e`, latar `#f4efe6`), juga digambar di gambar split bill.
 
 ## Aturan kerja (WAJIB)
 1. **Nama versi**: sebelum menaikkan versi, **tanya pemilik nama versinya** kecuali dia sudah menyebutkannya. Skema: `0.1.9`, `0.1.9.1`, dst. Nama versi lama jangan diubah.
@@ -31,7 +34,7 @@ Semua di `index.html` kecuali disebut lain:
 - [ ] `WHATSNEW` ditambah entri `build:[...]` (kalimat pendek, bahasa Indonesia, dari sudut pandang pengguna).
 - [ ] `sw.js`: naikkan cache `const V=P+'vNN'` agar sama dengan `APP_VER`.
 - [ ] `node --check` lolos untuk isi `<script>` (lihat Tes).
-- [ ] Commit di branch baru → PR ke `main` repo dev. Judul PR: `Dompetku <versi>: <ringkasan>`.
+- [ ] Commit di branch baru → PR ke `main` repo dev. Judul PR: `Nata <versi>: <ringkasan>`.
 
 ## Arsitektur
 - **Satu file**: `index.html` berisi HTML, CSS, dan JS. JS ada dalam satu blok `<script>{ … }</script>`, jadi fungsi **tidak global** — tes harus lewat UI (Playwright), bukan memanggil fungsi langsung.
