@@ -48,6 +48,7 @@ Semua di `index.html` kecuali disebut lain:
 - **Akun arsip (0.3.4)**: `cards()` hanya akun aktif (pilihan & pencocokan); pakai `cardsAll()` untuk total/kekayaan bersih. `optsOf()` menambah akun arsip yang sudah dipakai suatu data ke daftar pilihannya.
 - **Tagihan per bulan (0.3.4)**: `b.mon[key]={amt,on,skip}`, pause sementara `pzFrom/pzTo`. Baca lewat `billRaw/billDue/billAmt/billsIn`, jangan langsung `b.amt`.
 - **Budget acara (0.3.4)**: `S.events`, transaksi menunjuk lewat `t.ev` (`evA` = masuk otomatis karena tanggal). **Uang pinjaman**: transfer `cat:'borrow'`/`'payback'` dengan `who`, dihitung `owes()`.
+- **Warna (0.3.5.1)**: merah (`--exp`) hanya untuk masalah atau angka negatif, dan `--acc` bukan merah (sama dengan `--ink`). Bar kategori memakai warna kategori (`.bar i.cb`). Teks di mode terang wajib kontras minimal 4,5:1.
 - **Render**: `render()` hanya menggambar layar aktif (`rHome`, `rTx`, `rBud`, `rWal`, `rBill`). Diawali `postRecur()` (transaksi berulang + `matchRecur`) dan `settleHolds()`.
 - **Animasi**: kurva pegas `SPR`/`SPRB`, FLIP saat buka kartu, `moving()` mematikan blur saat animasi. Blur (`backdrop-filter`) hanya di nav bar, sheet, toast, selection bar, nav pill, update bar.
 - **Update app**: `checkUpdate()` membandingkan `APP_VER` dari `index.html` terbaru (no-store), menampilkan bar "Versi X tersedia · Perbarui".
@@ -58,6 +59,7 @@ Semua di `index.html` kecuali disebut lain:
 - Alur: `processItem` → `parseText` (`RULES`, lalu `generic`) → pilih akun (`last4`, `srcTail`, `A.map[key]`) → deteksi duplikat (`findDup`, ±1 hari; Apple ±4 hari) → simpan.
 - **Penerima transfer** (0.1.8.2–0.1.8.4): `RULES` "myBCA Transaction Journal" + `payeeScan()` umum untuk bank lain. Prioritas pengelompokan: aturan penerima dengan syarat berita → `remarkRule()` (kode berita `rcodes`, nama akun, kata kunci `Q_CATS`) → aturan penerima biasa (`payees`) → panel "Penerima transfer baru". Notifikasi dan email saling melengkapi tanpa dobel (`paired`).
 - Catat cepat: `quickParse`, `qCat`/`qCatOf`, `Q_CATS` (target `n:nama|nama>fallback` = cocokkan ke kategori buatan pengguna).
+- **Dana ditahan Gojek/Grab (0.3.5.1)**: tanpa akun, notifikasi hold masuk "Needs review" (`o.hq`, `holdQ()`); ajakan tip (`TIP_RE`) atau "selesai" menandai `ended`, jadi hold berikutnya dicatat sebagai perjalanan baru.
 - Lainnya yang sudah ada: hold/dana ditahan (auto-settle 2 jam), rekonsiliasi e-statement, struk Apple, cicilan, koreksi limit kartu, transaksi berulang ("Menunggu" + `matchRecur` ±7 hari ±5%), prakiraan saldo, kalender pengeluaran, anggaran per akun & per subkategori.
 
 ## Keamanan & privasi
