@@ -422,12 +422,13 @@ const CH=/-dev(\/|$)/i.test(location.pathname)||/[?&]ch=dev\b/.test(location.sea
 const SK=k=>CH?k.replace(/^dompetku-/,'dompetku-dev-'):k;
 const LOC='en-ID';
 
-const APP_VER=68; // nomor build internal, dipakai untuk membandingkan versi
-const APP_NAME='0.4.2'; // nama versi yang tampil (ditentukan pemilik app)
-const VER_NAMES={31:'0.1.5.1',32:'0.1.5.2',33:'0.1.5.3',34:'0.1.6',35:'0.1.6.1',36:'0.1.7',37:'0.1.8',38:'0.1.8.1',39:'0.1.8.2',40:'0.1.8.3',41:'0.1.8.4',42:'0.1.9',43:'0.1.9.2',44:'0.2',45:'0.2.1',46:'0.2.2',47:'0.2.3',48:'0.2.3.1',49:'0.2.3.2',50:'0.2.4',51:'0.2.5',52:'0.2.6',53:'0.2.7',54:'0.2.7.1',55:'0.2.8',56:'0.2.8.1',57:'0.3',58:'0.3.1',59:'0.3.2',60:'0.3.4',61:'0.3.5',62:'0.3.5.1',63:'0.3.6',64:'0.3.7',65:'0.3.7.1',66:'0.4',67:'0.4.1',68:'0.4.2'}; // build → nama versi; build lama tampil sebagai angka
+const APP_VER=69; // nomor build internal, dipakai untuk membandingkan versi
+const APP_NAME='0.4.2.1'; // nama versi yang tampil (ditentukan pemilik app)
+const VER_NAMES={31:'0.1.5.1',32:'0.1.5.2',33:'0.1.5.3',34:'0.1.6',35:'0.1.6.1',36:'0.1.7',37:'0.1.8',38:'0.1.8.1',39:'0.1.8.2',40:'0.1.8.3',41:'0.1.8.4',42:'0.1.9',43:'0.1.9.2',44:'0.2',45:'0.2.1',46:'0.2.2',47:'0.2.3',48:'0.2.3.1',49:'0.2.3.2',50:'0.2.4',51:'0.2.5',52:'0.2.6',53:'0.2.7',54:'0.2.7.1',55:'0.2.8',56:'0.2.8.1',57:'0.3',58:'0.3.1',59:'0.3.2',60:'0.3.4',61:'0.3.5',62:'0.3.5.1',63:'0.3.6',64:'0.3.7',65:'0.3.7.1',66:'0.4',67:'0.4.1',68:'0.4.2',69:'0.4.2.1'}; // build → nama versi; build lama tampil sebagai angka
 const vName=b=>VER_NAMES[b]||String(b);
 // Catatan per versi. Tambahkan entri baru di paling atas setiap rilis, dan naikkan APP_VER.
-const WHATSNEW={"68":["New: Match the bank on a credit card. Enter what the bank says you owe, and the available limit if you like. Nata corrects the card without adding spending.", "Once you have paid a card bill, spending after it moves to the next due date. Add the card's statement day in Edit for an exact split.", "An installment or purchase that was already in the card's opening balance can be marked that way, so it counts as spending but not as debt twice.", "The balance field of a credit card is now called Opening balance, because that is what it is."],
+const WHATSNEW={"69":["Fixed: after you pay a card bill, new spending now moves to the next due date even if the statement day is off or the amounts differ by a few rupiah.", "The card shows each bill with its own due date. If one is still listed after you paid it, tap that it is already paid.", "Statement day is explained better: it is the last day on the bill, not the day the email arrives. It is filled in from the e-statement when the date is printed there."],
+"68":["New: Match the bank on a credit card. Enter what the bank says you owe, and the available limit if you like. Nata corrects the card without adding spending.", "Once you have paid a card bill, spending after it moves to the next due date. Add the card's statement day in Edit for an exact split.", "An installment or purchase that was already in the card's opening balance can be marked that way, so it counts as spending but not as debt twice.", "The balance field of a credit card is now called Opening balance, because that is what it is."],
 "67":["Credit card bills on Home now show in the Bills tab too, on their due date. They count toward that month's total.", "Until the bank's bill comes in, the amount is marked as an estimate: it is what the card owes so far.", "Fixed: a card no longer appears twice under Upcoming bills once its statement is in. Spending after the statement moves to the next due date."],
 "66":["Dompetku is now called Nata, from menata, to put things in order. The new logo comes from the kawung batik pattern.", "Your data, settings, Shortcuts and older backup files all keep working.", "The icon already on your Home Screen may keep the old name and logo. Don't delete it to change them: deleting it also deletes its data. Make a full backup in Settings first, add the app again from Safari, restore, check your data, and only then delete the old icon."],
 "65":["Your own categories can have a logo. Pick from 126 logos in Settings > Manage categories, or search in English or Indonesian. Recurring transactions, Awaiting confirmation and account totals show category logos too.","Fixed: Edit installment can be saved again.","Date and time fields no longer run past the edge of the screen on iPhone.","Limits, balances, goals, installments and other amounts now show thousands separators while you type.","Fixed: a message at the bottom no longer blocks the Save button.","Fixed: renaming an older account could make the e-statement check skip earlier transactions. Undoing a deleted category now brings its subcategories back.","Fixed: a foreign currency purchase turned into installments now keeps the right amount every month."],"64":["Home opens with how much is safe to spend per day, how much of your budget is used and whether you are going too fast. Spending, income and net sit together right below it.", "Budget puts categories you went over at the top. The line on each bar shows where your spending should be today.", "Log transaction shows a large amount first, and you can swipe through your most used categories. Quick log, Scan receipt and Split bill moved to the bottom.", "Activity gives each day its own card, with Today and Yesterday marked."],
@@ -577,18 +578,21 @@ function billsIn(Y,M){const out=[],a=ymd(new Date(Y,M,1)),z=ymd(new Date(Y,M+1,0
 const billKey=(b,y,m)=>b.freq==='once'?'once':b.freq==='yearly'?String(y):y+'-'+pad(m+1);
 const isPaid=(b,k)=>(b.paid||[]).includes(k);
 const ended=b=>b.end&&b.end<td();
-/* what credit cards owe, on the due date it belongs to. A statement bill near that date takes its place. Without one: spending after the statement day (c.cut), or everything left once the bill was paid, belongs to the next due date */
-function cardEst(){const t0=td(),l=cardsAll().filter(c=>c.kind==='credit'&&+c.due&&acctVal(c)<0);if(!l.length)return[];
+/* what credit cards owe, on the due date it belongs to. A statement bill near that date takes its place. Without one: spending after the statement day (c.cut), or everything left once the bill was paid, belongs to the next due date. After a payment, a leftover of up to 2% of the bill is rounding, not an unpaid bill. c.paidDue = the due date the user marked as paid. A payment that equals what the card owed on an earlier day (and not everything owed) paid the bill closed that day, whatever c.cut says; a c.cut less than 13 days before the due date is taken as the day the email came and ignored */
+let CEB=null,CEV=[];function cardEst(){const b=balIdx();if(CEB!==b){CEV=cardEst0();CEB=b}return CEV}
+function cardEst0(){const t0=td(),l=cardsAll().filter(c=>c.kind==='credit'&&+c.due&&acctVal(c)<0);if(!l.length)return[];
  const next=(d,c)=>{const x=pd(d),y=x.getFullYear(),m=x.getMonth()+1;return ymd(new Date(y,m,Math.min(+c.due,dim(y,m))))};
  const I=new Map(l.map(c=>{const st=L('bills').filter(b=>b.card===c.id&&b.freq==='once'&&b.on&&!b.paused);let d=nextDay(+c.due),mv=false;
   for(let i=0;i<3&&st.some(b=>Math.abs(dd(b.on,d))<15);i++){d=next(d,c);mv=true}
-  let p='';if(+c.cut){const x=pd(d),y=x.getFullYear(),m=x.getMonth(),q=n=>ymd(new Date(y,n,Math.min(+c.cut,dim(y,n))));p=q(m)<d?q(m):q(m-1)}
-  return[c.id,{c,d,mv,p,from:addD(d,-18),new:0,paid:false,amt:rnd(-acctVal(c)-st.reduce((a,b)=>a+(isPaid(b,'once')?0:Math.max(0,(+b.amt||0)-(+b.paidAmt||0))),0))}]}));
- for(const t of S.tx.values()){if(t.pending||t.date>t0)continue;const o=I.get(t.acct),q=t.type==='trf'&&I.get(t.to);if(o&&!t.ob&&t.type!=='inc'&&o.p&&t.date>o.p)o.new+=+t.amt||0;if(q&&t.date>=q.from)q.paid=true}
- const out=[];for(const o of I.values()){if(!(o.amt>0))continue;let late=0;if(!o.mv)late=o.p?(o.p<=t0?Math.min(o.amt,rnd(o.new)):0):o.paid?o.amt:0;
-  if(o.amt-late>0)out.push({c:o.c,d:o.d,amt:rnd(o.amt-late)});if(late>0)out.push({c:o.c,d:next(o.d,o.c),amt:late})}
+  let p='';if(+c.cut){const x=pd(d),y=x.getFullYear(),m=x.getMonth(),q=n=>ymd(new Date(y,n,Math.min(+c.cut,dim(y,n))));p=q(m)<d?q(m):q(m-1);if(dd(d,p)<13)p=''}
+  return[c.id,{c,d,mv,p,from:addD(d,-18),new:0,pay:0,ev:[],paid:false,amt:rnd(-acctVal(c)-st.reduce((a,b)=>a+(isPaid(b,'once')?0:Math.max(0,(+b.amt||0)-(+b.paidAmt||0))),0))}]}));
+ const far=addD(t0,-60);for(const t of S.tx.values()){if(t.pending||t.date>t0)continue;const o=I.get(t.acct),q=t.type==='trf'&&I.get(t.to);if(t.date>far){if(o&&!t.ob)o.ev.push([t.date,(t.type==='inc'?-1:1)*(+t.amt||0)]);if(q)q.ev.push([t.date,-(+t.amt||0),1])}if(o&&!t.ob&&t.type!=='inc'&&o.p&&t.date>o.p)o.new+=+t.amt||0;if(q){if(t.date>=q.from)q.paid=true;if(q.p&&t.date>q.p)q.pay+=+t.amt||0}}
+ const out=[];for(const o of I.values()){if(!(o.amt>0))continue;let late=0;if(!o.mv){late=o.p?(o.p<=t0?Math.min(o.amt,rnd(o.new)):0):o.paid?o.amt:0;const left=o.amt-late;if(o.c.paidDue===o.d||billPaid(o)||(o.pay>0&&left<=.02*(left+o.pay)))late=o.amt}
+  if(o.amt-late>0)out.push({c:o.c,d:o.d,amt:rnd(o.amt-late),cur:!o.mv});if(late>0)out.push({c:o.c,d:next(o.d,o.c),amt:late})}
  return out}
-const cardDue=c=>{const e=cardEst().find(x=>x.c.id===c.id);return e?e.d:nextDay(+c.due)};
+function billPaid(o){const owed=-acctVal(o.c),end=x=>o.ev.reduce((a,e)=>e[0]>x?a-e[1]:a,owed);
+ return o.ev.some(([q,a,pay])=>{if(!pay||q<o.from)return false;const Q=-a,near=v=>Math.abs(v-Q)<=.02*Q;if(near(end(q)+Q))return false;
+  return[...new Set(o.ev.map(e=>e[0]))].some(x=>x<q&&x>=addD(q,-25)&&near(end(x)))})}
 function upcoming(days){const out=[],n=new Date(),t=td();
  for(let i=-1;i<3;i++){const x=new Date(n.getFullYear(),n.getMonth()+i,1),Y=x.getFullYear(),M=x.getMonth();
   for(const b of S.bills.values()){if(b.paused)continue;const d=billDue(b,Y,M);if(!d)continue;const k=billKey(b,Y,M);if(isPaid(b,k))continue;const df=dd(d,t);if(df<=days)out.push({b,d,df,k,amt:billAmt(b,k)})}}
@@ -797,7 +801,7 @@ function cardBg(c){const cl=/^#[0-9a-f]{6}$/i.test(c.color||'')?c.color:'#0b1f4b
  case 'photo':if(/^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(c.photo||''))return `linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.55)),url('${c.photo}') center/cover`;
  default:return `radial-gradient(circle at 100% 0,rgba(255,255,255,.12) 0 30%,transparent 31%),linear-gradient(135deg,${cl},color-mix(in srgb,${cl} 50%,#000))`}}
 function ccHTML(c){const v=acctVal(c),pe=pendOf(c);let mid,foot;
- if(c.kind==='credit'){const owed=Math.max(0,-v),li=limInfo(c),lim=li.lim;mid=`<div><div class="k">Available limit${li.shared?' (shared)':''}</div><div class="v">${lim?fm(li.rem):'—'}</div>${lim?`<div class="lim"><i style="width:${Math.min(100,li.used/lim*100)}%"></i></div>`:''}</div>`;foot=`<span>Bill ${fm(owed,1)}${pe?' · pending/installment '+fm(pe,1):''}</span><span>${+c.due?'Due '+fD(cardDue(c)):''}</span>`}
+ if(c.kind==='credit'){const owed=Math.max(0,-v),li=limInfo(c),lim=li.lim;mid=`<div><div class="k">Available limit${li.shared?' (shared)':''}</div><div class="v">${lim?fm(li.rem):'—'}</div>${lim?`<div class="lim"><i style="width:${Math.min(100,li.used/lim*100)}%"></i></div>`:''}</div>`;const e0=cardEst().find(e=>e.c.id===c.id);foot=`<span>Bill ${fm(e0?e0.amt:owed,1)}${pe?' · pending/installment '+fm(pe,1):''}</span><span>${+c.due?'Due '+fD(e0?e0.d:nextDay(+c.due)):''}</span>`}
  else if(c.kind==='loan'){mid=`<div><div class="k">Loan balance</div><div class="v">${fm(Math.max(0,-v))}</div></div>`;foot=`<span>${+c.due?'Pay monthly on day '+(+c.due):''}</span>`}
  else{mid=`<div><div class="k">Balance</div><div class="v">${fm(v)}</div></div>`;foot=`<span>${pe?'Pending '+fm(pe,1):esc(KIND_C[c.kind]||'')}</span>`}
  return `<button class="cc${c.design==='photo'?' ph':''}" style="background:${cardBg(c)}" data-card="${esc(c.id)}"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><div class="k">${esc(c.bank||KIND_C[c.kind]||'')}</div><div class="n">${esc(c.name)}</div></div>${c.kind==='credit'||c.kind==='debit'?'<span class="chipw"></span>':''}</div><div>${mid}</div><div class="f">${foot}${c.last4?`<span>•••• ${esc(c.last4)}</span>`:''}</div></button>`}
@@ -969,7 +973,7 @@ function cardForm(c){const v=c?{...c}:{kind:'debit',design:'grad',color:COLORS[S
  {k:'lgroup',t:'sel',l:'Limit',o:()=>lgOpts(c),show:v=>v.kind==='credit'&&lgOpts(c).length>1,hint:'Choose "Share with" if this card shares one limit with another card from the same bank, e.g. BCA Visa and BCA Mastercard.'},
  {k:'limit',t:'money',l:()=>c&&cardsAll().some(x=>x.id!==c.id&&x.kind==='credit'&&lgRoot(x)===c.id)?'Shared limit':'Card limit',show:v=>v.kind==='credit'&&!v.lgroup},
  {k:'due',t:'num',l:'Due day (1–31)',show:v=>v.kind==='credit'||v.kind==='loan'},
- {k:'cut',t:'num',l:'Statement day (1–31, optional)',show:v=>v.kind==='credit',hint:'The day the bank closes the bill. Spending after it goes to the next due date.',hs:v=>v.kind==='credit'},
+ {k:'cut',t:'num',l:'Statement day (1–31, optional)',show:v=>v.kind==='credit',hint:'The last day on the bill (tanggal cetak), not the day the email arrives. Usually 2 to 3 weeks before the due day. Leave it empty if you are not sure.',hs:v=>v.kind==='credit'},
  {k:'last4',t:'text',l:'Last 4 digits',max:4,im:'numeric',ph:'Optional',show:v=>v.kind==='credit'||v.kind==='debit'},
  {k:'design',t:'seg',l:'Card style',o:[['grad','Gradient'],['lines','Lines'],['orb','Circles'],['solid','Plain'],['photo','Photo']]},
  {k:'color',t:'color',l:'Color',show:v=>v.design!=='photo'},
@@ -1661,7 +1665,7 @@ function renderCV(){const c=S.cards.get(CV);if(!c){closeCV();return}unname();
  if(c.kind==='credit'){const li=limInfo(c),lim=li.lim,owed=Math.max(0,-v);const inst=mine.filter(t=>t.grp&&t.date>t0&&t.acct===c.id).reduce((a,t)=>a+(+t.amt||0),0);const pend=mine.filter(t=>t.pending&&t.acct===c.id&&!(t.grp&&t.date>t0)).reduce((a,t)=>a+(+t.amt||0),0);const charges=owed+pend,others=Math.max(0,li.others),adj=+c.limAdj||0,used=charges+inst+others+adj;
   const st=cvStmt(c);let stH='';
   if(st&&(st.on>=t0||!isPaid(st,'once'))){const pd_=isPaid(st,'once');stH=`<div class="tile wide"><div><span class="mute sm">Statement bill</span><b class="${pd_?'in-c':''}">${fm(st.amt)}</b></div><div style="text-align:end"><b style="font-size:16px">Due ${fD(st.on)}</b><br>${pd_?'<span class="chip ok">Paid off</span>':(+st.paidAmt?'<span class="chip">Paid '+fm(st.paidAmt,1)+'</span> ':'')+status(dd(st.on,t0))}</div></div>`}
-  else if(+c.due){const nd=cardDue(c);stH=`<div class="tile wide"><div><span class="mute sm">Current bill</span><b>${fm(owed)}</b></div><div style="text-align:end"><b style="font-size:16px">Due ${fD(nd)}</b><br>${owed?status(dd(nd,t0)):'<span class="chip ok">Paid off</span>'}</div></div>`}
+  else if(+c.due){const es=cardEst().filter(e=>e.c.id===c.id);if(!es.length)es.push({d:nextDay(+c.due),amt:owed});stH=es.map((e,i)=>`<div class="tile wide"><div><span class="mute sm">${i?'Next bill':'Current bill'}</span><b>${fm(e.amt)}</b></div><div style="text-align:end"><b style="font-size:16px">Due ${fD(e.d)}</b><br>${e.amt?status(dd(e.d,t0)):'<span class="chip ok">Paid off</span>'}</div></div>${e.cur?`<button class="btn wide" style="grid-column:1/-1" data-act="estPaid" data-id="${esc(c.id)}" data-k="${e.d}">The ${fD(e.d)} bill is already paid</button>`:''}`).join('')}
   top=`<div class="panel cvsum"><span class="mute">Available limit${li.shared?' (shared)':''}</span><div class="cvbig"><span class="num">${lim?fm(lim-used):'—'}</span>${lim?`<span class="chip">${Math.round(used/lim*100)}% used</span>`:''}</div>
   ${lim?`<div class="segbar"><i style="width:${Math.min(100,charges/lim*100)}%;background:var(--ink)"></i><i style="width:${Math.min(100,inst/lim*100)}%;background:#c08a2e"></i>${others?`<i style="width:${Math.min(100,others/lim*100)}%;background:var(--mute)"></i>`:''}${adj>0?`<i style="width:${Math.min(100,adj/lim*100)}%;background:repeating-linear-gradient(135deg,var(--mute) 0 3px,transparent 3px 6px)"></i>`:''}</div><div class="tl" style="font-size:14px"><span><b>${fm(used)}</b> used</span><span>from <b>${fm(lim)}</b></span></div>${adj?`<button class="lnk sm" data-act="cvLim" style="margin-top:4px">Includes limit correction ${adj>0?'+':'−'}${fm(Math.abs(adj))} · edit</button>`:''}`:''}
   <div class="tiles"><div class="tile"><i class="lg" style="background:var(--ink)"></i><span class="mute sm">Transactions</span><b>${fm(charges)}</b></div><div class="tile"><i class="lg" style="background:#c08a2e"></i><span class="mute sm">Installments</span><b>${fm(inst)}</b></div>${li.shared?`<div class="tile wide"><div><span class="mute sm"><i class="lg" style="display:inline-block;width:18px;height:6px;border-radius:6px;background:var(--mute);margin:0 6px 2px 0"></i>Used by other cards</span><b>${fm(others)}</b></div><div style="text-align:end" class="sm mute">Shared limit with<br>${li.mem.filter(x=>x.id!==c.id).map(x=>esc(x.name)).join(', ')}</div></div>`:''}${stH}</div></div>`;
@@ -1839,7 +1843,8 @@ Object.assign(ACT,{
  hide:()=>{HIDE=!HIDE;try{localStorage.setItem(SK('dompetku-hide'),HIDE?'1':'0')}catch(e){}render()},
  cvEdit:()=>{const c=S.cards.get(CV);c&&cardForm(c)},
  cvAdd:()=>{const c=S.cards.get(CV);c&&txForm(null,{acct:c.id,type:'exp'})},
- cvPay:()=>{const c=S.cards.get(CV);if(!c)return;if(isLia(c)){const st=cvStmt(c);if(st&&!isPaid(st,'once'))return payForm(st,'once');payCard(c,(cardEst().find(x=>x.c.id===c.id)||{amt:Math.max(0,-acctVal(c))}).amt)}else txForm(null,{type:'trf',acct:c.id})},payCard:el=>{const x=cardEst().find(x=>x.c.id===el.dataset.id&&x.d===el.dataset.k);if(x)payCard(x.c,x.amt)}});
+ cvPay:()=>{const c=S.cards.get(CV);if(!c)return;if(isLia(c)){const st=cvStmt(c);if(st&&!isPaid(st,'once'))return payForm(st,'once');payCard(c,(cardEst().find(x=>x.c.id===c.id)||{amt:Math.max(0,-acctVal(c))}).amt)}else txForm(null,{type:'trf',acct:c.id})},payCard:el=>{const x=cardEst().find(x=>x.c.id===el.dataset.id&&x.d===el.dataset.k);if(x)payCard(x.c,x.amt)},
+ estPaid:el=>{const c=S.cards.get(el.dataset.id);if(!c)return;put('cards',{...c,paidDue:el.dataset.k});toast('Moved to the next due date',()=>put('cards',c))}});
 function payCard(c,amt){const from=cards().find(x=>x.kind==='debit')||cards().find(x=>!isLia(x));txForm(null,{type:'trf',acct:from?from.id:'',to:c.id,amt,note:'Bill payment '+c.name})}
 
 /* ---------- installments ---------- */
@@ -1918,8 +1923,9 @@ const CCPAY_KW=/(?:pembayaran|bayar|payment|pay(?:ing)?)\s*(?:tagihan\s*)?(?:unt
 function stmtParse(t){
  const tot=t.match(/(?:total\s+tagihan(?:\s+baru)?|tagihan\s+baru|tagihan\s+bulan\s+ini|new\s+balance|statement\s+balance|outstanding\s+balance|total\s+(?:amount\s+)?due|amount\s+due|jumlah\s+tagihan|total\s+pembayaran)[^\d\n]{0,40}?((?:IDR|Rp\.?)\s*)?([\d][\d.,]{3,})/i);
  const due=t.match(/(?:tanggal\s+jatuh\s+tempo|jatuh\s+tempo|payment\s+due\s+date|due\s+date|batas\s+(?:akhir\s+)?pembayaran|pay\s+by)[^\d\n]{0,30}(\d{1,2}[-\/. ](?:\d{1,2}|[A-Za-z]{3,9})[-\/. ]\d{2,4}|[A-Za-z]{3,9}\s+\d{1,2},?\s+\d{4})/i);
+ const cut=t.match(/(?:tanggal\s+(?:cetak|dicetak)(?:\s+tagihan)?|tgl\.?\s+cetak|statement\s+date|billing\s+date)[^\d\n]{0,30}(\d{1,2}[-\/. ](?:\d{1,2}|[A-Za-z]{3,9})[-\/. ]\d{2,4})/i);
  if(tot&&due&&parseAmt(tot[2])>0){const mn=t.match(/(?:pembayaran\s+minimum|minimum\s+(?:amount\s+)?(?:payment|due)|tagihan\s+minimum)[^\d\n]{0,30}?(?:(?:IDR|Rp\.?)\s*)?([\d][\d.,]{2,})/i);
-  return{kind:'bill',type:'exp',cur:'IDR',amt:parseAmt(tot[2]),min:mn?parseAmt(mn[1]):0,due:pDate(due[1]),last4:l4(t),merchant:'Credit card bill',conf:2}}
+  return{kind:'bill',type:'exp',cur:'IDR',amt:parseAmt(tot[2]),min:mn?parseAmt(mn[1]):0,due:pDate(due[1]),...(cut&&pDate(cut[1])?{stmt:pDate(cut[1])}:{}),last4:l4(t),merchant:'Credit card bill',conf:2}}
  if(/e-?statement|lembar\s+tagihan|statement\s+(?:is\s+)?(?:now\s+)?(?:available|ready)|tagihan\s+kartu\s+kredit\s+(?:anda\s+)?(?:bulan|periode|sudah|telah|tersedia)/i.test(t))
   return{kind:'stmt0',type:'exp',cur:'IDR',amt:0,due:due?pDate(due[1]):null,last4:l4(t),merchant:'Credit card bill',conf:1};
  return null}
@@ -2142,7 +2148,7 @@ function processItem1(it){const id='i'+it.seq;if(S.inbox.has(id))return 0;const 
   if(r.kind==='stmt0'||!c){o.why=r.kind==='stmt0'?'New bill'+(c?' '+c.name:'')+': enter the amount':'Bill '+fm(r.amt)+': choose the card';put('inbox',o,true);return 0}
   const due=r.due||addD(date,18),bid='st_'+c.id+'_'+due,ex=S.bills.get(bid);
   put('bills',{...(ex||{}),id:bid,name:c.name+' bill '+fD(due,{month:'short',year:'numeric'}),amt:r.amt,freq:'once',on:due,cat:'inst',acct:'',card:c.id,paid:ex?ex.paid||[]:[],paidAmt:ex?+ex.paidAmt||0:0,since:'',minPay:r.min||0,issued:ex?ex.issued:date,auto:true},true);
-  if(c.kind==='credit'&&+c.due!==pd(due).getDate())put('cards',{...c,due:pd(due).getDate()},true);
+  if(c.kind==='credit'&&+c.due!==pd(due).getDate())put('cards',{...c,due:pd(due).getDate()},true);cutFrom(c.id,r.stmt,due);
   o.status=ex?'dup':'done';o.billId=bid;o.why=c.name+' bill '+fm(r.amt)+', due '+fD(due);put('inbox',o,true);return ex?0:1}
  if(!acct&&r.bankHint&&!r.srcTail){const bre=new RegExp(r.bankHint,'i');const bs=cards().filter(c=>!isLia(c)&&c.kind==='debit'&&bre.test((c.bank||'')+' '+c.name));if(bs.length===1)acct=bs[0].id}
  const base=st().cur;let amt=r.amt,est=false;if(r.cur!==base){const rt=rateFor(r.cur);if(!rt){o.why='Rate '+r.cur+' not available yet';put('inbox',o,true);return 0}amt=rnd(r.amt*rt);est=true}o.amtBase=amt;
@@ -2302,9 +2308,11 @@ function dCands(s){s=String(s||'');const out=[];let m=s.match(/(\d{1,2})\s*([A-Z
 function numOf(s){if(s==null)return null;const t=String(s).replace(/([.,])\s+(\d)/g,'$1$2');if(!/rp|idr/i.test(t)&&dCands(t).length)return null;
  const m=t.match(/(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{2})?|\d{4,}(?:[.,]\d{2})?|\b\d{1,3}\b)/);return m?parseAmt(m[1]):null}
 function stmtCard(r,text,app){let c=r.last4?liaCards().find(x=>String(x.last4||'')===r.last4):null;if(!c)c=cardByText(text,app);return c||null}
+/* the statement day printed by the bank */
+function cutFrom(id,stmt,due){const c=S.cards.get(id),g=stmt&&due?dd(due,stmt):0;if(c&&c.kind==='credit'&&g>=13&&g<=30&&+c.cut!==pd(stmt).getDate())put('cards',{...c,cut:pd(stmt).getDate()},true)}
 function makeStmtBill(c,r,date){const due=r.due||addD(date,18),bid='st_'+c.id+'_'+due,ex=S.bills.get(bid);
  put('bills',{...(ex||{}),id:bid,name:c.name+' bill '+fD(due,{month:'short',year:'numeric'}),amt:r.amt,freq:'once',on:due,cat:'inst',acct:'',card:c.id,paid:ex?ex.paid||[]:[],paidAmt:ex?+ex.paidAmt||0:0,since:'',minPay:r.min||0,issued:ex?ex.issued:(r.stmt||date),auto:true},true);
- if(c.kind==='credit'&&+c.due!==pd(due).getDate())put('cards',{...S.cards.get(c.id),due:pd(due).getDate()},true);
+ if(c.kind==='credit'&&+c.due!==pd(due).getDate())put('cards',{...S.cards.get(c.id),due:pd(due).getDate()},true);cutFrom(c.id,r.stmt,due);
  let note='';if(r.limit&&c.kind==='credit'){const root=S.cards.get(lgRoot(c));if(root&&+root.limit!==r.limit){put('cards',{...root,limit:r.limit},true);note=' · limit updated to '+fm(r.limit,1)}}
  return{bid,ex,note}}
 /* ---------- e-statement reconciliation ---------- */
