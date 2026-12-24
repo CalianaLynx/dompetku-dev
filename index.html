@@ -415,19 +415,20 @@ details[open]>div{animation:fadeUp .22s var(--ease)}
 </style>
 
 <style>.swc{position:relative}.swc input[type=color]{position:absolute;inset:0;width:40px;height:40px;opacity:0;cursor:pointer;border:0;padding:0}</style>
-<style>.mchk{display:flex;flex-wrap:wrap;gap:8px}.mchk label{position:relative}.mchk input{position:absolute;opacity:0}.mchk span{display:block;padding:9px 14px;border-radius:20px;border:1px solid var(--glb);background:var(--glass2);font-size:14px;font-weight:600;color:var(--mute);transition:all .19s var(--spring,ease)}.mchk label.sub span{font-weight:500;font-size:13px}.mchk input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}.mchk input:focus-visible+span{outline:3px solid var(--ink)}.mchk label:active span{transform:scale(.94)}</style>
+<style>.mchk{display:flex;flex-wrap:wrap;gap:8px}.mchk label{position:relative}.mchk input{position:absolute;opacity:0}.mchk span{display:block;padding:9px 14px;border-radius:20px;border:1px solid var(--glb);background:var(--glass2);font-size:14px;font-weight:600;color:var(--mute);transition:all .19s var(--spring,ease)}.mchk label.sub span{font-weight:500;font-size:13px}.mchk input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}.mchk input:focus-visible+span{outline:3px solid var(--ink)}.mchk label:active span{transform:scale(.94)}.row .seen{color:var(--ink);font-size:12.5px}</style>
 <script>
 {
 const CH=/-dev(\/|$)/i.test(location.pathname)||/[?&]ch=dev\b/.test(location.search)?'dev':'';
 const SK=k=>CH?k.replace(/^dompetku-/,'dompetku-dev-'):k;
 const LOC='en-ID';
 
-const APP_VER=69; // nomor build internal, dipakai untuk membandingkan versi
-const APP_NAME='0.4.2.1'; // nama versi yang tampil (ditentukan pemilik app)
-const VER_NAMES={31:'0.1.5.1',32:'0.1.5.2',33:'0.1.5.3',34:'0.1.6',35:'0.1.6.1',36:'0.1.7',37:'0.1.8',38:'0.1.8.1',39:'0.1.8.2',40:'0.1.8.3',41:'0.1.8.4',42:'0.1.9',43:'0.1.9.2',44:'0.2',45:'0.2.1',46:'0.2.2',47:'0.2.3',48:'0.2.3.1',49:'0.2.3.2',50:'0.2.4',51:'0.2.5',52:'0.2.6',53:'0.2.7',54:'0.2.7.1',55:'0.2.8',56:'0.2.8.1',57:'0.3',58:'0.3.1',59:'0.3.2',60:'0.3.4',61:'0.3.5',62:'0.3.5.1',63:'0.3.6',64:'0.3.7',65:'0.3.7.1',66:'0.4',67:'0.4.1',68:'0.4.2',69:'0.4.2.1'}; // build → nama versi; build lama tampil sebagai angka
+const APP_VER=70; // nomor build internal, dipakai untuk membandingkan versi
+const APP_NAME='0.4.3'; // nama versi yang tampil (ditentukan pemilik app)
+const VER_NAMES={31:'0.1.5.1',32:'0.1.5.2',33:'0.1.5.3',34:'0.1.6',35:'0.1.6.1',36:'0.1.7',37:'0.1.8',38:'0.1.8.1',39:'0.1.8.2',40:'0.1.8.3',41:'0.1.8.4',42:'0.1.9',43:'0.1.9.2',44:'0.2',45:'0.2.1',46:'0.2.2',47:'0.2.3',48:'0.2.3.1',49:'0.2.3.2',50:'0.2.4',51:'0.2.5',52:'0.2.6',53:'0.2.7',54:'0.2.7.1',55:'0.2.8',56:'0.2.8.1',57:'0.3',58:'0.3.1',59:'0.3.2',60:'0.3.4',61:'0.3.5',62:'0.3.5.1',63:'0.3.6',64:'0.3.7',65:'0.3.7.1',66:'0.4',67:'0.4.1',68:'0.4.2',69:'0.4.2.1',70:'0.4.3'}; // build → nama versi; build lama tampil sebagai angka
 const vName=b=>VER_NAMES[b]||String(b);
 // Catatan per versi. Tambahkan entri baru di paling atas setiap rilis, dan naikkan APP_VER.
-const WHATSNEW={"69":["Fixed: after you pay a card bill, new spending now moves to the next due date even if the statement day is off or the amounts differ by a few rupiah.", "The card shows each bill with its own due date. If one is still listed after you paid it, tap that it is already paid.", "Statement day is explained better: it is the last day on the bill, not the day the email arrives. It is filled in from the e-statement when the date is printed there."],
+const WHATSNEW={"70":["New: a backup reminder on Home. Your data is only on this phone, so Nata tells you when the last backup file is too old. Change how often in Settings.", "Bills can now repeat every 2 weeks, every 3 months or every 6 months.", "Adjust balance can now correct an account without logging spending or income.", "Automatic logging shows when each app last sent something, has a connection test, and tells you on Home if it stops syncing.", "Shorter setup for automatic logging: one automation in Shortcuts for all your apps. Automations you already made keep working."],
+"69":["Fixed: after you pay a card bill, new spending now moves to the next due date even if the statement day is off or the amounts differ by a few rupiah.", "The card shows each bill with its own due date. If one is still listed after you paid it, tap that it is already paid.", "Statement day is explained better: it is the last day on the bill, not the day the email arrives. It is filled in from the e-statement when the date is printed there."],
 "68":["New: Match the bank on a credit card. Enter what the bank says you owe, and the available limit if you like. Nata corrects the card without adding spending.", "Once you have paid a card bill, spending after it moves to the next due date. Add the card's statement day in Edit for an exact split.", "An installment or purchase that was already in the card's opening balance can be marked that way, so it counts as spending but not as debt twice.", "The balance field of a credit card is now called Opening balance, because that is what it is."],
 "67":["Credit card bills on Home now show in the Bills tab too, on their due date. They count toward that month's total.", "Until the bank's bill comes in, the amount is marked as an estimate: it is what the card owes so far.", "Fixed: a card no longer appears twice under Upcoming bills once its statement is in. Spending after the statement moves to the next due date."],
 "66":["Dompetku is now called Nata, from menata, to put things in order. The new logo comes from the kawung batik pattern.", "Your data, settings, Shortcuts and older backup files all keep working.", "The icon already on your Home Screen may keep the old name and logo. Don't delete it to change them: deleting it also deletes its data. Make a full backup in Settings first, add the app again from Safari, restore, check your data, and only then delete the old icon."],
@@ -461,7 +462,7 @@ const dd=(a,b)=>Math.round((pd(a)-pd(b))/864e5);
 const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
 const addM=(s,n)=>{const d=pd(s),day=d.getDate(),x=new Date(d.getFullYear(),d.getMonth()+n,1);return ymd(new Date(x.getFullYear(),x.getMonth(),Math.min(day,dim(x.getFullYear(),x.getMonth()))))};
 const FDF=new Map(),FDC=new Map();const fD=(s,o)=>{const ok=o?JSON.stringify(o):'';const k=s+ok;let r=FDC.get(k);if(r!==undefined)return r;let f=FDF.get(ok);if(!f){f=new Intl.DateTimeFormat(LOC,o||{day:'numeric',month:'short'});FDF.set(ok,f)}r=f.format(pd(s));if(FDC.size>4000)FDC.clear();FDC.set(k,r);return r};
-const st=()=>Object.assign({cur:'IDR',period:'month',payday:25},S.settings.get('main')||{});
+const st=()=>Object.assign({cur:'IDR',period:'month',payday:25,bkN:'14'},S.settings.get('main')||{});
 const ZERO=['IDR','JPY','KRW','VND','CLP','ISK','HUF','TWD','UGX','PYG'];
 const NF={};
 function fmC(n,code,c){const k=code+(c?'c':'');if(!NF[k]){try{NF[k]=new Intl.NumberFormat(LOC,c?{style:'currency',currency:code,notation:'compact',maximumFractionDigits:1}:{style:'currency',currency:code,maximumFractionDigits:ZERO.includes(code)?0:2,minimumFractionDigits:0})}catch(e){NF[k]=new Intl.NumberFormat(LOC)}}return NF[k].format(n||0)}
@@ -568,14 +569,20 @@ function acctVal(c){return (isLia(c)?-(+c.start||0):(+c.start||0))+(balIdx().v.g
 const pendOf=c=>balIdx().pe.get(c.id)||0;
 function netWorth(){let acc=0,ast=0,debt=0,cost=0,val=0;cardsAll().forEach(c=>{const v=acctVal(c);if(v<0)debt-=v;else acc+=v});L('assets').forEach(a=>{const v=assetVal(a);if(a.kind==='debt')debt+=v;else{ast+=v;if(+a.cost){cost+=+a.cost;val+=v}}});const rec=debts().tot;debt+=owes().tot;return{acc,ast,debt,rec,total:acc+ast+rec-debt,pl:val-cost,cost}}
 function nextDay(day){const n=new Date();let y=n.getFullYear(),m=n.getMonth();let d=new Date(y,m,Math.min(day,dim(y,m)));if(ymd(d)<td())d=new Date(y,m+1,Math.min(day,dim(y,m+1)));return ymd(d)}
-/* one bill in one month. b.mon[key]={amt,on,skip} changes only that month; b.pzFrom..b.pzTo is a pause that ends by itself */
-function billRaw(b,y,m){if(b.freq==='once'){if(!b.on)return null;const o=pd(b.on);return o.getFullYear()===y&&o.getMonth()===m?{b,k:'once',d:b.on,base:b.on,amt:+b.amt||0}:null}if(b.freq==='yearly'&&(+b.month-1)!==m)return null;const d=ymd(new Date(y,m,Math.min(+b.day||1,dim(y,m))));if(b.since&&d<b.since)return null;if(b.end&&d>b.end)return null;
- const k=billKey(b,y,m),pa=isPaid(b,k);if(b.pzTo&&d>=b.pzFrom&&d<b.pzTo&&!pa)return null;const o=b.mon&&b.mon[k]||{};return{b,k,d:o.on||d,base:d,amt:+o.amt||+b.amt||0,skip:!!o.skip&&!pa,ch:!!(o.on||+o.amt)}}
-function billDue(b,y,m){const r=billRaw(b,y,m);return r&&!r.skip?r.d:null}
+/* how a bill repeats: monthly, m3/m6 (every 3 or 6 months, b.month is one of its months), yearly, w2 (every 2 weeks, counted from the first due date b.on) or once */
+const BSTEP={m3:3,m6:6,yearly:12},BFREQ=[['w2','Every 2 weeks'],['monthly','Every month'],['m3','Every 3 months'],['m6','Every 6 months'],['yearly','Every year'],['once','Once']],BLAB={w2:' · every 2 weeks',m3:' · every 3 months',m6:' · every 6 months',yearly:' · yearly',once:' · once'};
+/* planned dates in one month as [key,date], before any pause or change */
+function billDays(b,y,m){if(b.freq==='once')return b.on&&b.on.slice(0,7)===y+'-'+pad(m+1)?[['once',b.on]]:[];
+ if(b.freq==='w2'){if(!b.on)return[];const out=[],z=ymd(new Date(y,m+1,0));let d=addD(b.on,14*Math.max(0,Math.ceil(dd(ymd(new Date(y,m,1)),b.on)/14)));for(;d<=z;d=addD(d,14))out.push([d,d]);return out}
+ const n=BSTEP[b.freq];if(n&&(m+13-(+b.month||1))%n)return[];return[[b.freq==='yearly'?String(y):y+'-'+pad(m+1),ymd(new Date(y,m,Math.min(+b.day||1,dim(y,m))))]]}
+/* one due date of a bill. b.mon[key]={amt,on,skip} changes only that one; b.pzFrom..b.pzTo is a pause that ends by itself */
+function billAt(b,k,d){if(k==='once')return{b,k,d,base:d,amt:+b.amt||0};if(b.since&&d<b.since)return null;if(b.end&&d>b.end)return null;
+ const pa=isPaid(b,k);if(b.pzTo&&d>=b.pzFrom&&d<b.pzTo&&!pa)return null;const o=b.mon&&b.mon[k]||{};return{b,k,d:o.on||d,base:d,amt:+o.amt||+b.amt||0,skip:!!o.skip&&!pa,ch:!!(o.on||+o.amt)}}
+/* every due date of a bill in one month, skipped ones included */
+const billOcc=(b,y,m)=>billDays(b,y,m).map(([k,d])=>billAt(b,k,d)).filter(Boolean);
 const billAmt=(b,k)=>+(b.mon&&b.mon[k]&&b.mon[k].amt)||+b.amt||0;
 /* by due date, so a bill moved into the next month shows up there */
-function billsIn(Y,M){const out=[],a=ymd(new Date(Y,M,1)),z=ymd(new Date(Y,M+1,0));for(const b of S.bills.values()){if(b.paused)continue;for(const i of b.freq==='once'?[0]:[-1,0,1]){const x=new Date(Y,M+i,1),o=billRaw(b,x.getFullYear(),x.getMonth());if(o&&o.d>=a&&o.d<=z)out.push(o)}}return out.sort((p,q)=>p.d<q.d?-1:p.d>q.d?1:0)}
-const billKey=(b,y,m)=>b.freq==='once'?'once':b.freq==='yearly'?String(y):y+'-'+pad(m+1);
+function billsIn(Y,M){const out=[],a=ymd(new Date(Y,M,1)),z=ymd(new Date(Y,M+1,0));for(const b of S.bills.values()){if(b.paused)continue;for(const i of b.freq==='once'?[0]:[-1,0,1]){const x=new Date(Y,M+i,1);for(const o of billOcc(b,x.getFullYear(),x.getMonth()))if(o.d>=a&&o.d<=z)out.push(o)}}return out.sort((p,q)=>p.d<q.d?-1:p.d>q.d?1:0)}
 const isPaid=(b,k)=>(b.paid||[]).includes(k);
 const ended=b=>b.end&&b.end<td();
 /* what credit cards owe, on the due date it belongs to. A statement bill near that date takes its place. Without one: spending after the statement day (c.cut), or everything left once the bill was paid, belongs to the next due date. After a payment, a leftover of up to 2% of the bill is rounding, not an unpaid bill. c.paidDue = the due date the user marked as paid. A payment that equals what the card owed on an earlier day (and not everything owed) paid the bill closed that day, whatever c.cut says; a c.cut less than 13 days before the due date is taken as the day the email came and ignored */
@@ -595,7 +602,7 @@ function billPaid(o){const owed=-acctVal(o.c),end=x=>o.ev.reduce((a,e)=>e[0]>x?a
   return[...new Set(o.ev.map(e=>e[0]))].some(x=>x<q&&x>=addD(q,-25)&&near(end(x)))})}
 function upcoming(days){const out=[],n=new Date(),t=td();
  for(let i=-1;i<3;i++){const x=new Date(n.getFullYear(),n.getMonth()+i,1),Y=x.getFullYear(),M=x.getMonth();
-  for(const b of S.bills.values()){if(b.paused)continue;const d=billDue(b,Y,M);if(!d)continue;const k=billKey(b,Y,M);if(isPaid(b,k))continue;const df=dd(d,t);if(df<=days)out.push({b,d,df,k,amt:billAmt(b,k)})}}
+  for(const b of S.bills.values()){if(b.paused)continue;for(const{k,d,skip,amt}of billOcc(b,Y,M)){if(skip||isPaid(b,k))continue;const df=dd(d,t);if(df<=days)out.push({b,d,df,k,amt})}}}
  return out.sort((a,b)=>a.d<b.d?-1:1)}
 const nD=n=>n+(n===1?' day':' days');
 function status(df){return df<0?`<span class="chip late">${nD(-df)} late</span>`:df===0?'<span class="chip late">Today</span>':df===1?'<span class="chip soon">Tomorrow</span>':`<span class="chip${df<=3?' soon':''}">${df} days left</span>`}
@@ -628,7 +635,7 @@ function forecast(endD){const t0=td(),out=[];if(endD<=t0)return out;
  const D=new Map(),E=new Map();const add=(id,a)=>{if(!id)return;D.set(id,(D.get(id)||0)+a);E.set(id,(E.get(id)||0)+1)};
  for(const t of S.tx.values()){if(!((t.date>t0&&t.date<=endD)||(t.pending&&t.date<=t0)))continue;const a=+t.amt||0;add(t.acct,t.type==='inc'?a:-a);if(t.type==='trf')add(t.to,a)}
  for(const r of S.recur.values()){if(r.paused)continue;const n=recurDates(r,addD(t0,1),endD).length;if(!n)continue;const a=(+r.amt||0)*n;add(r.acct,r.type==='inc'?a:-a);if(r.type==='trf')add(r.to,a)}
- for(const b of S.bills.values()){if(b.paused||!b.acct)continue;ms.forEach(([Y,M])=>{const d=billDue(b,Y,M);if(!d||d<=t0||d>endD||isPaid(b,billKey(b,Y,M)))return;add(b.acct,-billAmt(b,billKey(b,Y,M)))})}
+ for(const b of S.bills.values()){if(b.paused||!b.acct)continue;ms.forEach(([Y,M])=>billOcc(b,Y,M).forEach(o=>{if(!o.skip&&o.d>t0&&o.d<=endD&&!isPaid(b,o.k))add(b.acct,-o.amt)}))}
  cards().filter(c=>!isLia(c)).forEach(c=>{const now=acctVal(c);out.push({c,now,f:now+(D.get(c.id)||0),ev:E.get(c.id)||0})});return out}
 const dot=(c,txt)=>`<span class="dot" style="background:${esc(c)}">${esc(txt)}</span>`;
 /* one icon per built-in category; own categories use the logo picked for them (c.icon), then their parent's, then their first letter */
@@ -746,7 +753,7 @@ function rHome(p,list){
  const rec=`<div class="panel"><h2>Recent transactions <a href="#transaksi">All</a></h2>${list.length?sortTx(list.filter(t=>t.date<=t0)).slice(0,5).map(txRow).join(''):emptyBox('No transactions yet','addTx','Log transaction')}</div>`;
  const y=new Date().getFullYear();
  const rv=`<div class="panel" style="background:var(--band);color:#fff;border:0"><h2 style="color:#fff">Money Recap ${y}</h2><p style="margin:0 0 12px;color:#b9c4e4">A year in review: income, expenses, top categories and your thriftiest month. Can be saved as PDF.</p><button class="btn pri" data-act="review">See recap ${y}</button> <button class="btn" data-act="report">Export report</button></div>`;
- $('#homeGrid').innerHTML=smpPanel()+inboxPanel()+payeesPanel()+waitPanel()+rec+bills+pkPanel(list)+evPanel(true)+debtPanel()+owePanel()+catP+fc+goals+heat+nwP+rv;
+ $('#homeGrid').innerHTML=smpPanel()+syncPanel()+inboxPanel()+payeesPanel()+waitPanel()+bkPanel()+rec+bills+pkPanel(list)+evPanel(true)+debtPanel()+owePanel()+catP+fc+goals+heat+nwP+rv;
 }
 function rTx(p,list){
  const exp=sum(list,'exp'),inc=sum(list,'inc');
@@ -825,7 +832,7 @@ function rBill(){
  $('#heroBody').innerHTML=`<span class="lbl">${MONTHS[M]} ${Y} bills</span><div class="big">${fm(tot)}</div>`+heroTrio([['Paid',fm(paid,1),'pos'],['Unpaid',fm(tot-paid,1),tot>paid?'neg':''],['Bills',String(act.length+ce.length)]]);
  const lead=(x.getDay()+6)%7,dm=dim(Y,M);let cal='Mon Tue Wed Thu Fri Sat Sun'.split(' ').map(d=>`<b>${d}</b>`).join('')+'<div class="x"></div>'.repeat(lead);
  for(let d=1;d<=dm;d++){const k=ymd(new Date(Y,M,d));const bs=act.filter(o=>o.d===k);cal+=`<div class="${k===t0?'td':''}">${d}<span class="ds">${bs.map(o=>`<i style="background:${isPaid(o.b,o.k)?'var(--grow)':esc(cat(o.b.cat).c)}"></i>`).join('')}${ce.filter(o=>o.d===k).map(o=>`<i style="background:${esc(o.c.color||'#0b1f4b')}"></i>`).join('')}</span></div>`}
- const rowB=o=>{const p=isPaid(o.b,o.k),df=dd(o.d,t0);return `<div class="row">${dot(cat(o.b.cat).c,pd(o.d).getDate())}<button class="grow1" style="border:0;background:none;text-align:start;padding:0" data-bill="${esc(o.b.id)}" data-bk="${esc(o.k)}"><b>${esc(o.b.name)}</b><span>${fm(o.amt)}${o.b.freq==='yearly'?' · yearly':o.b.freq==='once'?' · once':''}${o.ch?' · changed this time':''}${o.b.acct?' · '+esc(accName(o.b.acct)):''}${o.b.end?' · until '+fD(o.b.end,{month:'short',year:'numeric'}):''}</span></button>${p?`<button class="chip ok" style="border:0;min-height:36px" data-unpay="${esc(o.b.id)}|${o.k}">✓ Paid</button>`:`<span class="payc">${status(df)}<button class="pay" data-pay="${esc(o.b.id)}|${o.k}">Pay</button></span>`}</div>`};
+ const rowB=o=>{const p=isPaid(o.b,o.k),df=dd(o.d,t0);return `<div class="row">${dot(cat(o.b.cat).c,pd(o.d).getDate())}<button class="grow1" style="border:0;background:none;text-align:start;padding:0" data-bill="${esc(o.b.id)}" data-bk="${esc(o.k)}"><b>${esc(o.b.name)}</b><span>${fm(o.amt)}${BLAB[o.b.freq]||''}${o.ch?' · changed this time':''}${o.b.acct?' · '+esc(accName(o.b.acct)):''}${o.b.end?' · until '+fD(o.b.end,{month:'short',year:'numeric'}):''}</span></button>${p?`<button class="chip ok" style="border:0;min-height:36px" data-unpay="${esc(o.b.id)}|${o.k}">✓ Paid</button>`:`<span class="payc">${status(df)}<button class="pay" data-pay="${esc(o.b.id)}|${o.k}">Pay</button></span>`}</div>`};
  const rowC=o=>`<div class="row">${dot(o.c.color||'#0b1f4b',pd(o.d).getDate())}<button class="grow1" style="border:0;background:none;text-align:start;padding:0" data-card="${esc(o.c.id)}"><b>${esc(o.c.name)} bill</b><span>${fm(o.amt)} · estimate</span></button><span class="payc">${status(dd(o.d,t0))}<button class="pay" data-act="payCard" data-id="${esc(o.c.id)}" data-k="${o.d}">Pay</button></span></div>`;
  const rows=[...act.map(o=>[o.d,rowB(o)]),...ce.map(o=>[o.d,rowC(o)])].sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0).map(x=>x[1]).join('')+(ce.length?'<p class="sm mute" style="margin:12px 0 0">Estimate = what the card owes so far. The bank\'s amount replaces it when the bill comes in.</p>':'');
  const pz=L('bills').filter(b=>(b.paused||(b.pzTo&&b.pzTo>t0))&&!ended(b)),en=L('bills').filter(ended);
@@ -1011,35 +1018,36 @@ function recurForm(r,pre){const first=cards().find(c=>c.kind!=='loan');const v=r
  onDel:r&&(()=>delU('recur',r.id,'Recurring transaction deleted'))})}
 function dayView(k){const l=sortTx(txIn2(k,k).filter(t=>!(t.hold&&t.pending)));const lr=l.filter(t=>!t.rwait),e=sum(lr,'exp'),i=sum(lr,'inc');
  openForm({title:fD(k,{weekday:'long',day:'numeric',month:'long'}),noSave:true,fields:[],extra:`<p class="sm mute" style="margin-top:0">Out <b>${fm(e)}</b>${i?` · In <b>${fm(i)}</b>`:''} · ${l.length} transaction${l.length===1?'':'s'}</p>${l.length?l.map(txRow).join(''):emptyBox('No transactions on this date')}<button class="btn pri wide" style="margin-top:12px" data-act="addTxDay" data-day2="${esc(k)}">+ Log on this date</button>`})}
-/* which month a bill key stands for */
-const billBase=(b,k)=>{const[y,m]=b.freq==='yearly'?[+k,+b.month]:k.split('-').map(Number);return ymd(new Date(y,m-1,Math.min(+b.day||1,dim(y,m-1))))};
+/* the planned date a bill key stands for, and how it is called */
+const billBase=(b,k)=>{if(b.freq==='w2')return k;const[y,m]=b.freq==='yearly'?[+k,+b.month]:k.split('-').map(Number);return ymd(new Date(y,m-1,Math.min(+b.day||1,dim(y,m-1))))};
 const monN=d=>fD(d,{month:'long',year:'numeric'});
-function billMon(b,k){const base=billBase(b,k),o=(b.mon||{})[k]||{},nm=monN(base);closeForm();
+const occN=(b,d)=>b.freq==='w2'?fD(d):monN(d);
+function billMon(b,k){const base=billBase(b,k),o=(b.mon||{})[k]||{},nm=occN(b,base),far=b.freq==='w2'?6:28;closeForm();
  const save=x=>{const mon={...(b.mon||{})};if(x)mon[k]=x;else delete mon[k];put('bills',{...b,mon})};
  openForm({title:b.name+' · '+nm,val:{amt:+o.amt||b.amt,on:o.on||base,skip:!!o.skip},saveLabel:'Save for '+nm,fields:[{k:'skip',t:'check',l:'Skip this one'},{k:'amt',t:'money',l:'Amount',show:v=>!v.skip},{k:'on',t:'date',l:'Due date',show:v=>!v.skip}],
-  extra:'<p class="sm mute" style="margin-top:12px">Only this one changes. The other months keep the usual amount and date.</p>',
-  onSave:n=>{if(n.skip){save({...o,skip:true});toast(b.name+' skipped for '+nm,()=>put('bills',b));return}if(!(n.amt>0))return'Enter the amount';if(!n.on)n.on=base;if(Math.abs(dd(n.on,base))>28)return'Choose a date within 28 days of '+fD(base);
+  extra:'<p class="sm mute" style="margin-top:12px">Only this one changes. The others keep the usual amount and date.</p>',
+  onSave:n=>{if(n.skip){save({...o,skip:true});toast(b.name+' skipped for '+nm,()=>put('bills',b));return}if(!(n.amt>0))return'Enter the amount';if(!n.on)n.on=base;if(Math.abs(dd(n.on,base))>far)return'Choose a date within '+far+' days of '+fD(base);
    const x={};if(n.amt!==+b.amt)x.amt=n.amt;if(n.on!==base)x.on=n.on;save(Object.keys(x).length?x:null);toast(b.name+' updated for '+nm,()=>put('bills',b))},
   delLabel:'Back to the usual amount and date',onDel:(b.mon||{})[k]&&(()=>{save(null);toast('Back to the usual amount and date',()=>put('bills',b))})})}
-/* the coming 12 months of one bill, each can be changed on its own */
-function billYear(b){const n=new Date(),l=[];for(let i=0;i<12;i++){const x=new Date(n.getFullYear(),n.getMonth()+i,1),o=billRaw(b,x.getFullYear(),x.getMonth());if(o)l.push(o)}
- return l.length?`<details class="fmore" style="margin-top:14px"><summary><span><b>Next 12 months</b><span>Change, move or skip one</span></span></summary><div>${l.map(o=>`<button type="button" class="row" ${isPaid(b,o.k)?'disabled':`data-act="billMon" data-id="${esc(b.id)}" data-k="${esc(o.k)}"`}><span class="grow1"><b>${monN(o.base)}</b><span>${o.skip?'Skipped':'Due '+fD(o.d)}</span></span><span class="amt">${o.skip?'':fm(o.amt)}${isPaid(b,o.k)?'<br><span class="chip ok">Paid off</span>':o.ch?'<br><span class="chip">Changed</span>':''}</span></button>`).join('')}</div></details>`:''}
+/* the coming months of one bill (3 when it repeats every 2 weeks), each due date can be changed on its own */
+function billYear(b){const n=new Date(),l=[],N=b.freq==='w2'?3:12;for(let i=0;i<N;i++){const x=new Date(n.getFullYear(),n.getMonth()+i,1);l.push(...billOcc(b,x.getFullYear(),x.getMonth()))}
+ return l.length?`<details class="fmore" style="margin-top:14px"><summary><span><b>Next ${N} months</b><span>Change, move or skip one</span></span></summary><div>${l.map(o=>`<button type="button" class="row" ${isPaid(b,o.k)?'disabled':`data-act="billMon" data-id="${esc(b.id)}" data-k="${esc(o.k)}"`}><span class="grow1"><b>${occN(b,o.base)}</b><span>${o.skip?'Skipped':'Due '+fD(o.d)}</span></span><span class="amt">${o.skip?'':fm(o.amt)}${isPaid(b,o.k)?'<br><span class="chip ok">Paid off</span>':o.ch?'<br><span class="chip">Changed</span>':''}</span></button>`).join('')}</div></details>`:''}
 function billForm(b,pre,bk){const pzOn=b&&b.pzTo&&b.pzTo>td();const v=b?{...b,pz:b.paused?'on':pzOn?'keep':''}:Object.assign({freq:'monthly',day:new Date().getDate(),month:String(new Date().getMonth()+1),cat:'util'},pre);
  openForm({title:b?'Edit bill':'New bill',val:v,focus:b?null:'name',fields:[
  {k:'name',t:'text',l:'Bill name',ph:'Electricity, Netflix, motorbike loan, mortgage'},
  {k:'amt',t:'money',l:'Amount'},
- {k:'freq',t:'seg',o:[['monthly','Monthly'],['yearly','Yearly'],['once','Once']]},
- {k:'on',t:'date',l:'Due date',show:v=>v.freq==='once'},
+ {k:'freq',t:'sel',l:'Repeats',o:BFREQ},
+ {k:'on',t:'date',l:v=>v.freq==='w2'?'First due date':'Due date',show:v=>v.freq==='once'||v.freq==='w2',hint:'The next ones follow every 14 days from this date.',hs:v=>v.freq==='w2'},
  {k:'card',t:'sel',l:'Credit card bill for',o:()=>[['','Not a credit card bill'],...liaCards().map(c=>[c.id,c.name])],show:v=>v.freq==='once',hint:'If set, the payment is logged as a transfer to the card (not an expense).'},
- {k:'month',t:'sel',l:'Month',o:MONTHS.map((m,i)=>[String(i+1),m]),show:v=>v.freq==='yearly'},
- {k:'day',t:'num',l:'Due day (1–31)',show:v=>v.freq!=='once'},
+ {k:'month',t:'sel',l:v=>v.freq==='yearly'?'Month':'One month it is due',o:MONTHS.map((m,i)=>[String(i+1),m]),show:v=>!!BSTEP[v.freq],hint:'The other months are counted from this one.',hs:v=>v.freq!=='yearly'},
+ {k:'day',t:'num',l:'Due day (1–31)',show:v=>v.freq!=='once'&&v.freq!=='w2'},
  {k:'cat',t:'sel',l:'Category',o:()=>catOpts('exp')},
  {k:'acct',t:'sel',l:'Usually paid with',o:accts},
  {k:'end',t:'date',l:'Ended / cancelled on (optional)',hint:'For installments and mortgages with an end date, or subscriptions you\'ve cancelled.'},
- {k:'pz',t:'sel',l:'Pause',o:v=>[['','Not paused'],...(pzOn?[['keep','Until '+fD(b.pzTo,{day:'numeric',month:'short',year:'numeric'})]]:[]),...(v.freq==='monthly'?[['1','For 1 month'],['2','For 2 months'],['3','For 3 months']]:[]),['on','Until I resume it']]}],
- extra:b&&b.freq!=='once'&&!b.paused&&!ended(b)?`${bk&&bk!=='once'&&!isPaid(b,bk)?`<button type="button" class="btn wide" style="margin-top:14px" data-act="billMon" data-id="${esc(b.id)}" data-k="${esc(bk)}">Change or skip ${monN(billBase(b,bk))} only</button>`:''}${billYear(b)}`:'',
- onSave:n=>{if(!n.name)return'Give it a name first';if(!(n.amt>0))return'Enter the amount';const pz=n.pz;delete n.pz;n.paused=pz==='on';if(pz!=='keep'){n.pzFrom=+pz?td():'';n.pzTo=+pz?addM(td(),+pz):''}if(n.freq==='once'&&!n.on)return'Enter the due date';n.day=Math.min(31,Math.max(1,Math.round(n.day)||1));const x=new Date();
-  if(n.freq==='once'&&!n.card&&CC_WORD.test(n.name)){const c=cardFromText(n.name,n.amt);if(c)n.card=c.id}if(n.freq!=='once'||!n.card)n.card='';put('bills',{...(b||{}),...n,id:b?.id||gid(),paid:b?.paid||[],issued:b?b.issued:td(),since:b?.since||ymd(new Date(x.getFullYear(),x.getMonth(),1))});if(pre&&pre._inbox){const ib=S.inbox.get(pre._inbox);if(ib)put('inbox',{...ib,status:'done'},true);render()}},
+ {k:'pz',t:'sel',l:'Pause',o:v=>[['','Not paused'],...(pzOn?[['keep','Until '+fD(b.pzTo,{day:'numeric',month:'short',year:'numeric'})]]:[]),...(v.freq==='monthly'||v.freq==='w2'?[['1','For 1 month'],['2','For 2 months'],['3','For 3 months']]:[]),['on','Until I resume it']]}],
+ extra:b&&b.freq!=='once'&&!b.paused&&!ended(b)?`${bk&&bk!=='once'&&!isPaid(b,bk)?`<button type="button" class="btn wide" style="margin-top:14px" data-act="billMon" data-id="${esc(b.id)}" data-k="${esc(bk)}">Change or skip ${occN(b,billBase(b,bk))} only</button>`:''}${billYear(b)}`:'',
+ onSave:n=>{if(!n.name)return'Give it a name first';if(!(n.amt>0))return'Enter the amount';const pz=n.pz;delete n.pz;n.paused=pz==='on';if(pz!=='keep'){n.pzFrom=+pz?td():'';n.pzTo=+pz?addM(td(),+pz):''}if((n.freq==='once'||n.freq==='w2')&&!n.on)return n.freq==='w2'?'Enter the first due date':'Enter the due date';n.day=Math.min(31,Math.max(1,Math.round(n.day)||1));const x=new Date();
+  if(n.freq==='once'&&!n.card&&CC_WORD.test(n.name)){const c=cardFromText(n.name,n.amt);if(c)n.card=c.id}if(n.freq!=='once'||!n.card)n.card='';put('bills',{...(b||{}),...n,id:b?.id||gid(),paid:b?.paid||[],issued:b?b.issued:td(),since:n.freq==='w2'&&(!b||b.freq!=='w2'||b.on!==n.on)?n.on:b?.since||ymd(new Date(x.getFullYear(),x.getMonth(),1))});if(pre&&pre._inbox){const ib=S.inbox.get(pre._inbox);if(ib)put('inbox',{...ib,status:'done'},true);render()}},
  onDel:b&&(()=>delU('bills',b.id,'Bill deleted'))})}
 function payForm(b,k){openForm({title:'Pay '+b.name,val:{acct:b.acct||'',amt:billAmt(b,k),date:td()},fields:[{k:'amt',t:'money',l:'Amount paid'},{k:'acct',t:'sel',l:'Paid with',o:accts},{k:'date',t:'date',l:'Payment date'}],saveLabel:'Mark as paid',
  onSave:n=>{if(!(n.amt>0))return'Enter the amount';const t=b.card?{id:gid(),type:'trf',amt:n.amt,cat:'ccpay',acct:n.acct,to:b.card,date:n.date||td(),note:b.name,bill:b.id,ts:Date.now()}:{id:gid(),type:'exp',amt:n.amt,cat:b.cat||'util',acct:n.acct,date:n.date||td(),note:b.name,bill:b.id,ts:Date.now()};if(b.card&&n.acct===b.card)return'Pick the paying account, not the card';put('tx',t,true);put('bills',{...b,paid:[...(b.paid||[]),k]});toast(b.name+' paid off',()=>{del('tx',t.id,true);put('bills',b)})}})}
@@ -1088,9 +1096,10 @@ function settingsForm(){const s=st();
  {k:'cur',t:'sel',l:'Main currency',o:curList(),hint:'Changing the main currency doesn\'t convert amounts already logged.'},
  {k:'period',t:'seg',l:'Budget period',o:[['week','Weekly'],['month','Monthly'],['payday','Follow payday']]},
  {k:'payday',t:'num',l:'Payday (1–31)',show:v=>v.period==='payday'},
+ {k:'bkN',t:'sel',l:'Backup reminder on Home',o:[['7','After 7 days'],['14','After 14 days'],['30','After 30 days'],['0','Off']],show:()=>!DEMO},
  {k:'lock',t:'check',l:'Lock app with Face ID + PIN',show:()=>!DEMO}],
  extra:`<div class="xtra">${DEMO?'<button class="btn pri" data-act="sampleOff">Back to my data</button>':'<button class="btn pri" data-act="autoSet">Automatic logging (notifications & email)</button>'}<button class="btn" data-act="cats">Manage categories & subcategories</button><button class="btn" data-act="payees">Payee rules & transfer codes</button><button class="btn" data-act="report">Export report (PDF or Excel)</button><button class="btn" data-act="review">Annual Money Recap</button>
- ${DEMO?'<p class="sm mute" style="margin:6px 0 0">You are viewing sample data. Changes here are not saved. Backup, restore and automatic logging are available in your own data.</p>':`<p class="sm mute" style="margin:6px 0 0">Data is stored on this phone only. Back up regularly in case you change phones or the app gets deleted. The backup file also holds your settings, rules, automatic logging and PDF passwords.</p>
+ ${DEMO?'<p class="sm mute" style="margin:6px 0 0">You are viewing sample data. Changes here are not saved. Backup, restore and automatic logging are available in your own data.</p>':`<p class="sm mute" style="margin:6px 0 0">Data is stored on this phone only. Back up regularly in case you change phones or the app gets deleted. The backup file also holds your settings, rules, automatic logging and PDF passwords.${BK.at?` <b>Last backup file: ${bkAgo()}.</b>`:''}</p>
  <button class="btn" data-act="file">Save backup file</button><button class="btn" data-act="export">Copy backup (JSON)</button>
  <textarea id="impTxt" rows="3" placeholder="Paste a JSON backup here to restore" aria-label="Backup data"></textarea>
  <label class="btn" style="text-align:center;cursor:pointer">Choose backup file…<input type="file" id="impFile" accept=".json,application/json" hidden></label><button class="btn" data-act="import">Restore from text above</button>
@@ -1144,9 +1153,10 @@ function icsExport(){const bills=L('bills').filter(b=>!b.paused&&!ended(b));if(!
  const ev=bills.map(b=>{const d=+b.day||1;let rr,start;
   if(b.freq==='once'){rr='';start=b.on;if(!start||start<td())return ''}
   else if(b.freq==='yearly'){const m=+b.month||1;rr=`FREQ=YEARLY;BYMONTH=${m};BYMONTHDAY=${Math.min(d,dim(2025,m-1))}`;const y=new Date().getFullYear();start=ymd(new Date(y,m-1,Math.min(d,dim(y,m-1))));if(start<td())start=ymd(new Date(y+1,m-1,Math.min(d,dim(y+1,m-1))))}
-  else{rr='FREQ=MONTHLY;'+(d<=28?`BYMONTHDAY=${d}`:d>=31?'BYMONTHDAY=-1':`BYMONTHDAY=28,29${d===30?',30':''};BYSETPOS=-1`);start=nextDay(d)}
+  else if(b.freq==='w2'){if(!b.on)return '';rr='FREQ=WEEKLY;INTERVAL=2';start=addD(b.on,14*Math.max(0,Math.ceil(dd(td(),b.on)/14)))}
+  else{const n=BSTEP[b.freq]||1;rr=`FREQ=MONTHLY;${n>1?`INTERVAL=${n};`:''}`+(d<=28?`BYMONTHDAY=${d}`:d>=31?'BYMONTHDAY=-1':`BYMONTHDAY=28,29${d===30?',30':''};BYSETPOS=-1`);const x=pd(nextDay(d));for(let i=0;i<n;i++){const z=new Date(x.getFullYear(),x.getMonth()+i,1),[o]=billDays(b,z.getFullYear(),z.getMonth());if(o){start=o[1];break}}}
   /* months that were skipped, paused or changed leave the series; changed ones get their own event */
-  let ex='';const own=[];if(rr){const n=new Date(),xs=[];for(let i=0;i<14;i++){const x=new Date(n.getFullYear(),n.getMonth()+i,1),Y=x.getFullYear(),M=x.getMonth();if(b.freq==='yearly'&&+b.month-1!==M)continue;const bd=ymd(new Date(Y,M,Math.min(d,dim(Y,M))));if(bd<start||(b.end&&bd>b.end))continue;const o=billRaw(b,Y,M);if(o&&!o.skip&&!o.ch)continue;xs.push(D(bd));if(o&&!o.skip&&o.d>=td())own.push(o)}if(xs.length)ex='EXDATE;VALUE=DATE:'+xs.join(',')}
+  let ex='';const own=[];if(rr){const n=new Date(),xs=[];for(let i=0;i<14;i++){const x=new Date(n.getFullYear(),n.getMonth()+i,1),Y=x.getFullYear(),M=x.getMonth();for(const[k,bd]of billDays(b,Y,M)){if(bd<start||(b.end&&bd>b.end))continue;const o=billAt(b,k,bd);if(o&&!o.skip&&!o.ch)continue;xs.push(D(bd));if(o&&!o.skip&&o.d>=td())own.push(o)}}if(xs.length)ex='EXDATE;VALUE=DATE:'+xs.join(',')}
   if(b.end&&rr)rr+=';UNTIL='+D(b.end);
   const evt=(uid,start,amt,rr,ex)=>['BEGIN:VEVENT','UID:dompetku-'+uid+'@dompetku','DTSTAMP:'+now,'DTSTART;VALUE=DATE:'+D(start),'DTEND;VALUE=DATE:'+D(addD(start,1)),...(rr?['RRULE:'+rr]:[]),...(ex?[ex]:[]),'SUMMARY:'+escI('Pay '+b.name+' · '+fm(amt)),'DESCRIPTION:'+escI('Reminder from Nata'+(b.acct?' · pay with'+' '+accName(b.acct):'')),
    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+escI('Tomorrow: pay '+b.name),'TRIGGER:-PT15H','END:VALARM','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+escI('Today: pay '+b.name),'TRIGGER:PT9H','END:VALARM','END:VEVENT'].join('\r\n');
@@ -1174,7 +1184,14 @@ const secrets=()=>{const A=AUTO(),m=S.settings.get('main')||{},o={};if(A.url){o.
 const secList=o=>[o.url&&'inbox address and token',o.pdfPw&&nOf(Object.keys(o.pdfPw).length,'PDF password'),o.lock&&'app lock'].filter(Boolean).join(', ');
 const nOf=(n,w)=>n+' '+w+(n===1?'':'s');
 const hidePins=()=>setTimeout(()=>['pin','pin2'].forEach(k=>{const e=$('#f_'+k);if(e){e.type='password';e.autocomplete='off'}}),0);
-const saveBackup=j=>saveJsonFile(j,'nata-backup-'+td()+'.json','Nata backup');
+/* when the last backup file was made on this phone: BK={at,snooze}, kept outside the data so a restore can't overwrite it */
+const lsJ=(k,v)=>{k=SK(k);try{if(v===undefined)return JSON.parse(localStorage.getItem(k))||{};localStorage.setItem(k,JSON.stringify(v))}catch(e){}return v||{}};
+let BK=lsJ('dompetku-bk');const setBK=p=>{BK={...BK,...p};lsJ('dompetku-bk',BK)};
+const saveBackup=async j=>{const ok=await saveJsonFile(j,'nata-backup-'+td()+'.json','Nata backup');if(ok){setBK({at:Date.now(),snooze:0});render()}return ok};
+let BKC='',BKn=0;function bkNew(){const k=DV+'|'+(BK.at||0);if(BKC!==k){BKn=0;for(const t of S.tx.values())if((+t.ts||0)>(BK.at||0))BKn++;BKC=k}return BKn}
+const bkAgo=()=>{const n=dd(td(),ymd(new Date(BK.at)));return n<1?'today':n===1?'yesterday':n+' days ago'};
+function bkPanel(){const N=+st().bkN;if(DEMO||!N||(BK.snooze||0)>Date.now())return '';if(BK.at?dd(td(),ymd(new Date(BK.at)))<N||!bkNew():S.tx.size<10)return '';
+ return `<div class="panel" id="bkP" style="grid-column:1/-1"><h2>Time to back up</h2><p class="mute" style="margin-top:0">${BK.at?`Your last backup file was ${bkAgo()}. ${nOf(bkNew(),'transaction')} logged since then.`:'No backup file has been made on this phone since this reminder was added.'} Your data is only on this phone, so a backup is the only way to get it back if the app or phone is lost.</p><div class="two"><button class="btn pri" data-act="file">Save backup file</button><button class="btn" data-act="bkLater">Remind me in 3 days</button></div></div>`}
 function backupForm(){const o=secrets(),smp=F&&F.title==='Remove sample data';if(!secList(o)){saveBackup(dump()).then(ok=>ok&&toast('Backup file created'));return}
  closeForm();openForm({title:'Save backup file',saveLabel:'Create backup file',back:smp?smpForm:null,fields:[{k:'pin',t:'text',l:'Create a backup PIN (at least 8 characters)',ph:'Letters and numbers are safest'},{k:'pin2',t:'text',l:'Repeat PIN'}],
   extra:`<p class="sm mute" style="margin-top:12px">The file holds all your data, settings and rules. The PIN locks the private parts: <b>${esc(secList(o))}</b>. Don't use your ATM PIN, and remember this one, because it can't be recovered.</p><p class="sm mute">Transactions and accounts in the file are not locked, so keep it somewhere private, such as Files or iCloud Drive.</p><button type="button" class="btn wide" data-act="fileNoPin">Save without the private parts</button>`,
@@ -1196,6 +1213,7 @@ function importData(j,sec){let n=0,oldA=null,fm0=null;KINDS.forEach(k=>{const sr
   if(A.apps||p.apps){const nm=new Set((p.apps||[]).map(x=>normKey(x.name)));o.apps=[...(p.apps||[]),...(A.apps||[]).filter(x=>!nm.has(normKey(x.name)))].sort((x,y)=>String(x.name).localeCompare(String(y.name)))}
   if(!p.url){o.url=A.url;o.token=A.token}else if(!p.token)o.token=A.token;if(same&&A.url)o.cursor=Math.max(+A.cursor||0,+p.cursor||0);setAuto(o,true)}
  if(j.prefs){WT=j.prefs.wt||WT;HIDE=!!j.prefs.hide;try{localStorage.setItem(SK('dompetku-wt'),WT);localStorage.setItem(SK('dompetku-hide'),HIDE?'1':'0')}catch(e){}}
+ {const a=Date.parse(j.at)||0;if(a>(BK.at||0)&&a<=Date.now())setBK({at:a})}
  off=0;render();restoredSheet(n,j,sec,newLk);fetchRates();fetchInbox();setTimeout(()=>{try{processPdfs()}catch(e){}},400)}
 function restoredSheet(n,j,sec,newLk){const A=AUTO(),c=k=>Object.keys(j[k]||{}).length,ap=(A.apps||[]).length,pw=Object.keys(A.pdfPw||{}).length,ru=c('payees');
  const ok=[nOf(n,'record')+(c('tx')?', including '+nOf(c('tx'),'transaction'):''),['Settings',ru?nOf(ru,'payee rule'):'',c('rcodes')?nOf(c('rcodes'),'transfer code'):''].filter(Boolean).join(', '),ap?nOf(ap,'notification app')+' with keywords':'',A.url?'Inbox address and token':'',pw?nOf(pw,'PDF password'):'',newLk?'App lock, with your old PIN':''].filter(Boolean);
@@ -1211,7 +1229,8 @@ const ACT={addTx:()=>txForm(),addCard:()=>cardForm(),addBill:()=>billForm(),addB
  payeeFromTx:el=>{const t=S.tx.get(el.dataset.id);if(!t||!t.payee)return;closeForm();setTimeout(()=>payeeForm(null,{name:t.payee.name||'',acc:t.payee.acc||'',act:t.type==='trf'?'trf':'exp',to:t.to||'',cat:t.type==='exp'?t.cat:'other',pkn:t.remarks||'',again:true},t.id),60)},rpay:el=>{const t=S.tx.get(el.dataset.id);if(!t)return;const o={...t};const x={...t};delete x.rwait;delete x.pending;put('tx',x);toast((t.note||'Transactions')+' logged',()=>put('tx',o))},rskip:el=>delU('tx',el.dataset.id,'Skipped for this period'),addTxDay:el=>{const k=el.dataset.day2;closeForm();setTimeout(()=>txForm(null,{date:k}),60)},
  copyBud:()=>{const p=period(off),pp=period(off-1);let n=0;L('budgets').forEach(b=>{const a=bAmt(b,pp);if(a!==bAmt(b,p)){put('budgets',{...b,ovr:{...(b.ovr||{}),[p.s]:a}},true);n++}});render();toast(n?n+' budgets copied from last period':'Budgets already match last period')},
  sample:()=>sampleGo(true),sampleOff:()=>sampleGo(false),sampleDel:()=>{closeForm();setTimeout(smpForm,60)},
- file:backupForm,fileNoPin:async()=>{if(await saveBackup(dump())){closeForm();toast('Backup saved without the private parts')}},
+ file:backupForm,bkLater:()=>{const o=BK.snooze||0;setBK({snooze:Date.now()+3*864e5});render();toast('Reminder in 3 days',()=>{setBK({snooze:o});render()})},
+ fileNoPin:async()=>{if(await saveBackup(dump())){closeForm();toast('Backup saved without the private parts')}},
  export:async()=>{const txt=JSON.stringify(dump());try{await navigator.clipboard.writeText(txt);toast(secList(secrets())?'Copied, without the private parts. Use Save backup file for everything':'Backup copied to clipboard')}catch(e){const ta=$('#impTxt');ta.value=txt;ta.select();toast('Copy the text in this box manually')}},
  import:()=>importText($('#impTxt').value),impNoPin:()=>F&&F.noPin&&F.noPin(),
  reset:()=>{if(Date.now()-resetArm>4000){resetArm=Date.now();$('#resetBtn').textContent='Tap again to delete everything';return}const s=S.settings.get('main');KINDS.forEach(k=>{if(k!=='settings')S[k]=new Map()});saveLocal();closeForm();render();toast('All data deleted (settings kept)')}};
@@ -1442,13 +1461,20 @@ function generic(t){
 function findDup(amt,acct,date,type,via,key,mer,ms){const ap=/apple/i.test(mer||'');return L('tx').find(t=>!t.rwait&&t.acct===acct&&t.type===type&&!(ms&&t.tk==='x'&&t.time&&Math.abs(tMs(t.date,t.time)-ms)>3*HR)&&Math.abs((+t.amt||0)-amt)<=Math.max(1,amt*0.03)&&Math.abs(dd(t.date,date))<=((ap||/apple/i.test((t.note||'')+' '+(t.merchant||'')))?4:1)&&(t.auto?(t.via!==via||(key&&t.key&&t.key!==key)):true))}
 function reprocess(key){L('inbox').filter(i=>i.status==='queue'&&(!key||i.key===key)).sort((a,b)=>a.seq-b.seq).forEach(i=>{S.inbox.delete(i.id);processItem({seq:i.seq,at:i.at,app:i.app,src:i.src,text:i.text,ended:i.ended})});saveLocal()}
 function trimInbox(){const l=L('inbox').sort((a,b)=>b.seq-a.seq);l.slice(400).forEach(i=>S.inbox.delete(i.id));l.slice(60,400).forEach(i=>{if(i.status!=='queue'&&i.text&&i.text.length>300)S.inbox.set(i.id,{...i,text:i.text.slice(0,300)})})}
+/* SY = syncing keeps failing: {why:'token'|'net',since,last}. Kept outside the data, empty when all is well */
+let SY=lsJ('dompetku-sync');
+function syncState(why){if(!why){if(SY.why){SY={};lsJ('dompetku-sync',SY)}return}if(navigator.onLine===false)return;const n=Date.now(),nw=SY.why!==why;SY={why,since:nw?n:SY.since,last:n};lsJ('dompetku-sync',SY);if(nw&&why==='token'&&!F)render()}
+const SYT={token:'Your inbox refused the token. Usually the code in Apps Script was replaced. Copy the Apps Script code from Nata again, or put the same token in both.',net:'Nata can\'t reach your inbox. Check the internet connection and the address: it ends with /exec, and access in Apps Script is set to Anyone.'};
+function syncPanel(){const A=AUTO();if(DEMO||!A.on||!A.url||!SY.why||(SY.why!=='token'&&SY.last-SY.since<864e5))return '';
+ return `<div class="panel" id="syP" style="grid-column:1/-1"><h2>Automatic logging has stopped</h2><p class="mute" style="margin-top:0">${SYT[SY.why]}${A.lastSync?' Last synced '+whenT(A.lastSync)+'.':''}</p><button class="btn pri wide" data-act="autoSet">Check automatic logging</button></div>`}
 let fetching=false;
-async function fetchInbox(manual){if(DEMO)return;const A=AUTO();if(!A.on||!A.url||!A.token||fetching){if(manual&&!A.url)toast('Enter the inbox address first');return}fetching=true;
- try{const u=A.url+(A.url.includes('?')?'&':'?')+'token='+encodeURIComponent(A.token)+'&since='+(+A.cursor||0);const r=await fetch(u,{cache:'no-store'});const j=await r.json();
-  if(!j.ok){if(manual)toast('Inbox rejected: '+(j.error==='token'?'wrong token':j.error||'?'));return}
-  await fetchRates();let n=0;(j.items||[]).forEach(it=>{n+=processItem(it)});n+=await processPdfs();setAuto({cursor:+j.last||A.cursor,lastSync:Date.now()},true);trimInbox();saveLocal();render();
-  const q=L('inbox').filter(i=>i.status==='queue').length;if(n||manual)toast(`${n} transactions logged automatically${q?` · ${q} to review`:''}`)}
- catch(e){if(manual)toast('Couldn\'t connect to the inbox')}finally{fetching=false}}
+/* answers 'ok', 'token' or 'net' (the inbox can't be used), 'err', 'busy' or 'off' */
+async function fetchInbox(manual){if(DEMO)return'off';const A=AUTO();if(!A.on||!A.url||!A.token||fetching){if(manual&&!A.url)toast('Enter the inbox address first');return fetching?'busy':'off'}fetching=true;let got=false;
+ try{const u=A.url+(A.url.includes('?')?'&':'?')+'token='+encodeURIComponent(A.token)+'&since='+(+A.cursor||0);const r=await fetch(u,{cache:'no-store'});const j=await r.json();got=true;
+  if(!j.ok){syncState(j.error==='token'?'token':'net');if(manual)toast('Inbox rejected: '+(j.error==='token'?'wrong token':j.error||'?'));return j.error==='token'?'token':'err'}
+  syncState();  await fetchRates();let n=0;const seen={...(AUTO().seen||{})};(j.items||[]).forEach(it=>{seenAdd(seen,it);n+=processItem(it)});n+=await processPdfs();setAuto({cursor:+j.last||A.cursor,lastSync:Date.now(),seen},true);trimInbox();saveLocal();render();
+  const q=L('inbox').filter(i=>i.status==='queue').length;if(n||manual)toast(`${n} transactions logged automatically${q?` · ${q} to review`:''}`);return'ok'}
+ catch(e){if(!got)syncState('net');if(manual)toast('Couldn\'t connect to the inbox');return got?'err':'net'}finally{fetching=false}}
 function inboxPanel(){const qd=L('inbox').filter(i=>i.status==='queue').sort((a,b)=>b.seq-a.seq);if(!qd.length)return '';
  return `<div class="panel" style="grid-column:1/-1;border:2px solid var(--acc)"><h2>Needs review (${qd.length}) <button class="lnk" data-act="autoSet">Automation settings</button></h2>${qd.slice(0,8).map(i=>{const r=i.r||{};return `<div class="row" style="flex-wrap:wrap">${dot('#e0115f',ini(i.app||i.key))}<span class="grow1"><b>${r.amt?(r.type==='inc'?'+':'−')+fmC(r.amt,r.cur||'IDR'):'?'} ${esc(r.merchant||'')}</b><span>${esc(i.app||i.key)} · ${esc(i.why)}</span></span><span style="display:flex;gap:6px"><button class="pay" data-act="ibRec" data-id="${esc(i.id)}">Log</button><button class="btn" style="padding:8px 10px;min-height:40px" data-act="ibIgn" data-id="${esc(i.id)}">Ignore</button></span></div>`}).join('')}</div>`}
 function afterTx(x,n,pre,t,id){const A=AUTO(),p={};const m=x.merchant;if(!t&&x.type==='trf'&&x.to&&isLia(S.cards.get(x.to)||{}))markPaid(x.to,+x.amt||0,x.date);
@@ -1562,8 +1588,15 @@ const PRESET_APPS=[['myBCA','Rp',''],["Livin' by Mandiri",'Rp',''],['SeaBank','R
 const kwList=s=>String(s||'').split(/[,\n]/).map(x=>x.trim().toLowerCase()).filter(Boolean);
 const appRules=()=>AUTO().apps||[];
 function appRuleFor(app){const k=normKey(app);return k?appRules().find(a=>normKey(a.name)===k):null}
+/* iPhone may send a longer or shorter app name than the one in the list ("Livin'" and "Livin' by Mandiri"). Only when the name is new and fits exactly one app */
+function appAlias(it){const k=it.src==='email'?'':normKey(it.app);if(!k||AUTO().map[k]||appRuleFor(k))return'';const l=appRules().filter(a=>{const n=normKey(a.name);return n&&(k.startsWith(n+' ')||n.startsWith(k+' '))});return l.length===1?l[0].name:''}
+const TESTAPP='Nata test',isTest=it=>it.src!=='email'&&it.app===TESTAPP;
+const whenT=t=>new Date(t).toLocaleString(LOC,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+/* A.seen[source key]=[time,name,e|n] = the last thing each app or bank email sent, whatever Nata did with it. Older arrivals are read from the history */
+function seenAdd(m,it){if(isTest(it))return;const al=appAlias(it),k=al?normKey(al):srcKey(it),t=Date.parse(it.at)||Date.now();if(!m[k]||m[k][0]<t)m[k]=[t,al||it.app||'',it.src==='email'?'e':'n']}
+function seenAll(){const m={...(AUTO().seen||{})};for(const i of S.inbox.values())seenAdd(m,i);return m}
 function kwCheck(rule,text){const t=String(text||'').toLowerCase();const ex=kwList(rule.exc).find(w=>t.includes(w));if(ex)return'contains "'+ex+'" (excluded)';const inc=kwList(rule.inc);if(inc.length&&!inc.some(w=>t.includes(w)))return'no keyword match '+rule.name;return''}
-function appURL(name){const A=AUTO();if(!A.url)return'';return A.url+(A.url.includes('?')?'&':'?')+'token='+encodeURIComponent(A.token)+'&app='+encodeURIComponent(name)}
+function appURL(name){const A=AUTO();if(!A.url)return'';return A.url+(A.url.includes('?')?'&':'?')+'token='+encodeURIComponent(A.token)+(name?'&app='+encodeURIComponent(name):'')}
 function catatHTML(){const A=AUTO();const fb=A.map.catat||'';return `<h3 style="font-size:17px;margin-top:14px">Send to Nata (Claude, Siri, Share)</h3><p class="sm mute" style="margin:-4px 0 6px">One Shortcut to send a sentence like "coffee 35k with GoPay" from a Claude chat, Siri, or any app.</p>
  <label class="fld"><span class="lab">Account when not mentioned</span><select data-mapkey="catat">${[['','Ask first'],...accts().filter(([v])=>v),...archOpt(fb)].map(([v,l])=>`<option value="${esc(v)}" ${fb===v?'selected':''}>${esc(l)}</option>`).join('')}</select></label>
  ${A.url?`<details class="panel" style="padding:10px 14px"><summary><b>How to create the "Kirim ke Nata" Shortcut</b></summary><ol class="sm" style="padding-left:20px;line-height:1.6;margin:8px 0">
@@ -1574,8 +1607,11 @@ function catatHTML(){const A=AUTO();const fb=A.map.catat||'';return `<h3 style="
  <li>Add the action <b>Show Notification</b> saying "Terkirim ke Nata" (optional), then <b>Done</b>.</li></ol>
  <p class="sm" style="margin:0 0 8px"><b>How to use:</b> in a Claude chat, long-press the reply with your note → <b>Share</b> → <b>Kirim ke Nata</b>. Or tell Siri "Kirim ke Nata", then say the transaction. A Shortcut you already made as "Kirim ke Dompetku" keeps working, so you don't need to make a new one.</p>
  <button class="btn pri" data-act="appCopy" data-name="Catat">Copy URL</button></details>`:''}`}
-function appsHTML(){const l=appRules();return `<h3 style="font-size:17px;margin-top:6px">Notification apps</h3><p class="sm mute" style="margin:-4px 0 0">Set each app's keywords here, so the Shortcuts automation needs no filter.</p>
- ${l.length?`<div class="panel" style="padding:4px 14px">${l.map(a=>`<button class="row" data-act="appEdit" data-id="${esc(a.id)}"><span class="dot" style="font-size:12px">${esc(a.name.slice(0,2))}</span><span class="grow1"><b>${esc(a.name)}</b><span>${kwList(a.inc).length?esc(kwList(a.inc).join(', ')):'all notifications'}${kwList(a.exc).length?' · except '+esc(kwList(a.exc).join(', ')):''}</span></span><span class="sm mute">${AUTO().map[normKey(a.name)]?esc(accName(AUTO().map[normKey(a.name)])):''}</span></button>`).join('')}</div>`:''}
+function appsHTML(){const l=appRules(),sn=seenAll(),own=new Set(l.map(a=>normKey(a.name))),oth=Object.entries(sn).filter(([k,v])=>v[2]!=='e'&&!own.has(k)&&k!=='lainnya'&&!/^(catat|claude|catat cepat|dompetku)$/.test(k)).sort((a,b)=>b[1][0]-a[1][0]).slice(0,6),em=Math.max(0,...Object.values(sn).filter(v=>v[2]==='e').map(v=>v[0])),nn=sn.lainnya&&sn.lainnya[2]!=='e'&&sn.lainnya[0];return `<h3 style="font-size:17px;margin-top:6px">Notification apps</h3><p class="sm mute" style="margin:-4px 0 0">Set each app's keywords here, so the Shortcuts automation needs no filter.</p>
+ ${l.length?`<div class="panel" style="padding:4px 14px">${l.map(a=>`<button class="row" data-act="appEdit" data-id="${esc(a.id)}"><span class="dot" style="font-size:12px">${esc(a.name.slice(0,2))}</span><span class="grow1"><b>${esc(a.name)}</b><span>${kwList(a.inc).length?esc(kwList(a.inc).join(', ')):'all notifications'}${kwList(a.exc).length?' · except '+esc(kwList(a.exc).join(', ')):''}</span><span class="seen">${sn[normKey(a.name)]?'Last received '+whenT(sn[normKey(a.name)][0]):'Nothing received yet'}</span></span><span class="sm mute">${AUTO().map[normKey(a.name)]?esc(accName(AUTO().map[normKey(a.name)])):''}</span></button>`).join('')}</div>`:''}
+ ${oth.length?`<div class="panel" style="padding:4px 14px"><p class="sm mute" style="margin:10px 0 0">Also sending, but not in your list. Tap to add keywords and an account.</p>${oth.map(([k,v])=>`<button class="row" data-act="appNew" data-name="${esc(v[1]||k)}"><span class="dot" style="font-size:12px">${esc((v[1]||k).slice(0,2))}</span><span class="grow1"><b>${esc(v[1]||k)}</b><span class="seen">Last received ${whenT(v[0])}</span></span><span class="sm mute">Add</span></button>`).join('')}</div>`:''}
+ ${nn?`<p class="sm mute" style="margin:0">A notification without an app name arrived ${whenT(nn)}. In that automation, fill the <b>app</b> field: Shortcut Input, Type Notification, App.</p>`:''}
+ ${em?`<p class="sm mute" style="margin:0">Last bank email received ${whenT(em)}.</p>`:''}
  <button class="btn" data-act="appAdd">+ Add app</button>`}
 function appPick(){closeForm();const have=new Set(appRules().map(a=>normKey(a.name)));const ps=PRESET_APPS.filter(p=>!have.has(normKey(p[0])));
  openForm({title:'Choose app',noSave:true,fields:[],extra:`<div class="mchk" style="margin-bottom:12px">${ps.map(p=>`<button class="chip" data-act="appNew" data-name="${esc(p[0])}" style="min-height:40px;padding:8px 14px">${esc(p[0])}</button>`).join('')}</div><button class="btn" data-act="appNew" data-name="">Other app…</button>`})}
@@ -1587,7 +1623,7 @@ function appForm(a,preset){const isNew=!a;const pr=preset!=null?PRESET_APPS.find
   {k:'exc',t:'text',l:'Ignore if it contains',ph:'promo, cashback'},
   {k:'acct',t:'sel',l:'Default account',o:()=>[['','Automatic (by last 4 card digits / ask)'],...accts()],hint:'Used when the notification names no card, e.g. myBCA.'}],
   saveLabel:'Save',
-  extra:`${A.url?`<div class="panel" style="margin-top:12px;padding:12px 14px"><b>Set up in Shortcuts</b>
+  extra:`${!isNew?`<p class="sm mute" style="margin:12px 0 0">${(x=>x?'Last received '+whenT(x[0])+'.':'Nothing received from this app yet.')(seenAll()[key])}</p>`:''}${A.url?`<details class="panel" style="margin-top:12px;padding:10px 14px"${isNew&&!appRules().length?' open':''}><summary><b>Separate automation for this app</b></summary><p class="sm mute" style="margin:8px 0 0">Only needed if this app is not in your one automation for all apps.</p>
    <ol class="sm" style="padding-left:20px;line-height:1.6;margin:8px 0">
    <li>Tap <b>Copy URL</b> below.</li>
    <li>Open Shortcuts → <b>Automation</b> → <b>+</b> → <b>Notification</b> → choose the app <b>${esc(a.name||'this')}</b>. No need to add a word filter. Choose <b>Run Immediately</b>.</li>
@@ -1598,46 +1634,75 @@ function appForm(a,preset){const isNew=!a;const pr=preset!=null?PRESET_APPS.find
    <li>Check that both fields are filled. Some apps, such as Gojek, put the amount in the title.</li>
    <li>Tap <b>Done</b>. After the next notification from ${esc(a.name||'this app')}, open Nata → Automatic logging and look under <b>Recent history</b>. If nothing shows up there, the notification was not sent.</li></ol>
    <div class="two"><button class="btn pri" data-act="appCopy" data-name="${esc(a.name)}">Copy URL</button><a class="btn" href="shortcuts://" style="text-align:center;text-decoration:none">Open Shortcuts</a></div>
-   <p class="sm mute" style="margin:8px 0 0">This URL contains your token. Keep it only in your own Shortcuts, don't share it.</p></div>`:`<p class="sm mute" style="margin-top:12px">First enter the inbox address (Web App URL) in Automatic logging so the Shortcuts URL can be generated.</p>`}
+   <p class="sm mute" style="margin:8px 0 0">This URL contains your token. Keep it only in your own Shortcuts, don't share it.</p></details>`:`<p class="sm mute" style="margin-top:12px">First enter the inbox address (Web App URL) in Automatic logging so the Shortcuts URL can be generated.</p>`}
    <h3 style="font-size:16px;margin:14px 0 4px">Test keywords</h3><textarea id="kwTest" rows="3" placeholder="Paste a notification from this app"></textarea><button class="btn" data-act="kwTest">Test</button><pre id="kwOut" class="sm" style="white-space:pre-wrap;margin:0"></pre>`,
   onSave:n=>{const name=String(n.name||'').trim();if(!name)return'Enter the app name';const k=normKey(name);const others=appRules().filter(x=>x.id!==a.id);if(others.some(x=>normKey(x.name)===k))return'This app is already added';
    const apps=[...others,{id:a.id,name,inc:n.inc||'',exc:n.exc||''}].sort((x,y)=>x.name.localeCompare(y.name));const A2=AUTO();const map={...A2.map},trust={...(A2.trust||{})};if(n.acct){map[k]=n.acct;trust[k]=true}else delete map[k];
    setAuto({apps,map,trust},true);if(n.acct){reprocess(k);render()}toast(name+' saved');setTimeout(()=>appForm(apps.find(x=>x.id===a.id)),320)},
   onDel:!isNew&&(()=>{const apps=appRules().filter(x=>x.id!==a.id);setAuto({apps},true);toast(a.name+' removed from the list');setTimeout(autoSheet,320)})})}
 Object.assign(ACT,{appAdd:appPick,appNew:el=>appForm(null,el.dataset.name),appEdit:el=>{const a=appRules().find(x=>x.id===el.dataset.id);a&&appForm(a)},
- appCopy:async el=>{const u=appURL(el.dataset.name);try{await navigator.clipboard.writeText(u);toast('URL '+el.dataset.name+' copied')}catch(e){$('#kwTest').value=u;toast('Copy manually from the test box')}},
+ appCopy:async el=>{const u=appURL(el.dataset.name);try{await navigator.clipboard.writeText(u);toast('URL '+el.dataset.name+' copied')}catch(e){const b=$('#kwTest')||$('#autoTest');if(b)b.value=u;toast('Copy manually from the test box')}},
  kwTest:()=>{const v=readForm();const rule={name:v.name||'this app',inc:v.inc,exc:v.exc};const t=$('#kwTest').value;const why=kwCheck(rule,t);const r=parseText(t)||parseText((v.name||'')+'\n'+t);
   $('#kwOut').textContent=why?'✕ Ignored: '+why:'✓ Passes keywords'+(r?` → ${r.type==='inc'?'in':'out'} ${fmC(r.amt,r.cur)}${r.merchant?' · '+r.merchant:''}`:HOLD_RE.test(t)?' → funds on hold':CANCEL_RE.test(t)?' → order cancelled':' → but not recognized as a transaction')}});
+
+/* saves what is typed in the sheet (address, ticked apps) before a button there uses it. false = the address is not usable */
+function autoTake(){const v=readForm(),u=String(v.url===undefined?AUTO().url:v.url).trim();if(!u){toast('Enter the inbox address first');return false}if(!URL_OK.test(u)){toast('The address must be from script.google.com');return false}
+ const p={url:u};if(v.apps)p.apps=appsPlus(v.apps);setAuto(p,true);return true}
+const URL_OK=/^https:\/\/script\.google(usercontent)?\.com\//;
+const appsPlus=l=>{const have=new Set(appRules().map(a=>normKey(a.name)));return[...appRules(),...PRESET_APPS.filter(p=>l.includes(p[0])&&!have.has(normKey(p[0]))).map(p=>({id:gid(),name:p[0],inc:p[1],exc:p[2]}))].sort((x,y)=>x.name.localeCompare(y.name))};
+/* sends one message the way Shortcuts does, then fetches it back */
+let testing=false;async function connTest(){const out=$('#connOut'),say=(m,ok)=>{const o=$('#connOut');if(o){o.textContent=m;o.style.color=ok===false?'var(--exp)':''}};if(!out||testing||!autoTake())return;testing=true;say('Sending a test message…');
+ try{setAuto({on:true},true);const A=AUTO(),mark=gid();let j;
+  try{const r=await fetch(A.url,{method:'POST',body:JSON.stringify({token:A.token,app:TESTAPP,text:'Nata connection test '+mark})});j=await r.json()}catch(e){return say('✕ Not connected. '+SYT.net,false)}
+  if(!j.ok)return say('✕ '+(j.error==='token'?SYT.token:'The inbox answered with an error: '+j.error),false);
+  const back=()=>L('inbox').some(i=>String(i.text).includes(mark));let s='';say('Sent. Fetching it back…');
+  for(let i=0;i<4&&!back();i++){if(i)await new Promise(f=>setTimeout(f,900));s=await fetchInbox();if(s==='token'||s==='net')break}
+  if(back())say('✓ Connected. The test message was sent and came back. If an app still shows nothing, its automation in Shortcuts is not sending.',true);
+  else say(s==='token'||s==='net'?'✕ '+SYT[s]:'✕ The test message was sent, but it did not come back. Try again in a minute.',false)}finally{testing=false}}
+const GUIDE_IN=`<ol class="sm" style="padding-left:20px;line-height:1.6;margin:8px 0">
+ <li>Open <b>sheets.new</b> with your Google account and name it "Nata Inbox".</li>
+ <li>Menu <b>Extensions → Apps Script</b>. Delete its contents, paste the code from the button below, then Save.</li>
+ <li><b>Deploy → New deployment → Web app</b>. Execute as: <b>Me</b>. Who has access: <b>Anyone</b>. Deploy, allow access, then copy <b>Web app URL</b> into the address field above.</li>
+ <li>For bank emails: in the Apps Script editor select the function <b>setup</b>, then <b>Run</b> once.</li></ol><button type="button" class="btn wide" data-act="copyGs">Copy Apps Script code</button>`;
+const GUIDE_MAIL=`<ol class="sm" style="padding-left:20px;line-height:1.6;margin:8px 0"><li>On outlook.live.com: Settings → Mail → Rules → Add new rule.</li><li>Condition: From contains the bank address (e.g. dbs.com, bca.co.id). Action: <b>Redirect to</b> the Gmail address of that Google account.</li></ol>`;
+function autoGuide(){const A=AUTO(),have=new Set(appRules().map(a=>normKey(a.name))),more=PRESET_APPS.filter(p=>!have.has(normKey(p[0]))),H=(n,t)=>`<h3 style="font-size:17px;margin:20px 0 4px">${n}. ${t}</h3>`;
+ closeForm();openForm({title:'Set up automatic logging',val:{url:A.url,apps:[]},fields:[{k:'url',t:'text',l:'1. Inbox address (Web App URL)',ph:'https://script.google.com/macros/s/…/exec',hint:A.url?'Already filled in, so step 1 is done.':'One time only, easier on a laptop. The steps are at the bottom.'},
+  ...(more.length?[{k:'apps',t:'multi',l:'2. Tick the apps you use',o:more.map(p=>[p[0],p[0]]),hint:have.size?'Already in your list: '+appRules().map(a=>a.name).join(', ')+'.':''}]:[])],
+ extra:`${H(3,'One automation for all apps')}<p class="sm mute" style="margin:0">Shortcuts on iOS 27 can watch several apps in one automation.</p><ol class="sm" style="padding-left:20px;line-height:1.6;margin:8px 0">
+ <li>Tap <b>Copy address</b> below.</li>
+ <li>Open Shortcuts → <b>Automation</b> → <b>+</b> → <b>Notification</b>. Choose all the apps from step 2, then <b>Run Immediately</b>. No word filter needed.</li>
+ <li>Add the action <b>Get Contents of URL</b> and paste the address. Tap <b>Show More</b>: Method <b>POST</b>, Request Body <b>JSON</b>.</li>
+ <li>Add 3 <b>Text</b> fields named <b>app</b>, <b>title</b> and <b>body</b>.</li>
+ <li>In each value box choose <b>Shortcut Input</b>, tap it, set Type to <b>Notification</b>, then choose <b>App</b>, <b>Title</b> and <b>Body</b> to match.</li>
+ <li>Tap <b>Done</b>.</li></ol>
+ <div class="two"><button type="button" class="btn pri" data-act="oneCopy">Copy address</button><a class="btn" href="shortcuts://" style="text-align:center;text-decoration:none">Open Shortcuts</a></div>
+ <p class="sm mute" style="margin:8px 0 0">The address contains your token. Keep it only in your own Shortcuts, don't share it.</p>
+ <p class="sm" style="margin:8px 0 0"><b>Already have an automation for an app?</b> It keeps working. Don't choose that app again here, or its notifications are sent twice.</p>
+ <p class="sm mute" style="margin:8px 0 0">If your iPhone only lets you choose one app, or doesn't offer App, open the app under Notification apps and use its separate automation.</p>
+ ${H(4,'Check')}<p class="sm mute" style="margin:0 0 8px">Test the connection now. After the next real notification, each app shows when it last sent something.</p><button type="button" class="btn wide" data-act="connTest">Test connection</button><p id="connOut" class="sm" role="status" style="margin:8px 0 0"></p>
+ <details class="panel" style="margin-top:14px;padding:10px 14px"${A.url?'':' open'}><summary><b>How to make the inbox address</b></summary>${GUIDE_IN}</details>
+ <details class="panel" style="margin-top:10px;padding:10px 14px"><summary><b>Bank emails in Outlook</b></summary>${GUIDE_MAIL}</details>`,
+ onSave:n=>{const u=String(n.url||'').trim();if(u&&!URL_OK.test(u))return'The address must be from script.google.com';setAuto({url:u,...(n.apps?{apps:appsPlus(n.apps)}:{}),...(u?{on:true}:{})});if(u)fetchInbox();setTimeout(()=>{if(!F)autoSheet()},320)}})}
+Object.assign(ACT,{connTest,autoGuide,oneCopy:async()=>{if(!autoTake())return;try{await navigator.clipboard.writeText(appURL(''));toast('Address copied')}catch(e){toast('Couldn\'t copy. Try again')}}});
 
 function autoSheet(){const A=AUTO();if(!A.token){const tk=b64(crypto.getRandomValues(new Uint8Array(18))).replace(/[^A-Za-z0-9]/g,'').slice(0,24);setAuto({token:tk},true);return autoSheet()}
  const keys=[...new Set([...Object.keys(A.map),...L('inbox').map(i=>i.key)])].filter(k=>k&&k!=='lainnya');
  const log=L('inbox').sort((a,b)=>b.seq-a.seq).slice(0,8);const stl={done:'Logged',queue:'Needs review',dup:'Duplicate',ignored:'Ignored'};
  openForm({title:'Automatic logging',val:{on:A.on,url:A.url},fields:[{k:'on',t:'check',l:'Turn on automatic logging'},{k:'url',t:'text',l:'Inbox address (Web App URL)',ph:'https://script.google.com/macros/s/…/exec'}],
  extra:`<div class="xtra">
- <p class="sm mute" style="margin:0">${A.lastSync?'Last synced '+new Date(A.lastSync).toLocaleString(LOC,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Never synced'} · token <b>${esc(A.token)}</b></p>
- <div class="two"><button class="btn" data-act="autoNow">Fetch now</button><button class="btn" data-act="copyTok">Copy token</button></div>
- <button class="btn" data-act="copyGs">Copy Apps Script code</button>
+ <p class="sm mute" style="margin:0">${A.lastSync?'Last synced '+whenT(A.lastSync):'Never synced'} · token <b>${esc(A.token)}</b></p>
+ <button class="btn${A.url?'':' pri'}" data-act="autoGuide">Set up step by step</button>
+ <div class="two"><button class="btn" data-act="autoNow">Fetch now</button><button class="btn" data-act="connTest">Test connection</button></div><p id="connOut" class="sm" role="status" style="margin:0"${SY.why&&A.on&&A.url?'>'+SYT[SY.why]:'>'}</p>
+ <div class="two"><button class="btn" data-act="copyTok">Copy token</button><button class="btn" data-act="copyGs">Copy Apps Script code</button></div>
  ${appsHTML()}
  ${catatHTML()}
  ${keys.length?`<h3 style="font-size:17px;margin-top:6px">Source → account</h3><p class="sm mute" style="margin:-4px 0 0">Used when a notification or email doesn't show the card's last 4 digits (e.g. myBCA).</p>${keys.map(k=>`<label class="fld"><span class="lab">${esc(k)}</span><select data-mapkey="${esc(k)}">${[...accts(),...archOpt(A.map[k])].map(([v,l])=>`<option value="${esc(v)}" ${A.map[k]===v?'selected':''}>${esc(l)}</option>`).join('')}</select></label>${APP_SRC.test(k)?`<label class="fld" style="margin-left:14px"><span class="lab">${esc(k)}: when paid by card</span><select data-cardkey="${esc(k)}"><option value="">Ask first</option>${cards().filter(c=>c.kind==='credit'||c.kind==='debit'||c.kind==='paylater').map(c=>`<option value="${esc(c.id)}" ${(A.cardFor||{})[k]===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>`:''}`).join('')}`:''}
  ${pwHTML()}<h3 style="font-size:17px;margin-top:6px">Test the reader</h3><textarea id="autoTest" rows="4" placeholder="Paste a bank notification or email here"></textarea><button class="btn" data-act="autoTest">Test</button><pre id="autoOut" class="sm" style="white-space:pre-wrap;margin:0"></pre>
- ${log.length?`<h3 style="font-size:17px;margin-top:6px">Recent history</h3>${log.map(i=>`<div class="row"><span class="grow1"><b>${esc((i.r&&i.r.amt)?fmC(i.r.amt,i.r.cur||'IDR')+' '+(i.r.merchant||''):String(i.text).slice(0,40))}</b><span>${esc(i.app||i.key)} · ${stl[i.status]||i.status}${i.why?' · '+esc(i.why):''}</span></span>${i.status==='dup'||i.status==='ignored'?`<button class="lnk" data-act="ibForce" data-id="${esc(i.id)}">Log too</button>`:''}${i.recon&&i.billId?`<button class="lnk" data-act="reconUndo" data-id="${esc(i.id)}">Undo ${i.recon} corrections</button>`:''}</div>`).join('')}`:''}
- <details><summary style="font-weight:700;min-height:44px;padding:10px 0;cursor:pointer">Setup guide</summary><div class="sm" style="line-height:1.6">
- <p><b>A. Inbox (one time only, easier on a laptop)</b></p><ol style="padding-left:20px">
- <li>Open <b>sheets.new</b> with your Google account and name it "Nata Inbox".</li>
- <li>Menu <b>Extensions → Apps Script</b>. Delete its contents, paste the code from the "Copy Apps Script code" button, then Save.</li>
- <li><b>Deploy → New deployment → Web app</b>. Execute as: <b>Me</b>. Who has access: <b>Anyone</b>. Deploy, allow access, then copy <b>Web app URL</b> into the address field above.</li>
- <li>For email: in the Apps Script editor select the function <b>setup</b> then <b>Run</b> once.</li></ol>
- <p><b>B. Email Outlook → Gmail</b></p><ol style="padding-left:20px"><li>On outlook.live.com: Settings → Mail → Rules → Add new rule.</li><li>Condition: From contains the bank address (e.g. dbs.com, bca.co.id). Action: <b>Redirect to</b> the Gmail address of that Google account.</li></ol>
- <p><b>C. Bank app notifications (iOS 27)</b></p><ol style="padding-left:20px"><li>Shortcuts → Automation → <b>+</b> → <b>Notification</b> → choose the app (e.g. myBCA) → Run Immediately.</li>
- <li>Add the action <b>Get Contents of URL</b>. URL: your inbox address. Method: <b>POST</b>. Request Body: <b>JSON</b>.</li>
- <li>Easier: add the app under <b>Notification apps</b> above and use its <b>Copy URL</b>. The token and app name are already in it, and the steps are shown there.</li>
- <li>If you use the plain inbox address, add 4 text fields: <b>token</b> = the token above, <b>app</b> = the app name (e.g. myBCA), <b>title</b> and <b>body</b> = <b>Shortcut Input</b>. Tap each Shortcut Input, choose Type <b>Notification</b>, then <b>Title</b> or <b>Body</b>.</li>
- <li>Repeat for each app: Livin', SeaBank, digibank, HSBC, GoPay, OVO, DANA, etc.</li></ol></div></details></div>`,
- onSave:n=>{let url=n.url.trim();if(url&&!/^https:\/\/script\.google(usercontent)?\.com\//.test(url))return'The address must be from script.google.com';setAuto({on:n.on,url});if(n.on&&url)fetchInbox(true)}})}
+ ${log.length?`<h3 style="font-size:17px;margin-top:6px">Recent history</h3>${log.map(i=>`<div class="row"><span class="grow1"><b>${esc((i.r&&i.r.amt)?fmC(i.r.amt,i.r.cur||'IDR')+' '+(i.r.merchant||''):String(i.text).slice(0,40))}</b><span>${esc(i.app||i.key)} · ${stl[i.status]||i.status}${i.why?' · '+esc(i.why):''}</span></span>${i.status==='dup'||i.status==='ignored'?`<button class="lnk" data-act="ibForce" data-id="${esc(i.id)}">Log too</button>`:''}${i.recon&&i.billId?`<button class="lnk" data-act="reconUndo" data-id="${esc(i.id)}">Undo ${i.recon} corrections</button>`:''}</div>`).join('')}`:''}</div>`,
+ onSave:n=>{let url=n.url.trim();if(url&&!URL_OK.test(url))return'The address must be from script.google.com';setAuto({on:n.on,url});if(n.on&&url)fetchInbox(true)}})}
 Object.assign(ACT,{autoSet:()=>{closeForm();autoSheet()},autoNow:()=>{const v=readForm();setAuto({on:true,url:v.url||AUTO().url},true);fetchInbox(true)},
  copyTok:async()=>{try{await navigator.clipboard.writeText(AUTO().token);toast('Token copied')}catch(e){toast('Copy manually: '+AUTO().token)}},
- copyGs:async()=>{const c=appsScript(AUTO().token);try{await navigator.clipboard.writeText(c);toast('Apps Script code copied')}catch(e){$('#autoTest').value=c;toast('Copy manually from the test box')}},
+ copyGs:async()=>{const c=appsScript(AUTO().token);try{await navigator.clipboard.writeText(c);toast('Apps Script code copied')}catch(e){const t=$('#autoTest');if(t)t.value=c;toast(t?'Copy manually from the test box':'Couldn\'t copy. Try again')}},
  autoTest:()=>{const r=parseText($('#autoTest').value);const o=$('#autoOut');if(!r){o.textContent='Not recognised as a transaction.';return}
   const c=r.last4?cardsAll().find(x=>String(x.last4||'')===r.last4):null;o.textContent=[`Reader: ${r.rule}`,r.kind==='bill'?`Bill: ${fmC(r.amt,r.cur)} · due ${r.due||'?'}${r.min?' · minimum '+fmC(r.min,r.cur):''}`:`${r.type==='inc'?'In':'Out'}: ${fmC(r.amt,r.cur)}`,r.merchant?`Merchant: ${r.merchant}`:'',r.date?`Date: ${r.date}`:'',r.last4?`Card: •••• ${r.last4}${c?' → '+c.name:' (not in Wallet yet)'}`:'Card: not mentioned → use the source account',r.kind!=='bill'?`Category: ${cat(guessCat(r.merchant,r.type,r.hint)).n}`:'',r.conf<2?'Confidence: medium (queued for review)':'Confidence: high (logged automatically)'].filter(Boolean).join('\n')},
  ibRec,ibIgn:el=>{const i=S.inbox.get(el.dataset.id);if(i){put('inbox',{...i,status:'ignored',why:'Ignored'});toast('Ignored',()=>put('inbox',i))}},
@@ -1970,11 +2035,11 @@ const BILL_STOP=/^(tagihan|bulanan|bulan|bayar|pembayaran|cicilan|kartu|kredit|j
 function billWords(b){const n=String(b.name||'');const g=BILL_ALIAS.find(re=>re.test(n));if(g)return g;const w=n.toLowerCase().split(/[^a-z0-9]+/).filter(x=>x.length>=4&&!BILL_STOP.test(x)&&!/^\d+$/.test(x));return w.length?new RegExp('(^|[^a-z0-9])('+w.join('|')+')([^a-z0-9]|$)','i'):null}
 const txText=t=>[t.note,t.merchant,t.remarks,t.payee&&t.payee.name,(S.inbox.get(t.inbox)||{}).text].filter(Boolean).join(' ');
 function billOpenKeys(b){const no=b.noauto||[];if(b.freq==='once')return b.on&&!isPaid(b,'once')&&!no.includes('once')?[{k:'once',due:b.on}]:[];
- if(b.freq!=='monthly'||b.paused||b.ended)return[];const n=pd(td()),out=[];for(const m of[-1,0,1]){const x=new Date(n.getFullYear(),n.getMonth()+m,1),d=billDue(b,x.getFullYear(),x.getMonth());if(!d||d<addD(td(),-20)||d>addD(td(),25))continue;const k=billKey(b,x.getFullYear(),x.getMonth());if(!isPaid(b,k)&&!no.includes(k))out.push({k,due:d})}return out}
+ if(b.freq==='yearly'||b.paused||b.ended)return[];const n=pd(td()),out=[];for(const m of[-1,0,1]){const x=new Date(n.getFullYear(),n.getMonth()+m,1);for(const{k,d,skip}of billOcc(b,x.getFullYear(),x.getMonth()))if(!skip&&d>=addD(td(),-20)&&d<=addD(td(),25)&&!isPaid(b,k)&&!no.includes(k))out.push({k,due:d})}return out}
 function settleBills(){const done=[];const txs=()=>[...S.tx.values()].filter(t=>!t.bill&&!t.grp&&!t.pending&&!t.rwait);let T=null;
  const confs=[...S.inbox.values()].filter(i=>i.r&&i.r.kind==='paid');
  for(const b0 of L('bills'))for(const{k,due}of billOpenKeys(b0)){const b=S.bills.get(b0.id),amt=billAmt(b,k);if(!(amt>0)||isPaid(b,k))continue;
-  const lo=b.freq==='once'?[addD(b.issued||due,-3),addD(due,-25)].sort()[0]:addD(due,-20),hi=addD(due,25);T=T||txs();
+  const lo=b.freq==='once'?[addD(b.issued||due,-3),addD(due,-25)].sort()[0]:addD(due,b.freq==='w2'?-5:-20),hi=addD(due,b.freq==='w2'?8:25);T=T||txs();
   if(b.card){const rest=amt-(+b.paidAmt||0);if(+b.paidAmt>0)continue;
    const fit=v=>Math.abs(v-amt)<=1||Math.abs(v-rest)<=1||(+b.minPay&&Math.abs(v-b.minPay)<=1);
    const t=T.find(t=>t.date>=lo&&t.date<=hi&&fit(+t.amt)&&(t.type==='trf'?t.to===b.card:t.type==='exp'&&!isLia(S.cards.get(t.acct)||{})&&(CC_WORD.test(txText(t))||/tagihan|pelunasan/i.test(txText(t)))&&(cardFromText(txText(t),+t.amt)||{}).id===b.card));
@@ -2125,7 +2190,9 @@ function processQuick(o){const A=AUTO();const fb=A.map[normKey(o.app||'log')]||'
 
 /* every automatic entry takes the time its notification or email arrived */
 function processItem(it){const id='i'+it.seq,had=S.inbox.has(id),n=processItem1(it);if(!had)for(let k=0,i;(i=S.inbox.get(k?id+'_'+k:id));k++)if(i.txId&&(i.status==='done'||i.status==='dup'))stampTx(i.txId,it.at);return n}
-function processItem1(it){const id='i'+it.seq;if(S.inbox.has(id))return 0;const text=String(it.text||'');let r=parseText(text);if(!r&&APP_SRC.test(it.app||''))r=parseText((it.app||'')+'\n'+text);const key=srcKey(it);
+function processItem1(it){const id='i'+it.seq;if(S.inbox.has(id))return 0;const text=String(it.text||'');
+ if(isTest(it)){put('inbox',{id,seq:+it.seq,at:it.at,app:it.app,src:'notif',text,key:'',status:'ignored',why:'Connection test'},true);return 0}
+ const al=appAlias(it);if(al)it={...it,app:al};let r=parseText(text);if(!r&&APP_SRC.test(it.app||''))r=parseText((it.app||'')+'\n'+text);const key=srcKey(it);
  const o={id,seq:+it.seq,at:it.at,app:it.app,src:it.src||'notif',text:text.slice(0,1500),key,r,status:'queue',why:'',...(it.ended?{ended:true}:{})};
  if(o.src!=='email'&&/^(catat|claude|catat cepat|dompetku)$/i.test(String(it.app||'').trim()))return processQuick(o);
  const pdfs=pdfIds(text);if(o.src==='email'&&pdfs.length&&!(r&&r.kind==='bill'&&r.amt>0)&&(!r||r.kind==='stmt0'||/e-?statement|lembar\s+tagihan|billing\s+statement|tagihan\s+kartu\s+kredit|credit\s+card\s+statement|estatement|telkomsel\s+ebill/i.test(text.slice(0,400)+' '+(it.app||'')))){o.pdf=pdfs;o.why='Reading e-statement PDF…';put('inbox',o,true);return 0}
@@ -2231,9 +2298,13 @@ function topupDetect(r,text,acct,amt,date,src,id,o){const oms=Date.parse(o.at||'
  if(ac&&ac.kind==='debit'&&r.type==='exp'){const w=walletByText(text);if(!w){const pm=topMatch({amt,payer:ac.id,date,ms:oms,side:'B'}),pend=pm&&pm.t;if(pend){put('tx',seenPut(pend,{ms:oms,side:'B'},{acct:ac.id}),true);return{res:{dup:true,id:pend.id},c:S.cards.get(pend.to)}}o.why='Top-up: choose the destination e-wallet';return{queue:true}}const res=recordXfer(amt,ac.id,w.id,date,src,id,{ms:oms,side:'B'});return{res,c:w}}
  return null}
 function cvAdj(){const c=S.cards.get(CV);if(!c)return;const now=acctVal(c);
- openForm({title:'Adjust balance '+c.name,val:{bal:now,cat:c.kind==='prepaid'?'trans':'other'},focus:'bal',fields:[{k:'bal',t:'money',neg:1,l:'Actual balance now'},{k:'cat',t:'sel',l:'Use the difference to',o:()=>catOpts('exp')}],saveLabel:'Adjust',
- extra:`<p class="sm mute" style="margin-top:12px">Balance in Nata ${fm(now)}. The difference is logged as an expense (or income if the balance is higher). Good for Flazz, e-Money or cash, where spending has no notifications.</p>`,
- onSave:n=>{const d=rnd(n.bal-now);if(!d)return'Balance already matches';const t={id:gid(),type:d<0?'exp':'inc',amt:Math.abs(d),cat:d<0?n.cat:'oin',acct:c.id,date:td(),note:'Balance adjustment',ts:Date.now()};put('tx',t);toast('Balance adjusted',()=>del('tx',t.id))}})}
+ openForm({title:'Adjust balance '+c.name,val:{bal:now,how:c.kind==='prepaid'||c.kind==='cash'?'tx':'fix',cat:c.kind==='prepaid'?'trans':'other'},focus:'bal',fields:[{k:'bal',t:'money',neg:1,l:'Actual balance now'},
+  {k:'how',t:'sel',l:'Log the difference as',o:[['fix','Correction only, nothing logged'],['tx','Spending or income I didn\'t log']]},
+  {k:'cat',t:'sel',l:'Category if it is spending',o:()=>catOpts('exp'),show:v=>v.how==='tx'}],saveLabel:'Adjust',
+ extra:`<p class="sm mute" style="margin-top:12px">Balance in Nata: <b>${fm(now)}</b>. A correction moves the account's opening balance, so your budgets, reports and transactions stay the same. For Flazz, e-Money or cash, where spending has no notifications, log the difference as spending.</p>`,
+ onSave:n=>{const d=rnd(n.bal-now);if(!d)return'Balance already matches';
+  if(n.how!=='tx'){const o=S.cards.get(c.id);put('cards',{...o,start:rnd((+o.start||0)+(isLia(o)?-d:d))});toast('Balance corrected',()=>put('cards',{...S.cards.get(c.id),start:o.start}));return}
+  const t={id:gid(),type:d<0?'exp':'inc',amt:Math.abs(d),cat:d<0?n.cat:'oin',acct:c.id,date:td(),note:'Balance adjustment',ts:Date.now()};put('tx',t);toast('Balance adjusted',()=>del('tx',t.id))}})}
 function cvLim(){const c=S.cards.get(CV);if(!c||c.kind!=='credit')return;const li=limInfo(c);
  if(!li.lim){toast('Set the card limit first in Edit card');return cardForm(c)}
  const adj=+c.limAdj||0;
