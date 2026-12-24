@@ -51,6 +51,7 @@ Semua di `index.html` kecuali disebut lain:
   - `saveLocal()` debounce 250 ms; `flushSave()` saat `pagehide`/app disembunyikan, hanya kalau `DIRTY`.
 - **Akun arsip (0.3.4)**: `cards()` hanya akun aktif (pilihan & pencocokan); pakai `cardsAll()` untuk total/kekayaan bersih. `optsOf()` menambah akun arsip yang sudah dipakai suatu data ke daftar pilihannya.
 - **Tagihan per bulan (0.3.4)**: `b.mon[key]={amt,on,skip}`, pause sementara `pzFrom/pzTo`. Baca lewat `billRaw/billDue/billAmt/billsIn`, jangan langsung `b.amt`.
+- **Perkiraan tagihan kartu (0.4.1)**: `cardEst()` = utang kartu sejauh ini di tanggal jatuh temponya, dipakai Home dan Bills. Kalau ada tagihan e-statement (`b.card`, `once`) dalam 14 hari dari tanggal itu, sisanya pindah ke jatuh tempo berikutnya. Jangan tampilkan `acctVal` kartu langsung sebagai tagihan.
 - **Budget acara (0.3.4)**: `S.events`, transaksi menunjuk lewat `t.ev` (`evA` = masuk otomatis karena tanggal). **Uang pinjaman**: transfer `cat:'borrow'`/`'payback'` dengan `who`, dihitung `owes()`.
 - **Warna (0.3.5.1)**: merah (`--exp`) hanya untuk masalah atau angka negatif, dan `--acc` bukan merah (sama dengan `--ink`). Bar kategori memakai warna kategori (`.bar i.cb`). Teks di mode terang wajib kontras minimal 4,5:1.
 - **Logo kategori**: `LOGOS` = `[grup,[[kunci,nama,kata cari Indonesia,gambar]]]`; pilihan pengguna disimpan sebagai kunci di `c.icon`, jadi kunci jangan diganti nama. Gambar lewat `icoOf()`/`catDot()`: logo sendiri, lalu logo induk, lalu huruf pertama.
