@@ -77,6 +77,7 @@ Semua di `index.html` kecuali disebut lain:
 - **Penerima transfer** (0.1.8.2–0.1.8.4): `RULES` "myBCA Transaction Journal" + `payeeScan()` umum untuk bank lain. Prioritas pengelompokan: aturan penerima dengan syarat berita → `remarkRule()` (kode berita `rcodes`, nama akun, kata kunci `Q_CATS`) → aturan penerima biasa (`payees`) → panel "Penerima transfer baru". Notifikasi dan email saling melengkapi tanpa dobel (`paired`).
 - Catat cepat: `quickParse`, `qCat`/`qCatOf`, `Q_CATS` (target `n:nama|nama>fallback` = cocokkan ke kategori buatan pengguna).
 - **Dana ditahan Gojek/Grab (0.3.5.1)**: tanpa akun, notifikasi hold masuk "Needs review" (`o.hq`, `holdQ()`); ajakan tip (`TIP_RE`) atau "selesai" menandai `ended`, jadi hold berikutnya dicatat sebagai perjalanan baru.
+- **Pembaca struk (0.4.5)**: satu struk = satu transaksi. `scanKind()` = struk atau daftar (daftar punya tanggal per baris/kelompok). Struk dipotong dan diluruskan dari foto (`scBox`, `scCut`), dibaca lagi (`scanPrep`, lalu `scanPrep2` kalau masih ragu), lalu `scMerge()` menggabungkan semua bacaan. `scTot()` memilih total dari label total, baris bayar, tunai dikurangi kembalian, dan jumlah item; `sure` hanya kalau buktinya cocok. `siVote()` = suara terbanyak per baris item dan diskon.
 - Lainnya yang sudah ada: hold/dana ditahan (auto-settle 2 jam), rekonsiliasi e-statement, struk Apple, cicilan, koreksi limit kartu, transaksi berulang ("Menunggu" + `matchRecur` ±7 hari ±5%), prakiraan saldo, kalender pengeluaran, anggaran per akun & per subkategori.
 
 ## Keamanan & privasi
